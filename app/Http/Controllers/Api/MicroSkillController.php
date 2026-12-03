@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\ResolvesIntern;
 use App\Http\Controllers\Controller;
 use App\Models\MicroSkillSubmission;
 use App\Models\MicroSkill;
@@ -13,9 +14,11 @@ use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 class MicroSkillController extends Controller
 {
+    use ResolvesIntern;
+
     public function index(Request $request)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
 
         $submissions = MicroSkillSubmission::where('intern_id', $intern->id)
             ->orderByDesc('created_at')
@@ -50,7 +53,7 @@ class MicroSkillController extends Controller
 
     public function store(Request $request)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
 
         $validated = $request->validate([
             'title' => [
@@ -125,7 +128,7 @@ class MicroSkillController extends Controller
 
     public function update(Request $request, $id)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
         $submission = MicroSkillSubmission::where('id', $id)->where('intern_id', $intern->id)->firstOrFail();
 
         $validated = $request->validate([
@@ -149,7 +152,7 @@ class MicroSkillController extends Controller
 
         if ($request->hasFile('photo')) {
             if ($submission->photo_path) {
-                $oldPath = storage_path('app/private/' . $submission->photo_path);
+                $oldPath = storage_path('app/' . $submission->photo_path);
                 if (file_exists($oldPath)) {
                     unlink($oldPath);
                 }
@@ -199,11 +202,11 @@ class MicroSkillController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
         $submission = MicroSkillSubmission::where('id', $id)->where('intern_id', $intern->id)->firstOrFail();
 
         if ($submission->photo_path) {
-            $photoPath = storage_path('app/private/' . $submission->photo_path);
+            $photoPath = storage_path('app/' . $submission->photo_path);
             if (file_exists($photoPath)) {
                 unlink($photoPath);
             }
@@ -219,7 +222,7 @@ class MicroSkillController extends Controller
 
     public function servePhoto(Request $request, $filename)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
         
         if ($filename !== basename($filename)) {
             return response()->json(['success' => false, 'message' => 'Not found'], 404);

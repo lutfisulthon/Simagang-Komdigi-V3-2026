@@ -3,12 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
+use App\Models\Attendance;
+use App\Models\Logbook;
+use App\Models\MicroSkillSubmission;
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
+/**
+ * Autentikasi dan profil untuk aplikasi mobile SIMAGANG.
+ * Aplikasi melayani dua peran: peserta magang (intern) dan mentor.
+ */
 class AuthController extends Controller
 {
     public function login(Request $request)
@@ -27,15 +33,14 @@ class AuthController extends Controller
             ], 401);
         }
 
-        if (!$user->isIntern()) {
+        $role = $this->mobileRole($user);
+
+        if (!$role) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya akun peserta magang yang dapat login ke aplikasi mobile',
+                'message' => 'Hanya akun peserta magang dan mentor yang dapat login ke aplikasi mobile',
             ], 403);
         }
-
-        // Revoke old tokens for this user from mobile app if needed, or just let them pile up
-        // $user->tokens()->where('name', 'mobile-app')->delete();
 
         $token = $user->createToken('mobile-app')->plainTextToken;
 
@@ -47,59 +52,37 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => 'intern',
+                'role' => $role,
             ],
         ]);
     }
 
     public function profile(Request $request)
     {
-        $user = clone $request->user();
-        $user->load('intern'); // load intern relation
-        
-        $summary = [
-            'hadir' => 0,
-            'izin' => 0,
-            'sakit' => 0,
-            'alpha' => 0,
-            'disiplin' => 0,
-            'logbook' => 0,
-            'micro_skill' => 0
+        $user = $request->user();
+        $role = $this->mobileRole($user);
+
+        $data = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $role ?? $user->role,
+            'is_active' => $user->is_active,
         ];
-        if ($user->intern) {
-            $internId = $user->intern->id;
-            $hadir = \App\Models\Attendance::where('intern_id', $internId)->where('status', 'hadir')->count();
-            $izin = \App\Models\Attendance::where('intern_id', $internId)->where('status', 'izin')->count();
-            $sakit = \App\Models\Attendance::where('intern_id', $internId)->where('status', 'sakit')->count();
-            $alpha = \App\Models\Attendance::where('intern_id', $internId)->where('status', 'alpha')->count();
-            $logbook = \App\Models\Logbook::where('intern_id', $internId)->count();
-            $microSkill = \App\Models\MicroSkillSubmission::where('intern_id', $internId)->count();
-            
-            $totalDays = $hadir + $izin + $sakit + $alpha;
-            $disiplin = $totalDays > 0 ? round(($hadir / $totalDays) * 100) : 0;
-            
-            $summary = [
-                'hadir' => $hadir,
-                'izin' => $izin,
-                'sakit' => $sakit,
-                'alpha' => $alpha,
-                'disiplin' => $disiplin,
-                'logbook' => $logbook,
-                'micro_skill' => $microSkill
-            ];
+
+        if ($role === 'mentor') {
+            $mentor = $user->mentor;
+            $data['mentor_data'] = $mentor;
+            $data['summary'] = $this->mentorSummary($mentor);
+        } else {
+            $intern = $user->intern;
+            $data['intern_data'] = $intern;
+            $data['summary'] = $this->internSummary($intern);
         }
 
         return response()->json([
             'success' => true,
-            'data' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'is_active' => $user->is_active,
-                'intern_data' => $user->intern,
-                'summary' => $summary,
-            ]
+            'data' => $data,
         ]);
     }
 
@@ -115,7 +98,7 @@ class AuthController extends Controller
 
     public function updateFcmToken(Request $request)
     {
-        // Placeholder for FCM token update if needed
+        // Belum ada kolom penyimpanan token FCM; server juga belum mengirim push.
         return response()->json([
             'success' => true,
             'message' => 'FCM Token updated (placeholder)',
@@ -125,25 +108,27 @@ class AuthController extends Controller
     public function updatePhoto(Request $request)
     {
         $request->validate([
-            'photo' => 'required|image|max:5120', // 5MB max
+            'photo' => 'required|image|mimes:jpg,jpeg,png|mimetypes:image/jpeg,image/png|max:5120',
         ]);
 
         $user = $request->user();
-        $intern = $user->intern;
+        $isMentor = $this->mobileRole($user) === 'mentor';
+        // Foto mentor disimpan di folder yang sama dengan web (Mentor\ProfileController).
+        $owner = $isMentor ? $user->mentor : $user->intern;
+        $folder = $isMentor ? 'photos' : 'profile-photos';
 
-        if (!$intern) {
-            return response()->json(['success' => false, 'message' => 'Data intern tidak ditemukan.'], 404);
+        if (!$owner) {
+            return response()->json(['success' => false, 'message' => 'Data profil tidak ditemukan.'], 404);
         }
 
         try {
-            // Hapus foto lama jika ada
-            if ($intern->photo_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($intern->photo_path)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($intern->photo_path);
+            if ($owner->photo_path && Storage::disk('public')->exists($owner->photo_path)) {
+                Storage::disk('public')->delete($owner->photo_path);
             }
 
-            // Simpan foto baru
-            $path = $request->file('photo')->store('profile-photos', 'public');
-            $intern->update(['photo_path' => $path]);
+            $path = $request->file('photo')->store($folder, 'public');
+            $owner->photo_path = $path;
+            $owner->save();
 
             return response()->json([
                 'success' => true,
@@ -151,14 +136,16 @@ class AuthController extends Controller
                 'photo_path' => $path,
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Gagal mengunggah foto: ' . $e->getMessage()], 500);
+            report($e);
+
+            return response()->json(['success' => false, 'message' => 'Gagal mengunggah foto.'], 500);
         }
     }
 
     public function updateProfile(Request $request)
     {
         $user = $request->user();
-        
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
@@ -167,25 +154,30 @@ class AuthController extends Controller
             'new_password' => 'nullable|string|min:8|confirmed',
         ]);
 
-        $user = $request->user();
-        $intern = $user->intern;
+        // Cek kata sandi lama dulu supaya data lain tidak tersimpan bila gagal.
+        $changePassword = !empty($validated['old_password']) && !empty($validated['new_password']);
+        if ($changePassword && !Hash::check($validated['old_password'], $user->password)) {
+            return response()->json(['success' => false, 'message' => 'Kata sandi lama salah.'], 422);
+        }
 
-        // Update user data
         $user->update([
             'name' => $validated['name'],
             'email' => $validated['email'],
         ]);
 
-        // Update data intern
-        if ($intern && isset($validated['phone'])) {
+        if ($this->mobileRole($user) === 'mentor') {
+            if ($mentor = $user->mentor) {
+                $mentor->name = $validated['name'];
+                if (array_key_exists('phone', $validated)) {
+                    $mentor->phone = $validated['phone'];
+                }
+                $mentor->save();
+            }
+        } elseif (($intern = $user->intern) && isset($validated['phone'])) {
             $intern->update(['phone' => $validated['phone']]);
         }
 
-        // Update password jika diisi
-        if (!empty($validated['old_password']) && !empty($validated['new_password'])) {
-            if (!Hash::check($validated['old_password'], $user->password)) {
-                return response()->json(['success' => false, 'message' => 'Kata sandi lama salah.'], 422);
-            }
+        if ($changePassword) {
             $user->update(['password' => Hash::make($validated['new_password'])]);
         }
 
@@ -193,5 +185,75 @@ class AuthController extends Controller
             'success' => true,
             'message' => 'Profil berhasil diperbarui.',
         ]);
+    }
+
+    /** Peran yang boleh memakai aplikasi mobile, atau null bila tidak boleh. */
+    private function mobileRole(User $user): ?string
+    {
+        if ($user->isIntern()) {
+            return 'intern';
+        }
+        if ($user->isMentor()) {
+            return 'mentor';
+        }
+
+        return null;
+    }
+
+    private function internSummary($intern): array
+    {
+        $summary = [
+            'hadir' => 0,
+            'izin' => 0,
+            'sakit' => 0,
+            'alfa' => 0,
+            'alpha' => 0,
+            'disiplin' => 0,
+            'logbook' => 0,
+            'micro_skill' => 0,
+        ];
+
+        if (!$intern) {
+            return $summary;
+        }
+
+        $counts = Attendance::where('intern_id', $intern->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $hadir = (int) ($counts['hadir'] ?? 0);
+        $izin = (int) ($counts['izin'] ?? 0);
+        $sakit = (int) ($counts['sakit'] ?? 0);
+        // Status tidak hadir disimpan sebagai 'alfa' (lihat MarkAlfaCommand).
+        $alfa = (int) ($counts['alfa'] ?? 0);
+        $totalDays = $hadir + $izin + $sakit + $alfa;
+
+        return [
+            'hadir' => $hadir,
+            'izin' => $izin,
+            'sakit' => $sakit,
+            'alfa' => $alfa,
+            'alpha' => $alfa, // kunci lama, dipertahankan untuk aplikasi versi lama
+            'disiplin' => $totalDays > 0 ? round(($hadir / $totalDays) * 100) : 0,
+            'logbook' => Logbook::where('intern_id', $intern->id)->count(),
+            'micro_skill' => MicroSkillSubmission::where('intern_id', $intern->id)->count(),
+        ];
+    }
+
+    private function mentorSummary($mentor): array
+    {
+        if (!$mentor) {
+            return ['active_interns' => 0, 'alumni' => 0, 'total_interns' => 0];
+        }
+
+        $active = $mentor->interns()->where('is_active', true)->count();
+        $alumni = $mentor->interns()->where('is_active', false)->count();
+
+        return [
+            'active_interns' => $active,
+            'alumni' => $alumni,
+            'total_interns' => $active + $alumni,
+        ];
     }
 }

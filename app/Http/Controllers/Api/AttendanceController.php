@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\ResolvesIntern;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Intern;
@@ -18,10 +19,12 @@ use Illuminate\Validation\Rule;
 
 class AttendanceController extends Controller
 {
+    use ResolvesIntern;
+
     public function today(Request $request)
     {
         $user = $request->user();
-        $intern = $user->intern;
+        $intern = $this->currentIntern($request);
 
         $nowWita = TimeService::nowWita();
         $todayWita = $nowWita->toDateString();
@@ -55,7 +58,7 @@ class AttendanceController extends Controller
 
     public function history(Request $request)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
 
         $attendances = Attendance::where('intern_id', $intern->id)
             ->orderBy('date', 'desc')
@@ -85,7 +88,7 @@ class AttendanceController extends Controller
 
     public function checkIn(Request $request)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
         $nowWita = TimeService::nowWita();
         $todayWita = $nowWita->toDateString();
 
@@ -173,7 +176,7 @@ class AttendanceController extends Controller
     public function checkOut(Request $request)
     {
         $nowWita = TimeService::nowWita();
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
 
         $validated = $request->validate([
             'photo' => ['nullable', 'image', 'max:5120'], // 5MB max
@@ -241,7 +244,7 @@ class AttendanceController extends Controller
 
     public function servePhoto(Request $request, $filename)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
         $path = 'private/attendance-photos/' . $filename;
 
         if (!Storage::disk('local')->exists($path)) {

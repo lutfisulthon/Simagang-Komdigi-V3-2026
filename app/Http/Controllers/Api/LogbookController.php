@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\ResolvesIntern;
 use App\Http\Controllers\Controller;
 use App\Models\Logbook;
 use Illuminate\Http\Request;
@@ -12,9 +13,11 @@ use Illuminate\Support\Str;
 
 class LogbookController extends Controller
 {
+    use ResolvesIntern;
+
     public function index(Request $request)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
 
         $logbooks = Logbook::where('intern_id', $intern->id)
             ->orderBy('created_at', 'desc')
@@ -42,7 +45,7 @@ class LogbookController extends Controller
 
     public function store(Request $request)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
 
         $validated = $request->validate([
             'date' => ['required', 'date'],
@@ -99,7 +102,7 @@ class LogbookController extends Controller
 
     public function update(Request $request, $id)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
         $logbook = Logbook::where('id', $id)->where('intern_id', $intern->id)->firstOrFail();
 
         $validated = $request->validate([
@@ -163,7 +166,7 @@ class LogbookController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
         $logbook = Logbook::where('id', $id)->where('intern_id', $intern->id)->firstOrFail();
 
         if ($logbook->photo_path) {
@@ -183,7 +186,7 @@ class LogbookController extends Controller
 
     public function servePhoto(Request $request, $filename)
     {
-        $intern = $request->user()->intern;
+        $intern = $this->currentIntern($request);
         
         if ($filename !== basename($filename)) {
             return response()->json(['success' => false, 'message' => 'Not found'], 404);
