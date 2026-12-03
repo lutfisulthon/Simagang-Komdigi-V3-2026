@@ -185,9 +185,9 @@
     // Langkah dengan el yang tidak ditemukan dilewati otomatis.
 
     const WELCOME = {
-        mentor: 'Di sini Anda membuat kelompok, memberi tugas, dan menilai hasil anak bimbingan.',
-        intern: 'Di sini Anda melihat dan mengerjakan tugas dari mentor, lalu mengirimnya untuk dinilai.',
-        admin: 'Di sini Anda memantau semua kelompok dan progres tugasnya.',
+        mentor: 'Lewat menu Workspace, Anda membuat kelompok, memberi tugas, dan menilai hasil anak bimbingan.',
+        intern: 'Lewat menu Workspace, Anda melihat dan mengerjakan tugas dari mentor, lalu mengirimnya untuk dinilai.',
+        admin: 'Lewat menu Workspace, Anda memantau semua kelompok dan progres tugasnya.',
     };
 
     const TOURS = [
@@ -196,7 +196,7 @@
             version: 1,
             match: () => true,
             steps: () => [
-                { el: null, title: 'Selamat datang di Workspace', text: WELCOME[role] || WELCOME.intern + ' Ikuti tur singkat ini (sekitar 1 menit).' },
+                { el: null, title: 'Selamat datang di Simagang', text: (WELCOME[role] || WELCOME.intern) + ' Ikuti tur singkat ini (sekitar 1 menit).' },
                 { el: () => isDesktop() ? visible('#sidebar a.sb-link[href$="/workspace"]') : null, title: 'Menu Workspace', text: 'Semua kelompok dan tugas ada di menu ini.', side: 'right' },
                 { el: () => visible('.tb .ws-icon-btn[aria-label="Notifikasi"], .tb-m [aria-label="Notifikasi"]'), title: 'Notifikasi', text: 'Tugas baru, review, revisi, komentar, dan deadline muncul di sini. Pop-up kecil juga tampil saat ada yang baru.', side: 'bottom' },
                 { el: () => visible('.tb .sm-theme__btn, .tb-m .sm-theme__btn'), title: 'Tampilan', text: 'Klik ikon gerigi untuk beralih ke mode gelap.', side: 'bottom' },

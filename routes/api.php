@@ -2,19 +2,98 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ChatbotController;
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\LogbookController;
+use App\Http\Controllers\Api\MicroSkillController;
+use App\Http\Controllers\Api\SharingSessionController;
+use App\Http\Controllers\Api\Mentor\AttendanceController as MentorAttendanceController;
+use App\Http\Controllers\Api\Mentor\DashboardController as MentorDashboardController;
+use App\Http\Controllers\Api\Mentor\InternController as MentorInternController;
+use App\Http\Controllers\Api\Mentor\LogbookController as MentorLogbookController;
+use App\Http\Controllers\Api\Mentor\MicroSkillController as MentorMicroSkillController;
+use App\Http\Controllers\Api\Mentor\ReportController as MentorReportController;
 
 /*
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
+| Endpoint untuk aplikasi mobile SIMAGANG (Flutter), dipanggil dengan
+| header Authorization: Bearer <token Sanctum> dari /api/login.
+| Aplikasi melayani dua peran: peserta magang (intern) dan mentor.
 |
 */
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
+});
+
+// ── Autentikasi ──────────────────────────────────────────────────────────
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+Route::middleware('auth:sanctum')->group(function () {
+    // Profil: dipakai intern maupun mentor (isi respons menyesuaikan peran).
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/profile', [AuthController::class, 'profile']);
+    Route::post('/profile/fcm-token', [AuthController::class, 'updateFcmToken']);
+    Route::post('/profile/update', [AuthController::class, 'updateProfile']);
+    Route::post('/profile/update-photo', [AuthController::class, 'updatePhoto']);
+
+    // Sharing session: jadwal untuk semua peserta.
+    Route::get('/sharing-sessions', [SharingSessionController::class, 'index']);
+    Route::get('/sharing-sessions/{id}', [SharingSessionController::class, 'show']);
+    Route::post('/sharing-sessions/{id}/update-materi', [SharingSessionController::class, 'updateMateri']);
+
+    // ── Peserta magang ───────────────────────────────────────────────────
+    Route::middleware('intern')->group(function () {
+        // Attendance
+        Route::get('/attendance/today', [AttendanceController::class, 'today']);
+        Route::get('/attendance/history', [AttendanceController::class, 'history']);
+        Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn']);
+        Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut']);
+        Route::get('/attendance/photo/{filename}', [AttendanceController::class, 'servePhoto']);
+
+        // Logbooks
+        Route::get('/logbooks/photo/{filename}', [LogbookController::class, 'servePhoto'])->where('filename', '[^/]+');
+        Route::get('/logbooks', [LogbookController::class, 'index']);
+        Route::post('/logbooks', [LogbookController::class, 'store']);
+        Route::put('/logbooks/{id}', [LogbookController::class, 'update']);
+        Route::delete('/logbooks/{id}', [LogbookController::class, 'destroy']);
+
+        // Micro Skills
+        Route::get('/micro-skills', [MicroSkillController::class, 'index']);
+        Route::post('/micro-skills', [MicroSkillController::class, 'store']);
+        Route::post('/micro-skills/{id}', [MicroSkillController::class, 'update']); // POST karena multipart/form-data
+        Route::delete('/micro-skills/{id}', [MicroSkillController::class, 'destroy']);
+        Route::get('/micro-skills/photo/{filename}', [MicroSkillController::class, 'servePhoto']);
+    });
+
+    // ── Mentor ───────────────────────────────────────────────────────────
+    Route::middleware('mentor')->prefix('mentor')->group(function () {
+        Route::get('/dashboard', [MentorDashboardController::class, 'index']);
+
+        Route::get('/interns', [MentorInternController::class, 'index']);
+        Route::get('/interns/{id}', [MentorInternController::class, 'show'])->whereNumber('id');
+
+        Route::get('/attendances', [MentorAttendanceController::class, 'index']);
+        Route::get('/attendance/photo/{filename}', [MentorAttendanceController::class, 'servePhoto'])->where('filename', '[^/]+');
+
+        Route::get('/logbooks', [MentorLogbookController::class, 'index']);
+        Route::get('/logbooks/photo/{filename}', [MentorLogbookController::class, 'servePhoto'])->where('filename', '[^/]+');
+        Route::get('/logbooks/{id}', [MentorLogbookController::class, 'show'])->whereNumber('id');
+        Route::post('/logbooks/{id}/comment', [MentorLogbookController::class, 'comment'])->whereNumber('id');
+        Route::post('/logbooks/{id}/approve', [MentorLogbookController::class, 'approve'])->whereNumber('id');
+
+        Route::get('/micro-skills', [MentorMicroSkillController::class, 'index']);
+        Route::get('/micro-skills/leaderboard', [MentorMicroSkillController::class, 'leaderboard']);
+        Route::get('/micro-skills/photo/{filename}', [MentorMicroSkillController::class, 'servePhoto'])->where('filename', '[^/]+');
+        Route::get('/micro-skills/{id}', [MentorMicroSkillController::class, 'show'])->whereNumber('id');
+
+        Route::get('/reports', [MentorReportController::class, 'index']);
+        Route::get('/reports/{id}', [MentorReportController::class, 'show'])->whereNumber('id');
+        Route::post('/reports/{id}/grade', [MentorReportController::class, 'grade'])->whereNumber('id');
+        Route::get('/reports/{id}/download', [MentorReportController::class, 'download'])->whereNumber('id');
+    });
 });
