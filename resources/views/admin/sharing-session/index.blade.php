@@ -88,7 +88,7 @@
 
             <form method="GET">
                 <select name="filter"
-                        onchange="this.form.submit()"
+                       
                         class="border border-gray-200 rounded-2xl px-4 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500">
                     <option value="semua" {{ ($filter ?? 'semua') == 'semua' ? 'selected' : '' }}>
                         Semua
@@ -311,7 +311,7 @@
                 <div class="p-6">
                     <img src="{{ $session->documentation_photo_url }}"
                          alt="Dokumentasi Sharing Session"
-                         class="w-full max-h-[70vh] object-contain rounded-2xl border border-gray-200 bg-gray-50">
+                         class="w-full max-h-[70vh] object-contain rounded-2xl border border-gray-200 bg-gray-50" loading="lazy" decoding="async">
                 </div>
 
                 <div class="flex flex-col sm:flex-row justify-end gap-3 px-6 py-4 border-t border-gray-100">

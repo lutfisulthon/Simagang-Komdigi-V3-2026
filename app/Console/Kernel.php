@@ -14,6 +14,22 @@ class Kernel extends ConsoleKernel
         $schedule->command('attendance:mark-alfa')
             ->dailyAt('12:05')
             ->timezone('Asia/Makassar');
+
+        $schedule->command('workspace:check-deadlines')
+            ->hourly()
+            ->timezone('Asia/Makassar');
+
+        $schedule->command('workspace:notify-unread-chat')
+            ->everyFifteenMinutes()
+            ->timezone('Asia/Makassar');
+
+        $schedule->command('workspace:archive-expired')
+            ->dailyAt('00:10')
+            ->timezone('Asia/Makassar');
+
+        $schedule->command('public-chat:prune')
+            ->dailyAt('00:20')
+            ->timezone('Asia/Makassar');
     }
 
 

@@ -4,7 +4,6 @@
 
 @push('styles')
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
         * {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -126,7 +125,7 @@
                         @if ($report->intern->photo_path)
                             <img src="{{ url('storage/' . $report->intern->photo_path) }}"
                                 class="avatar-lg w-16 h-16 rounded-full object-cover border-4 border-white shadow-lg mr-4"
-                                alt="{{ $report->intern->name }}" />
+                                alt="{{ $report->intern->name }}" loading="lazy" decoding="async" />
                         @else
                             <div
                                 class="avatar-lg w-16 h-16 rounded-full bg-white flex items-center justify-center mr-4 shadow-lg">
@@ -230,6 +229,17 @@
                             </div>
                         @endif
                     </div>
+
+                    @if ($report->include_task_recap && $report->intern_id)
+                        <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-semibold text-indigo-900">Rekap tugas Workspace disertakan</p>
+                                <p class="text-xs text-indigo-700">Intern melampirkan rekap tugas selesai bersama laporan ini.</p>
+                            </div>
+                            <a href="{{ route('workspace.recap', ['intern_id' => $report->intern_id]) }}" target="_blank" rel="noopener"
+                                class="text-sm font-semibold text-indigo-700 hover:underline whitespace-nowrap">Lihat rekap</a>
+                        </div>
+                    @endif
 
                     <!-- Admin Note -->
                     @if ($report->admin_note)

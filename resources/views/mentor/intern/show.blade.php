@@ -21,7 +21,7 @@
                         @if($intern->photo_path)
                             <img src="{{ url('storage/'.$intern->photo_path) }}" 
                                  class="w-32 h-32 object-cover rounded-2xl border-4 border-blue-200 shadow-lg" 
-                                 alt="{{ $intern->name }}" />
+                                 alt="{{ $intern->name }}" loading="lazy" decoding="async" />
                         @else
                             <div class="w-32 h-32 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white shadow-lg border-4 border-blue-200">
                                 <i class="fas fa-user text-5xl"></i>
@@ -135,6 +135,9 @@
                 </div>
             </div>
         </div>
+
+        {{-- Tugas di Workspace (hanya bila modul Workspace aktif) --}}
+        <x-workspace.intern-tasks :intern-id="$intern->id" class="mb-6" />
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
@@ -306,6 +309,19 @@
                                 <p class="text-sm font-semibold text-gray-900">{{ $intern->finalReport->admin_note ?? '-' }}</p>
                             </div>
                         </div>
+
+                        @if($intern->finalReport->include_task_recap)
+                            <div class="flex items-start md:col-span-2 lg:col-span-3">
+                                <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                                    <i class="fas fa-tasks text-indigo-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Rekap Tugas Workspace</p>
+                                    <a href="{{ route('workspace.recap', ['intern_id' => $intern->id]) }}" target="_blank" rel="noopener"
+                                       class="text-sm font-semibold text-indigo-600 hover:underline">Lihat rekap tugas selesai</a>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 @else
                     <div class="flex flex-col items-center justify-center py-8 text-gray-500">

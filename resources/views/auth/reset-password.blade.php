@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <title>Reset Password - SIMAGANG</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    @include('layouts.partials.theme-head')
 
-    <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
         * { box-sizing: border-box; margin:0; padding:0; }
@@ -72,10 +72,11 @@
             z-index: 1;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v={{ @filemtime(public_path('css/tailwind.css')) }}">
 </head>
 
 <body>
-<div class="bg-wrapper">
+<div class="bg-wrapper" data-dm-native>
 
     <div class="login-container">
         <div class="text-center mb-6 space-y-3">

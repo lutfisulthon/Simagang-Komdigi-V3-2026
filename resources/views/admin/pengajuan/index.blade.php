@@ -1,138 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-
-        * {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        .dash-bg {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #e8eeff 0%, #f0f4ff 40%, #e4ecff 100%);
-        }
-
-        .hero-strip {
-            background: linear-gradient(100deg, #1e3a8a 0%, #3b4fd8 50%, #4f46e5 100%);
-            border-radius: 20px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(20, 40, 120, 0.16);
-            color: #fff;
-        }
-
-        .hero-strip::before {
-            content: '';
-            position: absolute;
-            top: -60px;
-            right: -60px;
-            width: 220px;
-            height: 220px;
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 50%;
-        }
-
-        .hero-strip::after {
-            content: '';
-            position: absolute;
-            bottom: -80px;
-            left: 30%;
-            width: 300px;
-            height: 300px;
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 50%;
-        }
-
-        .panel {
-            background: #fff;
-            border-radius: 20px;
-            box-shadow: 0 1px 3px rgba(30, 58, 138, 0.06), 0 4px 20px rgba(30, 58, 138, 0.06);
-            overflow: hidden;
-        }
-
-        .panel-header {
-            background: linear-gradient(110deg, #1e3a8a 0%, #3b4fd8 100%);
-            color: #fff;
-        }
-
-        .section-label {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: #94a3b8;
-            margin-bottom: 14px;
-        }
-
-        .stats-shell {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-        }
-
-        .pengajuan-table {
-            min-width: 760px;
-        }
-
-        @media (max-width: 640px) {
-            .hero-title {
-                font-size: 1.55rem;
-                line-height: 1.3;
-            }
-
-            .panel-content {
-                padding: 1rem;
-            }
-
-            .stats-shell {
-                grid-template-columns: 1fr;
-            }
-
-            .pengajuan-table th,
-            .pengajuan-table td {
-                padding: 0.7rem 0.65rem;
-                font-size: 0.75rem;
-            }
-        }
-
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.55);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 50;
-            backdrop-filter: blur(3px);
-        }
-
-        .modal-box {
-            background: #fff;
-            border-radius: 20px;
-            padding: 28px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 20px 60px rgba(30, 58, 138, 0.18);
-            position: relative
-        }
-
-        @keyframes fadeSlideUp {
-            from {
-                opacity: 0;
-                transform: translateY(16px)
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0)
-            }
-        }
-
-        .anim-1 {
-            animation: fadeSlideUp .5s ease both
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/pages/admin-pengajuan-index.css') }}?v={{ @filemtime(public_path('css/pages/admin-pengajuan-index.css')) }}">
 @endpush
 
 @section('content')
@@ -160,50 +29,45 @@
                         [
                             'label' => 'Total Pengajuan',
                             'value' => $totalPengajuan,
-                            'bg' => 'bg-blue-500',
+                            'bg' => 'bg-blue-500', 'hex' => '#3b82f6',
                             'icon' => 'fa-folder-open',
                         ],
                         [
                             'label' => 'Disetujui',
                             'value' => $totalDiterima,
-                            'bg' => 'bg-emerald-500',
+                            'bg' => 'bg-emerald-500', 'hex' => '#10b981',
                             'icon' => 'fa-check-circle',
                         ],
                         [
                             'label' => 'Menunggu Approval',
                             'value' => $totalMenunggu,
-                            'bg' => 'bg-amber-500',
+                            'bg' => 'bg-amber-500', 'hex' => '#f59e0b',
                             'icon' => 'fa-clock',
                         ],
                         [
                             'label' => 'Revisi',
                             'value' => $totalRevisi,
-                            'bg' => 'bg-orange-500',
+                            'bg' => 'bg-orange-500', 'hex' => '#f97316',
                             'icon' => 'fa-exclamation-circle',
                         ],
                         [
                             'label' => 'Ditolak', 
                             'value' => $totalDitolak, 
-                            'bg' => 'bg-red-500', 
+                            'bg' => 'bg-red-500', 'hex' => '#ef4444', 
                             'icon' => 'fa-times-circle'
                         ],
                     ];
                 @endphp
 
                 @foreach ($stats as $stat)
-                    <div
-                        class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group">
-                        <div class="p-4 sm:p-6 flex items-center justify-between gap-3">
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1 truncate">{{ $stat['label'] }}</p>
-                                <p class="text-2xl font-black text-gray-800 truncate">{{ $stat['value'] }}</p>
+                    <div class="stat-tile" style="--stat-color: {{ $stat['hex'] }};">
+                        <div class="flex items-start justify-between">
+                            <div class="min-w-0">
+                                <p class="stat-label">{{ $stat['label'] }}</p>
+                                <p class="stat-value">{{ $stat['value'] }}</p>
                             </div>
-                            <div
-                                class="flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 {{ $stat['bg'] }} rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300 shadow-sm">
-                                <i class="fas {{ $stat['icon'] }} text-white text-xl sm:text-2xl"></i>
-                            </div>
+                            <div class="stat-icon"><i class="fas {{ $stat['icon'] }}"></i></div>
                         </div>
-                        <div class="h-1 {{ $stat['bg'] }}"></div>
                     </div>
                 @endforeach
 

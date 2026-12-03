@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('layouts.partials.theme-head', ['splash' => true])
     <title>Simagang - Sistem Manajemen Magang</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/fa-subset.css') }}?v={{ @filemtime(public_path('vendor/fontawesome/fa-subset.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ @filemtime(public_path('css/fonts.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/fonts-poppins.css') }}?v={{ @filemtime(public_path('css/fonts-poppins.css')) }}">
     <link rel="icon" type="image/png" href="{{ url('storage/vendor/icon-komdigi.png') }}">
     <link rel="shortcut icon" href="{{ url('storage/vendor/icon-komdigi.png') }}">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
         @font-face {
             font-family: 'Etna';
@@ -270,9 +271,9 @@
         .hero {
             position: relative;
             overflow: hidden;
-            min-height: 90vh;
-            display: flex;
-            align-items: center;
+            font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+            color: #fff;
+            background: #071a46;
         }
         .hero-bg-image {
             position: absolute;
@@ -286,67 +287,89 @@
         .hero-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(105deg, rgba(8, 28, 70, 0.53) 0%, rgba(12, 52, 120, 0.70) 50%, rgba(8, 60, 100, 0.347) 100%);
+            background: linear-gradient(105deg, rgba(8, 28, 70, 0.78) 0%, rgba(12, 52, 120, 0.66) 48%, rgba(8, 60, 100, 0.35) 100%);
             z-index: 1;
-        }
-        .hero-accent {
-            position: absolute;
-            bottom: -120px;
-            left: -80px;
-            width: 500px;
-            height: 500px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(34,211,238,0.18) 0%, transparent 70%);
-            z-index: 2;
-            pointer-events: none;
-            animation: pulseAccent 6s ease-in-out infinite alternate;
-        }
-        @keyframes pulseAccent {
-            from { transform: scale(1); opacity: 0.8; }
-            to   { transform: scale(1.15); opacity: 1; }
         }
         .hero-inner {
             position: relative;
-            z-index: 3;
-            max-width: 1280px;
+            z-index: 2;
+            max-width: 1240px;
             margin: 0 auto;
-            padding: 5rem 1.5rem;
+            padding: 5.5rem 1.5rem 3rem;
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
+            min-height: 78vh;
             align-items: center;
-            width: 100%;
         }
-        .hero-text-col { display: flex; flex-direction: column; }
+        .hero-text-col { display: flex; flex-direction: column; align-items: flex-start; max-width: 40rem; }
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #bae6fd;
+            background: rgba(125, 211, 252, 0.10);
+            border: 1px solid rgba(125, 211, 252, 0.28);
+        }
+        .hero-chip__dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22); }
         .hero-title {
-            font-size: clamp(2rem, 4vw, 3rem);
+            font-size: clamp(2.2rem, 4.4vw, 3.6rem);
             font-weight: 800;
-            line-height: 1.15;
-            color: white;
-            margin: 0 0 1.25rem;
-            text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            color: #fff;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+            margin: 1.15rem 0 1.05rem;
         }
-        .hero-title span { color: #7dd3fc; }
+        .hero-title span {
+            display: block;
+            background: linear-gradient(90deg, #7dd3fc, #22d3ee 60%, #a5f3fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
         .hero-desc {
-            font-size: 1rem;
-            line-height: 1.75;
-            color: rgba(255,255,255,0.82);
+            font-size: 1.075rem;
+            line-height: 1.7;
+            color: rgba(226, 238, 255, 0.84);
+            max-width: 30rem;
             margin: 0;
-            max-width: 480px;
-            text-shadow: 0 1px 8px rgba(0,0,0,0.25);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
         }
-        .hero-stats {
+        .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.9rem; }
+        .hero-points {
+            list-style: none;
+            padding: 0;
+            margin: 1.6rem 0 0;
             display: flex;
-            gap: 2rem;
-            margin-top: 1.5rem;
-            padding-bottom: 1.75rem;
-            border-bottom: 1px solid rgba(255,255,255,0.2);
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: rgba(226, 238, 255, 0.78);
         }
-        .hero-stat-num { font-size: 1.75rem; font-weight: 800; color: white; line-height: 1; text-shadow: 0 2px 12px rgba(0,0,0,0.2); }
-        .hero-stat-label { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 4px; }
-        .hero-stat-divider { width: 1px; background: rgba(255,255,255,0.2); flex-shrink: 0; }
-        
-        .hero-btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 1.75rem; }
+        .hero-points li { display: inline-flex; align-items: center; gap: 8px; }
+        .hero-points i { color: #34d399; font-size: 13px; }
+
+        /* Bar statistik */
+        .hero-statbar { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 0 1.5rem 2.75rem; }
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        .hero-stat { display: flex; align-items: center; gap: 14px; padding: 18px 24px; border-right: 1px solid rgba(255, 255, 255, 0.10); }
+        .hero-stat:last-child { border-right: 0; }
+        .hero-stat__ico { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 13px; font-size: 16px; background: rgba(125, 211, 252, 0.14); color: #7dd3fc; }
+        .hero-stat-num { font-size: 1.55rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: #fff; }
+        .hero-stat-label { margin-top: 5px; font-size: 12px; font-weight: 500; color: rgba(226, 238, 255, 0.72); }
+
         .btn-primary {
             display: inline-flex;
             align-items: center;
@@ -425,7 +448,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(135deg, #eff6ff, transparent);
+            background: linear-gradient(135deg, rgba(96, 165, 250, .12), transparent);
             opacity: 0;
             transition: opacity 0.3s;
         }
@@ -437,7 +460,7 @@
             right: 1.5rem;
             font-size: 3.5rem;
             font-weight: 900;
-            color: #bfdbfe;
+            color: #60a5fa;
             line-height: 1;
         }
         .process-icon {
@@ -830,12 +853,10 @@
             .navbar-actions { margin-left: auto; gap: 10px; }
             .nav-toggle { display: inline-flex; }
             .btn-login { display: none; }
-            .hero { min-height: auto; }
-            .hero-inner { grid-template-columns: 1fr; padding: 3.5rem 1.5rem; gap: 2.5rem; text-align: center; }
-            .hero-desc { margin-left: auto; margin-right: auto; }
-            .hero-stats { justify-content: center; }
-            .hero-btns { justify-content: center; }
-            .hero-image-wrap { justify-content: center; max-width: 520px; margin: 0 auto; order: -1; }
+            .hero-inner { min-height: 0; padding: 4rem 1.5rem 2rem; }
+            .hero-stats { grid-template-columns: repeat(2, 1fr); }
+            .hero-stat:nth-child(2) { border-right: 0; }
+            .hero-stat:nth-child(-n+2) { border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
             .process-grid { grid-template-columns: 1fr; }
             .step-block { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 0; }
             .step-block .order-swap { order: 0; }
@@ -846,11 +867,16 @@
             .nav-links { display: none; }
         }
         @media (max-width: 640px) {
-            .hero-inner { padding: 2.5rem 1rem; gap: 1.5rem; }
-            .hero-title { font-size: 1.8rem; }
-            .hero-image-wrap { max-width: 100%; }
-            .hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; justify-items: center; border-bottom: none; padding-bottom: 0; }
-            .hero-stat-divider { display: none; }
+            .hero-inner { padding: 3.5rem 1rem 1.5rem; gap: 2rem; }
+            .hero-title { font-size: 2.15rem; }
+            .hero-desc { font-size: 1rem; }
+            .hero-btns { width: 100%; }
+            .hero-btns a { flex: 1 1 100%; justify-content: center; }
+            .hero-statbar { padding: 0 1rem 2rem; }
+            .hero-stat { padding: 14px 14px; gap: 10px; }
+            .hero-stat__ico { width: 34px; height: 34px; font-size: 13px; border-radius: 10px; }
+            .hero-stat-num { font-size: 1.2rem; }
+            .hero-stat-label { font-size: 11px; }
             .partners-grid { grid-template-columns: 1fr 1fr; }
             .process-grid { display: none; }
             .process-carousel { display: block; }
@@ -1114,9 +1140,143 @@
             font-size: 22px;
             box-shadow: 0 10px 22px rgba(220, 39, 67, 0.5);
         }
+
+        /* ── TIM SIMAGANG V4 (kartu gelap + logo kampus beranimasi) ── */
+        .v4-grid {
+            position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 285px));
+            justify-content: center; gap: 22px; max-width: 600px; margin: 0 auto;
+        }
+        .v4-card {
+            --accent: 250, 204, 21;
+            position: relative; padding: 12px; border-radius: 20px;
+            background: linear-gradient(165deg, #131f35 0%, #0d1628 60%, #0a1222 100%);
+            border: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+            transition: transform .45s cubic-bezier(.22, 1, .36, 1), border-color .35s ease, box-shadow .35s ease;
+            animation: v4CardIn .75s cubic-bezier(.16, 1, .3, 1) backwards;
+        }
+        .v4-card:nth-child(2) { animation-delay: .16s; }
+        .v4-card:nth-child(3) { animation-delay: .26s; }
+        .v4-card:nth-child(4) { animation-delay: .36s; }
+        .v4-card--gold { --accent: 250, 204, 21; }
+        .v4-card--red { --accent: 239, 68, 68; }
+        .v4-card:hover, .v4-card:focus-within {
+            transform: translateY(-6px); border-color: rgba(var(--accent), .65);
+            box-shadow: 0 24px 55px rgba(0, 0, 0, .55), 0 0 0 1px rgba(var(--accent), .35), 0 0 46px rgba(var(--accent), .24);
+        }
+        @keyframes v4CardIn { from { opacity: 0; transform: translateY(34px) scale(.95); } to { opacity: 1; transform: none; } }
+
+        .v4-photo {
+            position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 600 / 851; border-radius: 14px;
+            background: radial-gradient(120% 90% at 50% 0%, #26364f 0%, #18233a 55%, #121b2d 100%);
+            border: 1px solid rgba(255, 255, 255, .06);
+        }
+        /* Pencahayaan sinematik: hangat dari kiri atas, biru dingin dari kanan, sudut menggelap */
+        .v4-photo::before {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: soft-light;
+            background:
+                radial-gradient(70% 45% at 30% 22%, rgba(255, 200, 140, .26), transparent 70%),
+                radial-gradient(80% 70% at 96% 36%, rgba(60, 130, 255, .42), transparent 70%),
+                radial-gradient(125% 95% at 50% 36%, transparent 52%, rgba(2, 6, 16, .8) 100%);
+        }
+        .v4-photo::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+            background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .11) 50%, transparent 65%);
+            transform: translateX(-125%);
+        }
+        .v4-card:hover .v4-photo::after { transform: translateX(125%); transition: transform 1.1s ease; }
+        .v4-person {
+            position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top;
+            transform-origin: center bottom;
+            filter: contrast(1.05) drop-shadow(1px -1px 3px rgba(100, 155, 255, .24));
+            transition: transform .7s cubic-bezier(.22, 1, .36, 1), filter .4s ease;
+        }
+        .v4-card:hover .v4-person {
+            transform: translateY(-6px) scale(1.03);
+            filter: contrast(1.05) brightness(1.06) drop-shadow(1px -1px 4px rgba(100, 155, 255, .36));
+        }
+
+        /* Logo kampus: bergerak pelan + cincin "splash" berwarna emas (Undipa) / merah (Unhas) saat kartu di-hover */
+        .v4-logo {
+            position: absolute; top: 10px; left: 10px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center;
+            transition: left .95s cubic-bezier(.65, 0, .35, 1);
+        }
+        .v4-card:hover .v4-logo, .v4-card:focus-within .v4-logo {
+            left: calc(100% - 54px);
+            animation: v4Glide .95s cubic-bezier(.45, 0, .55, 1);
+        }
+        @keyframes v4Glide {
+            0%, 100% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-9px) scale(1.12); }
+        }
+        .v4-logo__img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; transition: filter .45s ease; }
+        .v4-logo--round .v4-logo__img { object-fit: cover; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
+        .v4-logo--plain .v4-logo__img { border-radius: 0; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
+        .v4-logo::before, .v4-logo::after {
+            content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 1;
+            border: 2px solid rgba(var(--accent), .95); background: radial-gradient(circle, rgba(var(--accent), .35) 0%, rgba(var(--accent), 0) 70%);
+            opacity: 0;
+        }
+        .v4-card:hover .v4-logo::before, .v4-card:focus-within .v4-logo::before { animation: v4Splash 2.2s ease-out infinite; }
+        .v4-card:hover .v4-logo::after, .v4-card:focus-within .v4-logo::after { animation: v4Splash 2.2s ease-out 1.1s infinite; }
+        .v4-card:hover .v4-logo__img, .v4-card:focus-within .v4-logo__img {
+            animation: v4Float 3.4s ease-in-out infinite;
+            filter: drop-shadow(0 0 9px rgba(var(--accent), .9)) drop-shadow(0 0 22px rgba(var(--accent), .55));
+        }
+        @keyframes v4Float {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-5px) rotate(5deg) scale(1.1); }
+        }
+        @keyframes v4Splash { 0% { transform: scale(.85); opacity: .75; } 100% { transform: scale(2.2); opacity: 0; } }
+
+        .v4-ig {
+            position: relative; display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+            padding: 6px 10px; border-radius: 10px; background: rgba(9, 15, 28, .6); border: 1px solid rgba(255, 255, 255, .14);
+            color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; backdrop-filter: blur(6px);
+            transition: transform .3s ease, border-color .3s ease;
+        }
+        .v4-ig .fa-instagram { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 13px; }
+        .v4-ig .v4-ig__out { font-size: 9px; opacity: .7; }
+        .v4-card:hover .v4-ig, .v4-ig:hover { border-color: rgba(var(--accent), .7); transform: translateY(-2px); }
+        .v4-ig:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+
+        .v4-info {
+            position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 70px 14px 14px; text-align: left;
+            background: linear-gradient(to top, rgba(8, 14, 28, .84) 0%, rgba(8, 14, 28, .66) 52%, rgba(8, 14, 28, 0) 100%);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, .65);
+        }
+        .v4-name { margin: 0 0 4px; font-size: 1rem; font-weight: 700; line-height: 1.25; color: #fff; }
+        .v4-name::after { content: ''; display: block; width: 0; height: 2px; margin-top: 5px; border-radius: 2px; background: rgba(var(--accent), .95); transition: width .45s cubic-bezier(.22, 1, .36, 1); }
+        .v4-card:hover .v4-name::after { width: 56px; }
+        .v4-campus { margin: 0; font-size: .78rem; font-weight: 700; }
+        .v4-campus--gold { color: #facc15; }
+        .v4-campus--red { color: #f25555; }
+        .v4-program { margin: 2px 0 0; font-size: .74rem; color: #cbd5e1; }
+
+        @media (max-width: 720px) {
+            .v4-grid { grid-template-columns: minmax(0, 300px); gap: 18px; }
+        }
+        @media (max-width: 480px) {
+            .v4-grid {
+                display: flex; gap: 0; max-width: none; margin: 0; justify-content: flex-start;
+                transition: transform .5s cubic-bezier(.4, 0, .2, 1); will-change: transform;
+            }
+            .v4-card, .v4-card:hover, .v4-card:focus-within {
+                flex: 0 0 100%; min-width: 100%; padding: 8px 0; background: transparent;
+                border-color: transparent; box-shadow: none; transform: none; animation: none;
+            }
+            .v4-photo { width: 78%; max-width: 270px; margin: 0 auto; box-shadow: 0 6px 28px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .08); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .v4-card, .v4-person, .v4-photo::after, .v4-logo { animation: none !important; transition: none !important; }
+            .v4-card:hover .v4-logo::before, .v4-card:hover .v4-logo::after, .v4-card:hover .v4-logo__img,
+            .v4-card:focus-within .v4-logo::before, .v4-card:focus-within .v4-logo::after, .v4-card:focus-within .v4-logo__img { animation: none !important; }
+            .v4-card:hover .v4-logo::before { opacity: .55; }
+        }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v={{ @filemtime(public_path('css/tailwind.css')) }}">
 </head>
 <body>
+    <x-splash-screen />
 
 <!-- ===== NAVBAR ===== -->
 <header class="navbar">
@@ -1172,6 +1332,7 @@
         </nav>
 
         <div class="navbar-actions">
+            <x-theme-menu />
             <button type="button" class="nav-toggle" aria-label="Buka menu" aria-expanded="false">
                 <i class="fas fa-bars" style="font-size:18px"></i>
             </button>
@@ -1225,39 +1386,32 @@
 <main>
 
 <!-- ===== HERO ===== -->
-<section id="hero" class="hero">
+<section id="hero" class="hero" data-dm-keep>
     <img src="{{ asset('storage/photos-landingpage/hero-bg.png') }}" alt="" class="hero-bg-image" aria-hidden="true">
     <div class="hero-overlay"></div>
-    <div class="hero-accent"></div>
     <div class="hero-inner">
         <div class="hero-text-col">
-            <h1 class="hero-title">Sistem Magang Terbaik untuk <span>Kampus dan Sekolah</span></h1>
-            <p class="hero-desc">Nikmati pengalaman terbaik dengan mitra terpercaya. Ada Banyak Hal Besar yang Perlu dilakukan di Masa Depan. Saatnya tumbuh sebagai talenta profesional dan buktikan keahlianmu bersama BBLSDM Komdigi Makassar sekarang.</p>
-            <div class="hero-stats">
-                <div>
-                    <div class="hero-stat-num text-center">{{ $totalPesertaAktif }}</div>
-                    <div class="hero-stat-label">Peserta Magang</div>
-                </div>
-                <div class="hero-stat-divider"></div>
-                <div>
-                    <div class="hero-stat-num text-center">11+</div>
-                    <div class="hero-stat-label">Mitra pendidikan dan industri</div>
-                </div>
-                <div class="hero-stat-divider"></div>
-                <div>
-                    <div class="hero-stat-num text-center">93.25</div>
-                    <div class="hero-stat-label">Tingkat Kepuasan</div>
-                </div>
-                <div class="hero-stat-divider"></div>
-                <div>
-                    <div class="hero-stat-num text-center">{{ number_format($visitorCount ?? 0, 0, ',', '.') }}</div>
-                    <div class="hero-stat-label">Jumlah Pengunjung</div>
-                </div>
-            </div>
+            <span class="hero-chip"><span class="hero-chip__dot"></span> Program Magang BBLSDM Komdigi Makassar</span>
+            <h1 class="hero-title">Magang Terarah, <span>Tercatat Rapi.</span></h1>
+            <p class="hero-desc">Dari daftar, absensi, dan logbook hingga sertifikat. Satu sistem untuk mahasiswa dan siswa SMK.</p>
             <div class="hero-btns">
-                <a href="#daftar" class="btn-primary"><i class="fas fa-rocket" style="font-size:14px"></i> Daftar Sekarang</a>
-                <a href="#usage" class="btn-outline">Lihat Fitur <i class="fas fa-arrow-right" style="font-size:13px"></i></a>
+                <a href="#daftar" class="btn-primary"><i class="fas fa-rocket" style="font-size:14px"></i> Daftar Magang</a>
+                <a href="#usage" class="btn-outline">Lihat Cara Kerja <i class="fas fa-arrow-right" style="font-size:13px"></i></a>
             </div>
+            <ul class="hero-points">
+                <li><i class="fas fa-circle-check"></i> Absensi digital</li>
+                <li><i class="fas fa-circle-check"></i> Logbook harian</li>
+                <li><i class="fas fa-circle-check"></i> Sertifikat resmi</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="hero-statbar">
+        <div class="hero-stats">
+            <div class="hero-stat"><span class="hero-stat__ico"><i class="fas fa-user-graduate"></i></span><div><div class="hero-stat-num">{{ $totalPesertaAktif }}</div><div class="hero-stat-label">Peserta aktif</div></div></div>
+            <div class="hero-stat"><span class="hero-stat__ico"><i class="fas fa-handshake"></i></span><div><div class="hero-stat-num">11+</div><div class="hero-stat-label">Mitra pendidikan &amp; industri</div></div></div>
+            <div class="hero-stat"><span class="hero-stat__ico"><i class="fas fa-face-smile"></i></span><div><div class="hero-stat-num">93.25%</div><div class="hero-stat-label">Tingkat kepuasan</div></div></div>
+            <div class="hero-stat"><span class="hero-stat__ico"><i class="fas fa-eye"></i></span><div><div class="hero-stat-num">{{ number_format($visitorCount ?? 0, 0, ',', '.') }}</div><div class="hero-stat-label">Pengunjung situs</div></div></div>
         </div>
     </div>
 </section>
@@ -1727,7 +1881,7 @@
 </section>
 
 {{-- Sharing Session Mingguan --}}
-<section id="sharing-session" class="py-24 bg-[#eef6ff] relative overflow-hidden">
+<section id="sharing-session" class="py-24 bg-[#eef6ff] relative overflow-hidden" data-dm-native>
     <div class="absolute top-0 left-0 w-72 h-72 bg-blue-200/30 rounded-full blur-3xl -translate-x-24 -translate-y-24"></div>
     <div class="absolute bottom-0 right-0 w-96 h-96 bg-cyan-200/30 rounded-full blur-3xl translate-x-24 translate-y-24"></div>
     <div class="container mx-auto px-6 relative z-10">
@@ -1833,13 +1987,56 @@
         <h2 class="team-tabs-title">Tim Pengembang Simagang</h2>
 
         <div class="team-tabs-nav">
-            <button class="team-tab-btn active" data-tab="angkatan3">Simagang v3.5</button>
+            <button class="team-tab-btn active" data-tab="v4">Simagang v4</button>
+            <button class="team-tab-btn" data-tab="angkatan3">Simagang v3.5</button>
             <button class="team-tab-btn" data-tab="angkatan1">Simagang v2</button>
             <button class="team-tab-btn" data-tab="angkatan2">Simagang v1</button>
         </div>
 
-        <!-- ── TAB PANEL: SIMAGANG V3.5 / ANGKATAN 3 (ACTIVE & BLUE ELEGAN CARD) ── -->
-        <div class="team-tab-panel active" id="tab-angkatan3">
+        <!-- ── TAB PANEL: SIMAGANG V4 (ACTIVE) ── -->
+        @php
+            $simagangV4 = [
+                ['name' => 'Indra Pranata', 'campus' => 'Universitas Dipa Makassar', 'logo' => 'partners/undipa.png',
+                 'logo_style' => 'round', 'theme' => 'gold', 'instagram' => 'indrapranata369', 'photo' => 'profiles/v4-indra.webp'],
+                ['name' => 'Aan Syawaluddin Adi Putra', 'campus' => 'Universitas Hasanuddin', 'logo' => 'partners/logo_unhas.png',
+                 'logo_style' => 'plain', 'theme' => 'red', 'instagram' => 'aansyawaluddinn', 'photo' => 'profiles/v4-aan.webp'],
+            ];
+        @endphp
+        <div class="team-tab-panel active" id="tab-v4">
+            <div class="team-carousel-wrapper">
+            <div class="v4-grid" id="carousel-grid-v4">
+                @foreach ($simagangV4 as $m)
+                    @php($igUrl = 'https://www.instagram.com/' . $m['instagram'])
+                    <article class="v4-card v4-card--{{ $m['theme'] }}">
+                        <div class="v4-photo">
+                            <img class="v4-person" src="{{ asset('storage/' . $m['photo']) }}" alt="Foto {{ $m['name'] }}" width="600" height="630" loading="lazy" decoding="async">
+
+                            <span class="v4-logo v4-logo--{{ $m['logo_style'] }}">
+                                <img class="v4-logo__img" src="{{ asset('storage/' . $m['logo']) }}" alt="Logo {{ $m['campus'] }}" loading="lazy">
+                            </span>
+
+                            <div class="v4-info">
+                                <h3 class="v4-name">{{ $m['name'] }}</h3>
+                                <p class="v4-campus v4-campus--{{ $m['theme'] }}">{{ $m['campus'] }}</p>
+                                <p class="v4-program">Maganghub batch 2 | 2026</p>
+                                <button type="button" class="v4-ig" aria-label="Buka Instagram {{ $m['name'] }}"
+                                        onclick="openInstagramModal(@js($m['name']), @js($igUrl))">
+                                    <i class="fab fa-instagram" aria-hidden="true"></i>
+                                    <span>&#64;{{ $m['instagram'] }}</span>
+                                    <i class="fas fa-arrow-up-right-from-square v4-ig__out" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+            </div>
+            <div class="team-carousel-dots" id="carousel-dots-v4"></div>
+            <div class="team-carousel-progress" id="carousel-progress-v4"><div class="team-carousel-progress-bar" id="carousel-bar-v4"></div></div>
+        </div>
+
+        <!-- ── TAB PANEL: SIMAGANG V3.5 / ANGKATAN 3 (BLUE ELEGAN CARD) ── -->
+        <div class="team-tab-panel" id="tab-angkatan3">
             <div class="team-carousel-wrapper">
                 <div class="team-members-grid max-w-4xl mx-auto !grid-cols-1 sm:!grid-cols-3 gap-5" id="carousel-grid-3">
                     
@@ -2259,7 +2456,7 @@ function initMobileCarousel(gridId, dotsId, barId) {
     if (existing && existing.active) return;
     if (existing && typeof existing.destroy === 'function') existing.destroy();
 
-    const cards = Array.from(grid.querySelectorAll('.tmember-card'));
+    const cards = Array.from(grid.querySelectorAll('.tmember-card, .v4-card'));
     const total = cards.length;
     let current = 0, timer = null;
     const DURATION = 5000;
@@ -2317,20 +2514,21 @@ function initMobileCarousel(gridId, dotsId, barId) {
 
 function setupCarousels() {
     if (window.innerWidth <= 480) {
+        initMobileCarousel('carousel-grid-v4', 'carousel-dots-v4', 'carousel-bar-v4');
         initMobileCarousel('carousel-grid-3', 'carousel-dots-3', 'carousel-bar-3');
         initMobileCarousel('carousel-grid-1', 'carousel-dots-1', 'carousel-bar-1');
         initMobileCarousel('carousel-grid-2', 'carousel-dots-2', 'carousel-bar-2');
     } else {
         destroyAllCarousels();
-        ['carousel-grid-3','carousel-grid-1','carousel-grid-2'].forEach(id => {
+        ['carousel-grid-v4','carousel-grid-3','carousel-grid-1','carousel-grid-2'].forEach(id => {
             const g = document.getElementById(id);
             if (g) g.style.transform = '';
         });
-        ['carousel-dots-3','carousel-dots-1','carousel-dots-2'].forEach(id => {
+        ['carousel-dots-v4','carousel-dots-3','carousel-dots-1','carousel-dots-2'].forEach(id => {
             const d = document.getElementById(id);
             if (d) d.innerHTML = '';
         });
-        ['carousel-bar-3','carousel-bar-1','carousel-bar-2'].forEach(id => {
+        ['carousel-bar-v4','carousel-bar-3','carousel-bar-1','carousel-bar-2'].forEach(id => {
             const b = document.getElementById(id);
             if (b) { b.style.transition = ''; b.style.width = ''; }
         });
