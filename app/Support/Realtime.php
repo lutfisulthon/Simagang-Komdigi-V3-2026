@@ -36,6 +36,26 @@ class Realtime
         ];
     }
 
+    /**
+     * Konfigurasi untuk aplikasi mobile (GET /api/realtime/config): { driver, key, host, port, scheme } atau null.
+     * REVERB_HOST "localhost" hanya berlaku di mesin server, jadi diganti host yang dipakai aplikasi
+     * untuk memanggil API (mis. IP LAN saat uji di HP).
+     */
+    public static function mobileConfig(): ?array
+    {
+        $cfg = self::clientConfig();
+        if (! $cfg) {
+            return null;
+        }
+
+        if (in_array($cfg['host'], ['localhost', '127.0.0.1', '0.0.0.0', '::1'], true)) {
+            $cfg['host'] = request()->getHost();
+        }
+        unset($cfg['scripts']);
+
+        return $cfg;
+    }
+
     /** Sumber tambahan untuk CSP connect-src, mis. "wss://ws.contoh.id:443". */
     public static function connectSource(): ?string
     {

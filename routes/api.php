@@ -1,13 +1,16 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
+use App\Support\Realtime;
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\LogbookController;
 use App\Http\Controllers\Api\MicroSkillController;
 use App\Http\Controllers\Api\SharingSessionController;
+use App\Http\Controllers\PublicChatController;
 use App\Http\Controllers\Api\Mentor\AttendanceController as MentorAttendanceController;
 use App\Http\Controllers\Api\Mentor\DashboardController as MentorDashboardController;
 use App\Http\Controllers\Api\Mentor\InternController as MentorInternController;
@@ -45,6 +48,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/sharing-sessions', [SharingSessionController::class, 'index']);
     Route::get('/sharing-sessions/{id}', [SharingSessionController::class, 'show']);
     Route::post('/sharing-sessions/{id}/update-materi', [SharingSessionController::class, 'updateMateri']);
+
+    // Realtime (Laravel Reverb, protokol Pusher). config: key/host/port/scheme atau null bila realtime mati.
+    // broadcasting/auth: otorisasi channel privat (mis. private-public-chat) dengan token Sanctum, aturan di routes/channels.php.
+    Route::get('/realtime/config', fn () => response()->json(['realtime' => Realtime::mobileConfig()]));
+    Route::post('/broadcasting/auth', fn (Request $request) => Broadcast::auth($request));
+
+    // Chat Publik: intern dan mentor. Memakai controller yang sama dengan web; kontrak JSON di docs/public-chat-backend.md.
+    Route::middleware('public-chat')->prefix('public-chat/messages')->group(function () {
+        Route::get('/', [PublicChatController::class, 'index']);
+        Route::post('/', [PublicChatController::class, 'store'])->middleware('throttle:public-chat-messages');
+        Route::post('/{id}/pin', [PublicChatController::class, 'pin'])->middleware('throttle:public-chat-messages');
+        Route::delete('/{id}/pin', [PublicChatController::class, 'unpin']);
+    });
 
     // ── Peserta magang ───────────────────────────────────────────────────
     Route::middleware('intern')->group(function () {
