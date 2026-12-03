@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\LogbookController;
 use App\Http\Controllers\Api\MicroSkillController;
 use App\Http\Controllers\Api\SharingSessionController;
+use App\Http\Controllers\Api\WorkspaceController;
 use App\Http\Controllers\PublicChatController;
 use App\Http\Controllers\Api\Mentor\AttendanceController as MentorAttendanceController;
 use App\Http\Controllers\Api\Mentor\DashboardController as MentorDashboardController;
@@ -60,6 +61,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/', [PublicChatController::class, 'store'])->middleware('throttle:public-chat-messages');
         Route::post('/{id}/pin', [PublicChatController::class, 'pin'])->middleware('throttle:public-chat-messages');
         Route::delete('/{id}/pin', [PublicChatController::class, 'unpin']);
+    });
+
+    // Workspace (kelompok, tugas, channel): intern dan mentor, akses diatur Policy.
+    // Daftar & detail kelompok versi JSON di sini; endpoint lain sama persis dengan web (routes/workspace-json.php).
+    Route::prefix('workspace')->name('api.workspace.')->group(function () {
+        Route::get('/', [WorkspaceController::class, 'index'])->name('index');
+        Route::get('{workspace}', [WorkspaceController::class, 'show'])->whereNumber('workspace')->name('show');
+        require __DIR__.'/workspace-json.php';
     });
 
     // ── Peserta magang ───────────────────────────────────────────────────
