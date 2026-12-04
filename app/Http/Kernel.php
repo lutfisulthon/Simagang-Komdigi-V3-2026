@@ -71,6 +71,7 @@ class Kernel extends HttpKernel
         'institusi' => \App\Http\Middleware\EnsureUserIsInstitusi::class,
         'industri' => \App\Http\Middleware\EnsureUserIsIndustri::class,
         'public-chat' => \App\Http\Middleware\EnsurePublicChatAccess::class,
+        'force-json' => \App\Http\Middleware\ForceJsonResponse::class,
         'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
         'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
         'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,

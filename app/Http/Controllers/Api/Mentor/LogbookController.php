@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Mentor;
 
+use App\Http\Controllers\Api\Concerns\PresentsLinkedTask;
 use App\Models\Logbook;
 use App\Models\Mentor;
 use App\Models\MentorComment;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 /** Logbook anak bimbingan: lihat, komentar, setujui. Setara Mentor\LogbookController di web. */
 class LogbookController extends MentorApiController
 {
+    use PresentsLinkedTask;
+
     public function index(Request $request)
     {
         $mentor = $this->mentor($request);
@@ -23,7 +26,7 @@ class LogbookController extends MentorApiController
         ]);
 
         $query = Logbook::query()
-            ->with('intern')
+            ->with(['intern', $this->linkedTaskColumns()])
             ->withCount('comments')
             ->whereIn('intern_id', $this->internIds($mentor)->all() ?: [0]);
 
@@ -148,6 +151,7 @@ class LogbookController extends MentorApiController
             'approval_status' => $logbook->approval_status,
             'approved_at' => $logbook->approved_at,
             'comments_count' => (int) ($logbook->comments_count ?? 0),
+            'task' => $this->presentLinkedTask($logbook->task),
             'created_at' => $logbook->created_at,
             'intern' => $this->internBrief($logbook->intern),
         ];
@@ -155,7 +159,7 @@ class LogbookController extends MentorApiController
 
     private function presentDetail(Logbook $logbook): array
     {
-        $logbook->load(['intern', 'approver', 'comments' => fn ($q) => $q->with('mentor')->orderBy('created_at')]);
+        $logbook->load(['intern', 'approver', $this->linkedTaskColumns(), 'comments' => fn ($q) => $q->with('mentor')->orderBy('created_at')]);
 
         return [
             'id' => $logbook->id,
@@ -166,6 +170,7 @@ class LogbookController extends MentorApiController
             'approved_at' => $logbook->approved_at,
             'approval_note' => $logbook->approval_note,
             'approver_name' => optional($logbook->approver)->name,
+            'task' => $this->presentLinkedTask($logbook->task),
             'created_at' => $logbook->created_at,
             'updated_at' => $logbook->updated_at,
             'intern' => $this->internBrief($logbook->intern),

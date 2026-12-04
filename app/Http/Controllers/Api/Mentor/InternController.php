@@ -8,6 +8,31 @@ use Illuminate\Http\Request;
 /** Daftar dan detail anak bimbingan, setara Mentor\InternController di web. */
 class InternController extends MentorApiController
 {
+    /** Saran nama untuk kotak pencarian: maks. 6 aktif dan 6 alumni. ?q=nama */
+    public function searchSuggest(Request $request)
+    {
+        $mentor = $this->mentor($request);
+        $q = trim((string) $request->query('q', ''));
+
+        if ($q === '') {
+            return response()->json(['success' => true, 'data' => ['active' => [], 'alumni' => []]]);
+        }
+
+        $base = $mentor->interns()->where('name', 'like', '%' . mb_substr($q, 0, 100) . '%');
+        $fetch = fn (bool $active) => (clone $base)
+            ->where('is_active', $active)
+            ->orderBy('name')
+            ->limit(6)
+            ->get(['id', 'name', 'institution'])
+            ->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'institution' => $i->institution])
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'data' => ['active' => $fetch(true), 'alumni' => $fetch(false)],
+        ]);
+    }
+
     public function index(Request $request)
     {
         $mentor = $this->mentor($request);
