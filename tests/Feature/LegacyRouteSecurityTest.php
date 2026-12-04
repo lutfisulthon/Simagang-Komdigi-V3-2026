@@ -73,7 +73,7 @@ class LegacyRouteSecurityTest extends TestCase
 
         foreach ($this->legacyRoutes() as [$name, $method, $uri]) {
             $isPublic = in_array($uri, self::PUBLIC_URIS, true)
-                || ($method === 'POST' && in_array($uri, ['login', 'register', 'register-industri', 'forgot-password', 'reset-password', 'chatbot', 'institusi'], true))
+                || ($method === 'POST' && in_array($uri, ['login', 'api/login', 'register', 'register-industri', 'forgot-password', 'reset-password', 'chatbot', 'institusi'], true))
                 || in_array($uri, ['logout'], true);
 
             if ($isPublic) {

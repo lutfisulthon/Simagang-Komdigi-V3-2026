@@ -16,6 +16,7 @@ use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Support\SafeUpload;
 
 class AttendanceController extends Controller
 {
@@ -109,6 +110,8 @@ class AttendanceController extends Controller
             'photo' => ['nullable', 'image', 'max:5120'], // 5MB max
             'photo_data' => ['nullable', 'string'],
             'note' => ['required_if:status,izin,sakit', 'nullable', 'string'],
+            // Surat izin/sakit (opsional), sama dengan web.
+            'document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
         ]);
         
         if (!$request->hasFile('photo') && empty($validated['photo_data'])) {
@@ -133,6 +136,23 @@ class AttendanceController extends Controller
         } else {
             $data['note'] = $validated['note'] ?? null;
             $data['document_status'] = 'pending';
+
+            if ($request->hasFile('document')) {
+                $document = $request->file('document');
+
+                if (!$document->isValid()) {
+                    return response()->json(['success' => false, 'message' => 'File dokumen tidak valid.'], 400);
+                }
+
+                try {
+                    $extension = SafeUpload::extension($document, SafeUpload::ATTENDANCE_DOCUMENT, 'pdf');
+                    $documentPath = 'private/attendance-documents/' . Str::uuid() . '.' . $extension;
+                    Storage::disk('local')->put($documentPath, file_get_contents($document->getRealPath()));
+                    $data['document_path'] = $documentPath;
+                } catch (\Exception $e) {
+                    return response()->json(['success' => false, 'message' => 'Gagal upload dokumen.'], 500);
+                }
+            }
         }
 
         try {
@@ -262,5 +282,31 @@ class AttendanceController extends Controller
         }
 
         return response()->file(storage_path('app/' . $path));
+    }
+
+    /** Unduh dokumen izin/sakit milik peserta sendiri. */
+    public function serveDocument(Request $request, $filename)
+    {
+        $intern = $this->currentIntern($request);
+
+        if ($filename !== basename($filename) || str_starts_with($filename, '.')) {
+            return response()->json(['success' => false, 'message' => 'Dokumen tidak ditemukan.'], 404);
+        }
+
+        $path = 'private/attendance-documents/' . $filename;
+
+        if (!Storage::disk('local')->exists($path)) {
+            return response()->json(['success' => false, 'message' => 'Dokumen tidak ditemukan.'], 404);
+        }
+
+        $owned = Attendance::where('intern_id', $intern->id)->where('document_path', $path)->exists();
+
+        if (!$owned) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        return response()->download(storage_path('app/' . $path), null, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

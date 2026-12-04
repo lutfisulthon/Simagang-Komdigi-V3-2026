@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\Concerns\ResolvesIntern;
 use App\Http\Controllers\Controller;
 use App\Models\MicroSkillSubmission;
 use App\Models\MicroSkill;
+use App\Models\Intern;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -48,6 +50,70 @@ class MicroSkillController extends Controller
                 'submissions' => $submissions,
                 'recommendations' => $recommendations,
             ]
+        ]);
+    }
+
+    /**
+     * Leaderboard micro skill semua peserta, setara Intern\MicroSkillLeaderboardController di web.
+     * Filter: ?status=active|inactive, ?search=nama. Menyertakan peringkat peserta yang login.
+     */
+    public function leaderboard(Request $request)
+    {
+        $intern = $this->currentIntern($request);
+
+        $validated = $request->validate([
+            'status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $query = Intern::leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
+            ->select(
+                'interns.id as intern_id',
+                'interns.name',
+                'interns.institution',
+                'interns.photo_path',
+                'interns.is_active',
+                DB::raw('COUNT(micro_skill_submissions.id) as total')
+            )
+            ->groupBy('interns.id', 'interns.name', 'interns.institution', 'interns.photo_path', 'interns.is_active');
+
+        if (($validated['status'] ?? null) === 'active') {
+            $query->where('interns.is_active', true);
+        } elseif (($validated['status'] ?? null) === 'inactive') {
+            $query->where('interns.is_active', false);
+        }
+
+        if (!empty($validated['search'])) {
+            $query->where('interns.name', 'like', '%' . trim($validated['search']) . '%');
+        }
+
+        $rows = $query->orderByDesc('total')->orderBy('interns.name')->paginate(20);
+        $offset = ($rows->currentPage() - 1) * $rows->perPage();
+
+        $myTotal = MicroSkillSubmission::where('intern_id', $intern->id)->count();
+
+        return response()->json([
+            'success' => true,
+            'data' => collect($rows->items())->values()->map(fn ($r, $i) => [
+                'rank' => $offset + $i + 1,
+                'intern_id' => $r->intern_id,
+                'name' => $r->name,
+                'institution' => $r->institution,
+                'photo_path' => $r->photo_path,
+                'is_active' => (bool) $r->is_active,
+                'total' => (int) $r->total,
+                'is_me' => (int) $r->intern_id === (int) $intern->id,
+            ]),
+            'meta' => [
+                'current_page' => $rows->currentPage(),
+                'last_page' => $rows->lastPage(),
+                'per_page' => $rows->perPage(),
+                'total' => $rows->total(),
+            ],
+            'me' => [
+                'intern_id' => $intern->id,
+                'total' => $myTotal,
+            ],
         ]);
     }
 
