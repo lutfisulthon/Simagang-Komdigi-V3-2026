@@ -5,7 +5,7 @@ use App\Http\Controllers\PublicChatController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Chat Publik untuk semua pengguna yang login (semua peran). Kontrak JSON: docs/public-chat-backend.md.
+| Chat Publik hanya untuk admin, mentor, dan peserta magang (lihat PublicChat::canAccess). Kontrak JSON: docs/public-chat-backend.md.
 | Moderasi (sembunyikan pesan, bungkam user) ada di bawah /admin/chat-publik.
 */
 Route::middleware(['auth', 'public-chat'])->group(function () {

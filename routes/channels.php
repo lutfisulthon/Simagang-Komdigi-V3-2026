@@ -31,7 +31,7 @@ Broadcast::channel('announcements', function ($user) {
     return $channel !== null && $user->can('view', $channel);
 });
 
-// Chat Publik: semua user login yang aktif (sama dengan middleware public-chat).
+// Chat Publik: admin, mentor, dan peserta magang yang aktif (sama dengan middleware public-chat).
 Broadcast::channel('public-chat', function ($user) {
-    return ! \App\Support\PublicChat::isBlocked($user);
+    return \App\Support\PublicChat::canAccess($user);
 });

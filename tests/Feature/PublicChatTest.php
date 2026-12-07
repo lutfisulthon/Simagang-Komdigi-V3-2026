@@ -55,14 +55,12 @@ class PublicChatTest extends TestCase
         $this->get('/chat-publik')->assertRedirect();
     }
 
-    public function test_setiap_peran_dapat_membaca_dan_mengirim(): void
+    public function test_admin_mentor_dan_intern_dapat_membaca_dan_mengirim(): void
     {
         $expected = [
             [$this->admin, 'admin'],
             [$this->mentor, 'mentor'],
             [$this->intern, 'intern'],
-            [$this->institusi, 'institusi'],
-            [$this->industri, 'industri'],
         ];
 
         foreach ($expected as [$user, $role]) {
@@ -75,7 +73,20 @@ class PublicChatTest extends TestCase
             $this->actingAs($user)->get('/chat-publik')->assertOk();
         }
 
-        $this->assertSame(5, PublicChatMessage::count());
+        $this->assertSame(3, PublicChatMessage::count());
+    }
+
+    public function test_institusi_dan_industri_tidak_dapat_memakai_chat_publik(): void
+    {
+        foreach ([$this->institusi, $this->industri] as $user) {
+            $this->actingAs($user)->get('/chat-publik')->assertForbidden();
+            $this->list($user)->assertForbidden();
+            $this->send($user, 'halo')->assertForbidden();
+            $this->actingAs($user)->get(route($user->isInstitusi() ? 'institusi.dashboard' : 'industri.dashboard'))
+                ->assertDontSee('window.PublicChatConfig', false);
+        }
+
+        $this->assertSame(0, PublicChatMessage::count());
     }
 
     public function test_validasi_panjang_teks(): void
@@ -188,7 +199,7 @@ class PublicChatTest extends TestCase
 
     public function test_selain_mentor_atau_pesan_orang_lain_tidak_boleh_menyematkan(): void
     {
-        foreach ([$this->intern, $this->institusi, $this->industri, $this->admin] as $user) {
+        foreach ([$this->intern, $this->admin] as $user) {
             $id = $this->send($user, 'pesan saya')->json('message.id');
             $this->actingAs($user)->postJson("/public-chat/messages/{$id}/pin", ['days' => 7])->assertForbidden();
         }
@@ -260,7 +271,7 @@ class PublicChatTest extends TestCase
     public function test_user_baru_tidak_mewarisi_riwayat_sebagai_belum_dibaca(): void
     {
         $this->send($this->mentor, 'lama');
-        $this->list($this->institusi)->assertJsonPath('unread', 0);
+        $this->list($this->intern)->assertJsonPath('unread', 0);
     }
 
     public function test_hitungan_online(): void
