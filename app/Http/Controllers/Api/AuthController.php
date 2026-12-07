@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\FcmToken;
 use App\Models\Logbook;
 use App\Models\MicroSkillSubmission;
 use App\Models\User;
@@ -88,6 +89,11 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        // Perangkat ini berhenti menerima push untuk akun yang logout.
+        if ($fcmToken = $request->input('fcm_token')) {
+            $request->user()->fcmTokens()->where('token', $fcmToken)->delete();
+        }
+
         $request->user()->currentAccessToken()->delete();
 
         return response()->json([
@@ -98,10 +104,19 @@ class AuthController extends Controller
 
     public function updateFcmToken(Request $request)
     {
-        // Belum ada kolom penyimpanan token FCM; server juga belum mengirim push.
+        $request->validate([
+            'fcm_token' => 'required|string|max:512',
+        ]);
+
+        // Token unik per perangkat: bila perangkat dipakai akun lain, pindahkan ke akun ini.
+        FcmToken::updateOrCreate(
+            ['token' => $request->fcm_token],
+            ['user_id' => $request->user()->id],
+        );
+
         return response()->json([
             'success' => true,
-            'message' => 'FCM Token updated (placeholder)',
+            'message' => 'FCM token tersimpan',
         ]);
     }
 

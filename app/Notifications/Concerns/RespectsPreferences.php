@@ -2,11 +2,12 @@
 
 namespace App\Notifications\Concerns;
 
+use App\Notifications\Channels\FcmChannel;
 use App\Services\NotificationPreferences;
 
 /**
- * Kanal in-app hanya dipakai bila user tidak mematikan jenis notifikasinya
- * (Pengaturan Notifikasi). Kelas pemakai wajib mendefinisikan preferenceType().
+ * Kanal in-app (dan push ke aplikasi mobile) hanya dipakai bila user tidak mematikan
+ * jenis notifikasinya (Pengaturan Notifikasi). Kelas pemakai wajib mendefinisikan preferenceType().
  */
 trait RespectsPreferences
 {
@@ -15,8 +16,10 @@ trait RespectsPreferences
 
     public function via(object $notifiable): array
     {
-        return app(NotificationPreferences::class)->allows($notifiable, $this->preferenceType())
-            ? ['database']
-            : [];
+        if (! app(NotificationPreferences::class)->allows($notifiable, $this->preferenceType())) {
+            return [];
+        }
+
+        return FcmChannel::reaches($notifiable) ? ['database', FcmChannel::class] : ['database'];
     }
 }
