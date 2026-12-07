@@ -38,7 +38,7 @@ class AttendanceController extends Controller
 
         $attendances = $query->orderByDesc('date')->paginate(20)->withQueryString();
 
-        $interns = $mentor ? $mentor->interns()->orderBy('name')->get() : collect();
+        $interns = $mentor ? $mentor->interns()->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get() : collect();
 
         $todayAbsentInterns = collect();
         $isWorkday = !HolidayService::isHoliday($nowWita);

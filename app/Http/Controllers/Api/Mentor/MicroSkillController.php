@@ -97,12 +97,13 @@ class MicroSkillController extends MentorApiController
     {
         $mentor = $this->mentor($request);
 
-        $rows = Intern::leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
+        $rows = Intern::join('users', 'interns.user_id', '=', 'users.id')
+            ->leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
             ->whereIn('interns.id', $this->internIds($mentor)->all() ?: [0])
-            ->select('interns.id as intern_id', 'interns.name', 'interns.institution', 'interns.photo_path', 'interns.is_active', DB::raw('COUNT(micro_skill_submissions.id) as total'))
-            ->groupBy('interns.id', 'interns.name', 'interns.institution', 'interns.photo_path', 'interns.is_active')
+            ->select('interns.id as intern_id', 'users.name', 'interns.institution', 'interns.photo_path', 'interns.is_active', DB::raw('COUNT(micro_skill_submissions.id) as total'))
+            ->groupBy('interns.id', 'users.name', 'interns.institution', 'interns.photo_path', 'interns.is_active')
             ->orderByDesc('total')
-            ->orderBy('interns.name')
+            ->orderBy('users.name')
             ->paginate(20);
 
         return response()->json([

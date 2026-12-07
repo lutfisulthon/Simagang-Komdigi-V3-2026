@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-class IndustriMicroskillController extends Controller
+class IndustriMicroSkillController extends Controller
 {
     private function getInternIds(): \Illuminate\Support\Collection
     {
@@ -48,7 +48,7 @@ class IndustriMicroskillController extends Controller
         $submissions = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
 
         $interns = $internIds->isNotEmpty()
-            ? Intern::whereIn('id', $internIds)->orderBy('name')->get()
+            ? Intern::whereIn('id', $internIds)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get()
             : collect();
 
         return view('industri.microskill.index', compact('industri', 'submissions', 'interns'));

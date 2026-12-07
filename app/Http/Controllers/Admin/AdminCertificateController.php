@@ -28,7 +28,7 @@ class AdminCertificateController extends Controller
      */
     public function create(Request $request)
     {
-        $interns = Intern::orderBy('name')->get();
+        $interns = Intern::orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get();
         $selectedIntern = null;
         $certificate = null;
         $mode = 'create';

@@ -43,12 +43,13 @@ class DashboardController extends Controller
             ->orderByDesc('approved_at')
             ->first();
 
-        $topMicroSkills = Intern::leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
-            ->select('interns.id as intern_id', 'interns.name', 'interns.institution', 'interns.photo_path', DB::raw('COUNT(micro_skill_submissions.id) as total'))
-            ->groupBy('interns.id', 'interns.name', 'interns.institution', 'interns.photo_path')
+        $topMicroSkills = Intern::join('users', 'interns.user_id', '=', 'users.id')
+            ->leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
+            ->select('interns.id as intern_id', 'users.name', 'interns.institution', 'interns.photo_path', DB::raw('COUNT(micro_skill_submissions.id) as total'))
+            ->groupBy('interns.id', 'users.name', 'interns.institution', 'interns.photo_path')
             ->where('interns.is_active', true)
             ->orderByDesc('total')
-            ->orderBy('interns.name')
+            ->orderBy('users.name')
             ->limit(10)
             ->get()
             ->map(fn ($row) => [

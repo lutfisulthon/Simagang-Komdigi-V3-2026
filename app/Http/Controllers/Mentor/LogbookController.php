@@ -33,7 +33,7 @@ class LogbookController extends Controller
 
         $logbooks = $query->orderByDesc('date')->paginate(20)->withQueryString();
 
-        $interns = $mentor ? $mentor->interns()->orderBy('name')->get() : collect();
+        $interns = $mentor ? $mentor->interns()->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get() : collect();
 
         return view('mentor.logbook.index', compact('mentor', 'logbooks', 'interns'));
     }

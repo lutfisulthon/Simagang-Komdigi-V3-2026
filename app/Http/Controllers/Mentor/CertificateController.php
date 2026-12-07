@@ -48,7 +48,7 @@ class CertificateController extends Controller
      */
     public function create(Request $request)
     {
-        $interns = $this->mentor()->interns()->orderBy('name')->get();
+        $interns = $this->mentor()->interns()->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get();
         $selectedIntern = null;
         $certificate = null;
         $mode = 'create';

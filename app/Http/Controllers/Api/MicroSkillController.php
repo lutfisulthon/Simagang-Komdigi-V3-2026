@@ -66,16 +66,17 @@ class MicroSkillController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $query = Intern::leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
+        $query = Intern::join('users', 'interns.user_id', '=', 'users.id')
+            ->leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
             ->select(
                 'interns.id as intern_id',
-                'interns.name',
+                'users.name',
                 'interns.institution',
                 'interns.photo_path',
                 'interns.is_active',
                 DB::raw('COUNT(micro_skill_submissions.id) as total')
             )
-            ->groupBy('interns.id', 'interns.name', 'interns.institution', 'interns.photo_path', 'interns.is_active');
+            ->groupBy('interns.id', 'users.name', 'interns.institution', 'interns.photo_path', 'interns.is_active');
 
         if (($validated['status'] ?? null) === 'active') {
             $query->where('interns.is_active', true);
@@ -84,10 +85,10 @@ class MicroSkillController extends Controller
         }
 
         if (!empty($validated['search'])) {
-            $query->where('interns.name', 'like', '%' . trim($validated['search']) . '%');
+            $query->where('users.name', 'like', '%' . trim($validated['search']) . '%');
         }
 
-        $rows = $query->orderByDesc('total')->orderBy('interns.name')->paginate(20);
+        $rows = $query->orderByDesc('total')->orderBy('users.name')->paginate(20);
         $offset = ($rows->currentPage() - 1) * $rows->perPage();
 
         $myTotal = MicroSkillSubmission::where('intern_id', $intern->id)->count();

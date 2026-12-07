@@ -21,7 +21,7 @@ class DashboardController extends MentorApiController
         $today = $nowWita->toDateString();
         $isHoliday = HolidayService::isHoliday($nowWita);
 
-        $activeInterns = $mentor->interns()->where('is_active', true)->orderBy('name')->get();
+        $activeInterns = $mentor->interns()->where('is_active', true)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get();
         $activeIds = $activeInterns->pluck('id');
         $allIds = $this->internIds($mentor);
         $alumniCount = $mentor->interns()->where('is_active', false)->count();
@@ -58,12 +58,13 @@ class DashboardController extends MentorApiController
             ->whereDate('submitted_at', $today)
             ->count();
 
-        $topMicroSkills = Intern::leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
+        $topMicroSkills = Intern::join('users', 'interns.user_id', '=', 'users.id')
+            ->leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
             ->whereIn('interns.id', $activeIds->all() ?: [0])
-            ->select('interns.id as intern_id', 'interns.name', 'interns.institution', 'interns.photo_path', DB::raw('COUNT(micro_skill_submissions.id) as total'))
-            ->groupBy('interns.id', 'interns.name', 'interns.institution', 'interns.photo_path')
+            ->select('interns.id as intern_id', 'users.name', 'interns.institution', 'interns.photo_path', DB::raw('COUNT(micro_skill_submissions.id) as total'))
+            ->groupBy('interns.id', 'users.name', 'interns.institution', 'interns.photo_path')
             ->orderByDesc('total')
-            ->orderBy('interns.name')
+            ->orderBy('users.name')
             ->limit(5)
             ->get()
             ->map(fn ($row) => [

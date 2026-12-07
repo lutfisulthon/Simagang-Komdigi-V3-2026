@@ -31,7 +31,7 @@ class ReportController extends Controller
 
         $reports = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
 
-        $interns = $mentor ? $mentor->interns()->orderBy('name')->get() : collect();
+        $interns = $mentor ? $mentor->interns()->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get() : collect();
 
         return view('mentor.report.index', compact('mentor', 'reports', 'interns'));
     }
