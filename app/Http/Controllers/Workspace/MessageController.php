@@ -34,7 +34,7 @@ class MessageController extends Controller
     {
         return Message::withTrashed()
             ->where('channel_id', $channel->id)
-            ->with(['user:id,name,role', 'mentions:id,name', 'attachments', 'reactions'])
+            ->with(['user:id,name', 'user.roles:id,name', 'mentions:id,name', 'attachments', 'reactions'])
             ->withCount('replies')
             ->withMax('replies', 'created_at');
     }
@@ -290,7 +290,7 @@ class MessageController extends Controller
     private function respond(Channel $channel, Message $message, int $status = 200): JsonResponse
     {
         $message = Message::withTrashed()
-            ->with(['user:id,name,role', 'mentions:id,name', 'attachments'])
+            ->with(['user:id,name', 'user.roles:id,name', 'mentions:id,name', 'attachments'])
             ->withCount('replies')
             ->findOrFail($message->id);
 
