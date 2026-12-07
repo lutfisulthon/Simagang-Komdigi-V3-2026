@@ -255,7 +255,7 @@ class WorkspacePageController extends Controller
             : Intern::whereIn('user_id', DB::table('workspace_members')
                 ->where('workspace_id', $workspace->id)->whereNull('left_at')->where('role', 'member')->pluck('user_id'));
 
-        return $query->orderBy('name')->get()->map(fn (Intern $i) => $this->presenter->intern($i))->all();
+        return $query->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get()->map(fn (Intern $i) => $this->presenter->intern($i))->all();
     }
 
     /**

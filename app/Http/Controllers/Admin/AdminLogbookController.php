@@ -41,7 +41,7 @@ class AdminLogbookController extends Controller
         if ($request->filled('q')) {
             $q = '%' . $request->input('q') . '%';
             $query->whereHas('intern', function ($sub) use ($q) {
-                $sub->where('name', 'like', $q)
+                $sub->whereHas('user', fn ($u) => $u->where('name', 'like', $q))
                     ->orWhere('institution', 'like', $q);
             });
         }

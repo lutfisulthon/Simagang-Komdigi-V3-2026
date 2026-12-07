@@ -38,7 +38,7 @@ class InternController extends Controller
 
         // Search by name
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $request->search . '%'));
         }
 
         // Filter by status (active / alumni)
@@ -52,7 +52,7 @@ class InternController extends Controller
 
         $interns = $query
             ->withCount(['attendances', 'logbooks', 'microSkills'])
-            ->orderBy('name')
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
             ->paginate(15)
             ->withQueryString();
 

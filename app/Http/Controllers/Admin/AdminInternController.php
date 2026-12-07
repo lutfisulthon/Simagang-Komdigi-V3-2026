@@ -53,7 +53,7 @@ class AdminInternController extends Controller
             ->pluck('institution');
 
         if ($request->filled('search')) {
-            $baseQuery->where('name', 'like', '%' . $request->search . '%');
+            $baseQuery->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $request->search . '%'));
         }
 
         if ($request->filled('team_id')) {
@@ -77,20 +77,20 @@ class AdminInternController extends Controller
 
         switch ($selectedSort) {
             case 'name_asc':
-                $activeInterns->orderBy('name', 'asc');
-                $alumniInterns->orderBy('name', 'asc');
+                $activeInterns->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniInterns->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             case 'created_asc':
                 $activeInterns->orderBy('created_at', 'asc');
                 $alumniInterns->orderBy('created_at', 'asc');
                 break;
             case 'start_desc':
-                $activeInterns->orderBy('start_date', 'desc')->orderBy('name', 'asc');
-                $alumniInterns->orderBy('start_date', 'desc')->orderBy('name', 'asc');
+                $activeInterns->orderBy('start_date', 'desc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniInterns->orderBy('start_date', 'desc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             case 'start_asc':
-                $activeInterns->orderBy('start_date', 'asc')->orderBy('name', 'asc');
-                $alumniInterns->orderBy('start_date', 'asc')->orderBy('name', 'asc');
+                $activeInterns->orderBy('start_date', 'asc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniInterns->orderBy('start_date', 'asc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             default:
                 $activeInterns->orderByDesc('created_at');
@@ -159,13 +159,13 @@ class AdminInternController extends Controller
                     });
                 }
             })
-            ->where('name', 'like', '%' . $q . '%');
+            ->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $q . '%'));
 
         $map = fn ($rows) => $rows->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'institution' => $i->institution])->values();
 
         return response()->json([
-            'active' => $map((clone $base)->where('is_active', true)->orderBy('name')->limit(6)->get(['id', 'name', 'institution'])),
-            'alumni' => $map((clone $base)->where('is_active', false)->orderBy('name')->limit(6)->get(['id', 'name', 'institution'])),
+            'active' => $map((clone $base)->where('is_active', true)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->limit(6)->with('user')->get(['id', 'user_id', 'institution'])),
+            'alumni' => $map((clone $base)->where('is_active', false)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->limit(6)->with('user')->get(['id', 'user_id', 'institution'])),
         ]);
     }
 

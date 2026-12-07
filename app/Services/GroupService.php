@@ -34,7 +34,7 @@ class GroupService
             ->where('mentor_id', $mentor->id)
             ->where('is_active', true)
             ->whereNotNull('user_id')
-            ->orderBy('name')
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
             ->get();
     }
 

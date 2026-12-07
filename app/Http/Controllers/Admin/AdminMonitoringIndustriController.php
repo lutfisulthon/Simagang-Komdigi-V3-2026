@@ -52,7 +52,7 @@ class AdminMonitoringIndustriController extends Controller
             });
 
         if ($request->filled('search')) {
-            $baseQuery->where('name', 'like', '%' . $request->search . '%');
+            $baseQuery->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $request->search . '%'));
         }
 
         if ($request->filled('status')) {

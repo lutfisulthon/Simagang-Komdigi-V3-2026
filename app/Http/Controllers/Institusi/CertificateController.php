@@ -46,7 +46,7 @@ class CertificateController extends Controller
             $search = '%' . $request->search . '%';
             $query->where(function ($builder) use ($search) {
                 $builder->whereHas('intern', function ($inner) use ($search) {
-                    $inner->where('name', 'like', $search);
+                    $inner->whereHas('user', fn ($u) => $u->where('name', 'like', $search));
                 });
                 // ->orWhere('certificate_number', 'like', $search);
             });

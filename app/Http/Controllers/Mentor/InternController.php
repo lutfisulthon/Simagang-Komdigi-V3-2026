@@ -26,7 +26,7 @@ class InternController extends Controller
 
         // Search by name
         if ($request->filled('search')) {
-            $baseQuery->where('name', 'like', '%' . $request->search . '%');
+            $baseQuery->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $request->search . '%'));
         }
 
         // Filter by kampus
@@ -45,20 +45,20 @@ class InternController extends Controller
 
         switch ($selectedSort) {
             case 'name_desc':
-                $activeInterns->orderBy('name', 'desc');
-                $alumniInterns->orderBy('name', 'desc');
+                $activeInterns->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'desc');
+                $alumniInterns->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'desc');
                 break;
             case 'start_desc':
-                $activeInterns->orderBy('start_date', 'desc')->orderBy('name', 'asc');
-                $alumniInterns->orderBy('start_date', 'desc')->orderBy('name', 'asc');
+                $activeInterns->orderBy('start_date', 'desc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniInterns->orderBy('start_date', 'desc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             case 'start_asc':
-                $activeInterns->orderBy('start_date', 'asc')->orderBy('name', 'asc');
-                $alumniInterns->orderBy('start_date', 'asc')->orderBy('name', 'asc');
+                $activeInterns->orderBy('start_date', 'asc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniInterns->orderBy('start_date', 'asc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             default:
-                $activeInterns->orderBy('name', 'asc');
-                $alumniInterns->orderBy('name', 'asc');
+                $activeInterns->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniInterns->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
         }
 
         $activeInterns = $activeInterns->paginate(15, ['*'], 'active_page')->withQueryString();
@@ -111,12 +111,12 @@ class InternController extends Controller
             return response()->json(['active' => [], 'alumni' => []]);
         }
 
-        $base = $mentor->interns()->where('name', 'like', '%' . $q . '%');
+        $base = $mentor->interns()->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $q . '%'));
         $map = fn ($rows) => $rows->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'institution' => $i->institution])->values();
 
         return response()->json([
-            'active' => $map((clone $base)->where('is_active', true)->orderBy('name')->limit(6)->get(['id', 'name', 'institution'])),
-            'alumni' => $map((clone $base)->where('is_active', false)->orderBy('name')->limit(6)->get(['id', 'name', 'institution'])),
+            'active' => $map((clone $base)->where('is_active', true)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->limit(6)->with('user')->get(['id', 'user_id', 'institution'])),
+            'alumni' => $map((clone $base)->where('is_active', false)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->limit(6)->with('user')->get(['id', 'user_id', 'institution'])),
         ]);
     }
 

@@ -579,7 +579,7 @@ class TaskController extends Controller
         }
 
         $diff = $task->assignees()->sync($allowed);
-        $names = \App\Models\Intern::whereIn('id', array_merge($diff['attached'], $diff['detached']))->pluck('name', 'id');
+        $names = \App\Models\Intern::whereIn('id', array_merge($diff['attached'], $diff['detached']))->with('user:id,name')->get()->mapWithKeys(fn ($i) => [$i->id => $i->name]);
 
         foreach ($diff['attached'] as $id) {
             $this->tasks->record($task, $request->user(), 'assigned', ['assignee' => $names[$id] ?? null, 'assignee_id' => $id]);

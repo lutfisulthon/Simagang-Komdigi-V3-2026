@@ -84,8 +84,8 @@ abstract class MentorApiController extends Controller
     {
         return $mentor->interns()
             ->orderByDesc('is_active')
-            ->orderBy('name')
-            ->get(['id', 'name', 'is_active'])
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
+            ->with('user:id,name')->get(['interns.id', 'interns.user_id', 'interns.is_active'])
             ->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'is_active' => (bool) $i->is_active])
             ->values();
     }
