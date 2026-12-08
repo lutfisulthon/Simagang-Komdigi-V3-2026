@@ -114,7 +114,7 @@
 
         // Sprint per kelompok (usulan kontrak #19). Sprint: { id, workspace_id, name, goal, status, start_date, end_date, completed_at }
         sprints: {
-            // payload: { name?, goal?, end_date, leader_id?, tasks?: [{ title, priority }] }
+            // payload: { name?, goal?, end_date, leader_id?, tasks?: [{ title }] }
             // → { data: Sprint, tasks: TaskCard[] } (status planned; tugas dibuat di sprint, deadline = end_date)
             create: (workspaceId, payload) => call('sprints.create', [workspaceId, payload],
                 () => WS.http('POST', url(`/workspace/${workspaceId}/sprints`), { body: payload })),
@@ -135,15 +135,6 @@
                 () => WS.http('DELETE', url(`/workspace/sprints/${sprintId}`))),
         },
 
-        // Epic per kelompok. payload: { name, color? } → { data: Epic }. remove → 204 (tugasnya jadi tanpa epic)
-        epics: {
-            create: (workspaceId, payload) => call('epics.create', [workspaceId, payload],
-                () => WS.http('POST', url(`/workspace/${workspaceId}/epics`), { body: payload })),
-            update: (epicId, payload) => call('epics.update', [epicId, payload],
-                () => WS.http('PATCH', url(`/workspace/epics/${epicId}`), { body: payload })),
-            remove: (epicId) => call('epics.remove', [epicId],
-                () => WS.http('DELETE', url(`/workspace/epics/${epicId}`))),
-        },
 
         // Kelompok buatan mentor (usulan kontrak #18). 1 anak magang = 1 kelompok; anggota tidak bisa dikeluarkan.
         groups: {

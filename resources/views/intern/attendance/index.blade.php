@@ -10,23 +10,14 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <!-- Header -->
-            <div class="hero-strip shadow-xl a1 mb-6">
-                <div class="relative z-10 px-6 py-8">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                        <div>
-                            <h1 class="text-3xl font-bold leading-tight text-white mb-1">Riwayat Absensi</h1>
-                            <p class="text-blue-200">Pantau dan kelola absensi harianmu</p>
-                        </div>
-                        @if ($cekaktif)
-                            <a href="{{ route('intern.attendance.create') }}" class="cta-btn">
-                                <i class="fas fa-plus"></i>
-                                Absensi Baru
-                            </a>
-                        @endif
-                    </div>
+            @if ($cekaktif && ($attendances->count() > 0 || $todayVirtualAbsent))
+                <div class="flex justify-end a1">
+                    <a href="{{ route('intern.attendance.create') }}" class="cta-btn">
+                        <i class="fas fa-plus"></i>
+                        Absensi Baru
+                    </a>
                 </div>
-            </div>
+            @endif
             <!-- Statistics Cards (Optional - untuk informasi tambahan) -->
             @if ($attendances->count() > 0 || $todayVirtualAbsent)
                 <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-6 stat-grid">

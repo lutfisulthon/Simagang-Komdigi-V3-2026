@@ -1,6 +1,6 @@
 {{--
     Panduan penggunaan Workspace (panel geser). Murni frontend: tanpa route, isinya statis per peran.
-    Dibuka dari tombol "Panduan" di sidebar, atau dari ikon "?" (<x-workspace.help term="sprint" />).
+    Dibuka dari tombol "Panduan" di sidebar atau baris "Panduan" di panel ikon gerigi, atau dari ikon "?" (<x-workspace.help term="sprint" />).
     Buka dari mana saja: window.dispatchEvent(new CustomEvent('ws-guide-open', { detail: { tab?, topic?, feature? } })).
     tab: 'mulai' | 'alur' | 'fitur' | 'kamus' | 'faq'
     topic: id istilah di $terms (otomatis membuka tab Kamus dan menyorot istilahnya).
@@ -19,7 +19,7 @@
     $steps = match ($role) {
         'mentor' => [
             ['Buat kelompok', 'Buka menu Workspace, klik "Buat kelompok", lalu isi nama, warna, dan pilih anak bimbingan Anda. Satu anak magang hanya bisa berada di satu kelompok aktif.'],
-            ['Susun tugas di Backlog', 'Buka kelompok, tab Backlog, lalu klik "Buat tugas". Isi judul, prioritas, estimasi story point, label, dan epic bila perlu.'],
+            ['Susun tugas di Backlog', 'Buka kelompok, tab Backlog, lalu klik "Buat tugas". Isi judul, deadline, dan label bila perlu.'],
             ['Buat dan mulai sprint', 'Klik "Buat sprint", pilih tugas yang akan dikerjakan, tentukan tanggal dan satu Ketua dari anggota, lalu mulai sprint.'],
             ['Pantau di Board', 'Tab Board menampilkan kartu per status. Kartu bergeser seiring pekerjaan anak magang; tanda merah berarti lewat deadline. Tab Deadline dan Laporan membantu melihat yang tertinggal.'],
             ['Review dan beri nilai', 'Buka tugas berstatus Review. Pilih "Setujui & beri nilai", atau "Minta revisi" dengan catatan perbaikan.'],
@@ -50,11 +50,11 @@
             'items' => [
                 ['t' => 'Backlog: daftar tugas yang belum dijadwalkan, sekaligus tempat menyusun sprint. Space pribadi tidak memiliki Backlog.'],
                 ['t' => 'Board: kolom status untuk tugas di sprint yang sedang berjalan. Geser kartu untuk mengubah statusnya.'],
-                ['t' => 'List: semua tugas dalam bentuk daftar. Bisa dicari berdasarkan judul atau kode, lalu disaring per assignee, prioritas, label, dan status.'],
+                ['t' => 'List: semua tugas dalam bentuk daftar. Bisa dicari berdasarkan judul atau kode, lalu disaring per assignee, label, dan status.'],
                 ['t' => 'Timeline: batang jadwal tiap tugas dari mulai sampai deadline, dengan garis "hari ini". Tugas tanpa deadline tidak tampil.'],
                 ['t' => 'Deadline: agenda (Lewat deadline, Hari ini, Besok, dan seterusnya) atau kalender bulanan. Centang "Tampilkan yang selesai" untuk melihat tugas yang sudah beres.'],
                 ['t' => 'Di tab Deadline, centang "Hanya tugas saya" untuk menyembunyikan tugas teman.', 'roles' => ['intern']],
-                ['t' => 'Laporan: grafik burndown, tugas per status, tugas selesai per sprint, velocity, tugas selesai per minggu, ketepatan waktu, dan beban per anggota.'],
+                ['t' => 'Laporan: grafik burndown, tugas per status, tugas selesai per sprint, tugas selesai per minggu, ketepatan waktu, dan beban per anggota.'],
                 ['t' => 'Channel: ruang chat kelompok. Penjelasannya ada di bagian Channel di bawah.'],
                 ['t' => 'Aktivitas: riwayat perubahan semua tugas di kelompok, terbaru di atas. Klik kode tugas (mis. T-12) untuk membukanya, atau "Muat aktivitas lebih lama".'],
                 ['t' => 'Tombol jumlah anggota di bagian atas halaman menampilkan daftar mentor dan anak magang kelompok ini.'],
@@ -92,7 +92,7 @@
             ],
         ],
         [
-            'id' => 'sprint', 'icon' => 'fa-flag', 'title' => 'Mengelola sprint dan epic', 'roles' => ['mentor', 'admin'],
+            'id' => 'sprint', 'icon' => 'fa-flag', 'title' => 'Mengelola sprint', 'roles' => ['mentor', 'admin'],
             'items' => [
                 ['t' => 'Buat sprint: isi nama, deadline sprint, tujuan, ketua, dan daftar tugas. Tugas di sprint tanpa deadline sendiri akan berakhir bersama sprint.'],
                 ['t' => 'Mulai sprint: tentukan durasi atau tanggal, lalu pilih Ketua (wajib). Hanya satu sprint yang dapat berjalan sekaligus.'],
@@ -100,7 +100,6 @@
                 ['t' => 'Pindahkan tugas antara Backlog dan sprint lewat menu pada baris tugas di Backlog.'],
                 ['t' => '"Selesaikan sprint" menanyakan ke mana tugas yang belum selesai dipindahkan.'],
                 ['t' => 'Sprint yang sudah selesai dapat dibuka lagi lewat "Buka kembali", asalkan tidak ada sprint lain yang sedang berjalan.'],
-                ['t' => 'Tombol Epic di Backlog untuk membuat, mengubah, dan menghapus epic. Epic dipilih saat membuat atau mengubah tugas.'],
             ],
         ],
         [
@@ -171,16 +170,13 @@
         ['id' => 'backlog', 'term' => 'Backlog', 'def' => 'Daftar tugas yang sudah dicatat tetapi belum dijadwalkan ke sprint.', 'analogy' => 'Seperti daftar belanja: dicatat dulu, dipilih nanti.'],
         ['id' => 'sprint', 'term' => 'Sprint', 'def' => 'Periode kerja pendek dengan target jelas (misalnya 2 minggu). Hanya tugas di sprint berjalan yang tampil di Board.', 'analogy' => 'Seperti satu babak pertandingan dengan target skor.'],
         ['id' => 'ketua-sprint', 'term' => 'Ketua Sprint', 'def' => 'Anak magang yang ditunjuk mentor untuk satu sprint. Ketua membagi tugas ke anggota dan dapat menambah tugas ke sprint yang ia pimpin.', 'analogy' => 'Seperti ketua kelompok dalam tugas kuliah.'],
-        ['id' => 'epic', 'term' => 'Epic', 'def' => 'Kelompok tugas yang bertema sama, untuk melihat pekerjaan besar yang dipecah menjadi tugas kecil.', 'analogy' => 'Seperti satu bab dalam buku; tugas adalah halamannya.'],
         ['id' => 'label', 'term' => 'Label', 'def' => 'Penanda jenis tugas, misalnya frontend atau dokumen. Satu tugas boleh punya beberapa label, dan label dipakai untuk menyaring di List.', 'analogy' => 'Seperti stiker warna di map berkas.'],
-        ['id' => 'story-point', 'term' => 'Story Point', 'def' => 'Angka estimasi seberapa berat sebuah tugas. Bukan jumlah jam.', 'analogy' => 'Seperti ukuran S, M, L pada baju.'],
         ['id' => 'checklist', 'term' => 'Checklist', 'def' => 'Daftar langkah kecil di dalam satu tugas. Persentase yang sudah dicentang tampil di kartu.', 'analogy' => 'Seperti daftar centang sebelum berangkat.'],
         ['id' => 'timeline', 'term' => 'Timeline', 'def' => 'Tampilan batang waktu tiap tugas dari mulai sampai deadline, dengan garis "hari ini". Tugas tanpa deadline tidak muncul di sini.', 'analogy' => 'Seperti jadwal proyek berbentuk batang.'],
         ['id' => 'deadline', 'term' => 'Deadline', 'def' => 'Batas waktu tugas. Tugas yang melewatinya ditandai terlambat dan hasilnya tidak bisa dikirim sampai mentor memperpanjang deadline.', 'analogy' => 'Seperti tanggal kumpul tugas kuliah.'],
         ['id' => 'review', 'term' => 'Review', 'def' => 'Tahap saat mentor memeriksa hasil kerja yang dikirim anak magang.', 'analogy' => 'Seperti dosen memeriksa draf sebelum disetujui.'],
         ['id' => 'revisi', 'term' => 'Revisi', 'def' => 'Hasil dikembalikan oleh mentor dengan catatan perbaikan, lalu dikerjakan ulang dan dikirim ke Review lagi.', 'analogy' => 'Seperti draf yang dicoret merah lalu diperbaiki.'],
         ['id' => 'burndown', 'term' => 'Burndown', 'def' => 'Grafik sisa pekerjaan dibanding rencana ideal di tab Laporan. Garis di bawah rencana berarti lebih cepat dari jadwal.', 'analogy' => 'Seperti indikator bensin: turun sesuai jadwal atau tertinggal.'],
-        ['id' => 'velocity', 'term' => 'Velocity', 'def' => 'Jumlah story point yang diselesaikan dalam satu sprint. Dipakai untuk memperkirakan beban sprint berikutnya.', 'analogy' => 'Seperti kecepatan rata-rata saat berlari.'],
         ['id' => 'channel', 'term' => 'Channel', 'def' => 'Ruang chat kelompok. #pengumuman berlaku untuk semua dan hanya ditulisi mentor dan admin.', 'analogy' => 'Seperti grup chat kelas.'],
         ['id' => 'thread', 'term' => 'Thread', 'def' => 'Balasan yang dikumpulkan di bawah satu pesan agar percakapan utama tetap rapi.', 'analogy' => 'Seperti balasan berantai di bawah satu komentar.'],
         ['id' => 'mention', 'term' => 'Mention (@)', 'def' => 'Menyebut anggota dengan mengetik @nama di chat. Orang yang disebut mendapat notifikasi.', 'analogy' => 'Seperti memanggil nama seseorang di tengah rapat.'],

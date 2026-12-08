@@ -1,7 +1,7 @@
 {{--
     Panduan penggunaan per halaman untuk SEMUA peran (admin, super admin, mentor, peserta, institusi, industri).
     Hanya pemuat kecil yang dimuat di sini; panel, isi tutorial, dan Driver.js baru diunduh saat tombol "Panduan penggunaan"
-    di sidebar diklik atau saat halaman dibuka dengan ?tutorial=1 (lihat public/js/page-guide.js).
+    di sidebar atau panel ikon gerigi diklik atau saat halaman dibuka dengan ?tutorial=1 (lihat public/js/page-guide.js).
     Isi tutorial tiap halaman: public/js/page-guide-tours.js.
 --}}
 @php

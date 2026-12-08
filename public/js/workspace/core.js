@@ -260,13 +260,6 @@
         done: 'Selesai',
     };
 
-    const PRIORITY = {
-        low: 'Rendah',
-        medium: 'Sedang',
-        high: 'Tinggi',
-        urgent: 'Urgent',
-    };
-
     // ---------- Tugas lewat deadline ----------
 
     /*
@@ -357,6 +350,14 @@
                 if (open) {
                     previous = document.activeElement;
                     dialogStack.push(el);
+                    // Susun berdasarkan urutan dibuka, bukan jenisnya: dialog yang dibuka belakangan (mis. panel
+                    // Panduan dari ikon "?" di dalam form tugas) menutupi yang di bawahnya beserta overlay-nya sendiri.
+                    // z-index sengaja tidak dikembalikan saat tutup supaya animasi keluar tidak tenggelam di bawah dialog lain.
+                    const layer = el.closest('.ws-font');
+                    if (layer) {
+                        layer.style.position = 'relative';
+                        layer.style.zIndex = String(60 + dialogStack.length * 2);
+                    }
                     // Tunggu x-show/transisi supaya elemen sudah terlihat dan bisa difokus.
                     setTimeout(() => {
                         if (!wasOpen || el.contains(document.activeElement)) return;
@@ -405,7 +406,6 @@
         time,
         tasks,
         STATUS,
-        PRIORITY,
         initials,
         scrollBehavior,
         toast,

@@ -10,14 +10,6 @@
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- ── HERO HEADER ──────────────────────────────── --}}
-            <div class="hero-strip shadow-xl a1">
-                <div class="relative z-10 px-6 py-8">
-                    <h1 class="text-2xl font-bold text-white mb-1">Absensi Anak Bimbingan</h1>
-                    <p class="text-blue-200 text-sm">Pantau dan kelola data kehadiran anak magang Anda</p>
-                </div>
-            </div>
-
             {{-- ── FILTER PANEL ────────────────────────────── --}}
             <div class="panel panel-filter a2">
                 <div class="panel-header">

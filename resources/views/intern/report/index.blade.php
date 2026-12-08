@@ -23,18 +23,6 @@
 <div class="dash-bg py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <!-- Header -->
-        <div class="hero-strip shadow-xl a1 mb-6">
-            <div class="relative z-10 px-6 py-8">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 class="text-3xl font-bold leading-tight text-white mb-1">Laporan Akhir</h1>
-                        <p class="text-blue-200">Selesaikan dan submit laporan akhir magangmu</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         @if($report)
         <!-- Report Card -->
         <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden mb-6">

@@ -15,7 +15,6 @@
     const WS = window.WS;
 
     const STATUSES = ['todo', 'in_progress', 'review', 'revision', 'done'];
-    const PRIORITY_RANK = { urgent: 0, high: 1, medium: 2, low: 3 };
 
     /*
      * Status tujuan yang boleh dipilih user untuk kartu ini.
@@ -43,10 +42,6 @@
         return { state, label: WS.time.dateTime(card.due_at), relative: WS.time.relative(card.due_at) };
     }
 
-    // Sama dengan ikon di components/workspace/priority-badge.blade.php
-    const PRIORITY_ICON = { low: 'fa-arrow-down', medium: 'fa-equals', high: 'fa-arrow-up', urgent: 'fa-fire' };
-    const priorityIcon = (p) => PRIORITY_ICON[p] || 'fa-flag';
-
     // Sprint tujuan default tugas baru: sprint berjalan (supaya langsung tampil di board), selain itu backlog.
     const defaultSprintId = () => {
         const store = window.Alpine && window.Alpine.store('wsTasks');
@@ -61,7 +56,7 @@
         return store.activeSprint ? store.activeSprint.id : null;
     };
 
-    WS.tasks = Object.assign(WS.tasks || {}, { STATUSES, allowedTargets, dialogFor, dueInfo, priorityIcon, defaultSprintId });
+    WS.tasks = Object.assign(WS.tasks || {}, { STATUSES, allowedTargets, dialogFor, dueInfo, defaultSprintId });
 
     document.addEventListener('alpine:init', () => {
         const Alpine = window.Alpine;
@@ -72,7 +67,6 @@
             workspace: null,
             tasks: [],
             sprints: [],       // Sprint[] kelompok ini (planned, active, completed)
-            epics: [],         // Epic[] kelompok ini { id, name, color }
             interns: [],       // anggota yang bisa di-assign (assign di board)
             initialDone: 0,
             readOnly: false,
@@ -84,7 +78,6 @@
                 this.workspace = config.workspace;
                 this.tasks = config.tasks;
                 this.sprints = config.sprints || [];
-                this.epics = config.epics || [];
                 this.interns = config.interns || [];
                 this.readOnly = !!config.workspace.is_read_only;
                 this.initialDone = config.tasks.filter((t) => t.status === 'done').length;
@@ -138,35 +131,6 @@
                 if (!this.usesSprints) return true;
                 const active = this.activeSprint;
                 return !!active && t.sprint_id === active.id;
-            },
-
-            // ---------- Epic ----------
-
-            epicById(id) {
-                return id ? this.epics.find((e) => e.id === id) || null : null;
-            },
-
-            upsertEpic(epic) {
-                const i = this.epics.findIndex((e) => e.id === epic.id);
-                if (i === -1) this.epics.push(epic);
-                else this.epics.splice(i, 1, Object.assign({}, this.epics[i], epic));
-                this.epics.sort((a, b) => a.name.localeCompare(b.name, 'id'));
-                window.dispatchEvent(new CustomEvent('ws-epics-changed', { detail: { epics: this.epics } }));
-            },
-
-            removeEpic(id) {
-                this.epics = this.epics.filter((e) => e.id !== id);
-                this.tasks.forEach((t) => { if (t.epic_id === id) t.epic_id = null; });
-                window.dispatchEvent(new CustomEvent('ws-epics-changed', { detail: { epics: this.epics } }));
-            },
-
-            // Total story point satu sprint/backlog (tugas tanpa poin dihitung 0).
-            points(sprintId) {
-                return this.section(sprintId).reduce((sum, t) => sum + (t.story_points || 0), 0);
-            },
-
-            pointsDone(sprintId) {
-                return this.section(sprintId).filter((t) => t.status === 'done').reduce((sum, t) => sum + (t.story_points || 0), 0);
             },
 
             // Isi satu bagian backlog (sprintId null = Backlog), urut rank.
@@ -474,7 +438,6 @@
 
             q: '',
             statuses: [],
-            priority: '',
             assignee: '',
             label: '',
             dueFrom: '',
@@ -489,7 +452,6 @@
                 const rows = this.$store.wsTasks.tasks.filter((t) => {
                     if (q && !(t.title.toLowerCase().includes(q) || t.code.toLowerCase().includes(q))) return false;
                     if (this.statuses.length && !this.statuses.includes(t.status)) return false;
-                    if (this.priority && t.priority !== this.priority) return false;
                     if (this.assignee && !t.assignees.some((a) => String(a.id) === this.assignee)) return false;
                     if (this.label && !t.labels.some((l) => String(l.id) === this.label)) return false;
                     if ((from || to) && !t.due_at) return false;
@@ -503,14 +465,13 @@
                     code: (t) => Number(t.code.replace(/\D/g, '')),
                     title: (t) => t.title.toLowerCase(),
                     status: (t) => STATUSES.indexOf(t.status),
-                    priority: (t) => PRIORITY_RANK[t.priority],
                     due_at: (t) => (t.due_at ? new Date(t.due_at).getTime() : Infinity),
                 }[this.sortKey];
                 return rows.sort((a, b) => (value(a) > value(b) ? dir : value(a) < value(b) ? -dir : 0));
             },
 
             get filtering() {
-                return !!(this.q || this.statuses.length || this.priority || this.assignee || this.label || this.dueFrom || this.dueTo);
+                return !!(this.q || this.statuses.length || this.assignee || this.label || this.dueFrom || this.dueTo);
             },
 
             toggleStatus(status) {
@@ -530,7 +491,7 @@
             },
 
             reset() {
-                Object.assign(this, { q: '', statuses: [], priority: '', assignee: '', label: '', dueFrom: '', dueTo: '' });
+                Object.assign(this, { q: '', statuses: [], assignee: '', label: '', dueFrom: '', dueTo: '' });
             },
 
             due: dueInfo,

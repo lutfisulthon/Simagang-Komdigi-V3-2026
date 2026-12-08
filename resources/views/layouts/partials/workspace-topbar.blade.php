@@ -43,6 +43,7 @@
             </span>
             <x-workspace.notification-bell />
         @endif
+        <x-theme-toggle />
         <x-theme-menu />
 
         @if ($tbUser)

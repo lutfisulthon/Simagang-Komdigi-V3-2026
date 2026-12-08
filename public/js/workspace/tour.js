@@ -17,12 +17,12 @@
  *   Untuk pengujian otomatis: localStorage['ws-tour-disabled'] = '1' mematikan tampil-otomatis.
  *
  * Preferensi "Tutorial otomatis" (saklar di panel ikon gerigi):
- *   - pengguna baru: selalu menyala, saklar belum tampil;
- *   - saklar baru tampil setelah tutorial dasar selesai/dilewati DAN aplikasi dipakai di >= USAGE_DAYS hari berbeda
- *     (atau bila pengguna pernah mematikannya, supaya bisa dinyalakan lagi);
+ *   - pengguna baru: menyala;
+ *   - saklar selalu tersedia di panel ikon gerigi, jadi bisa dimatikan dan dinyalakan lagi kapan saja;
+ *   - pilihan disimpan per akun di browser (PREF_KEY) dan tidak berubah sendiri saat keluar-masuk akun;
  *   - dilewati 2 kali: ditawari sekali untuk mematikan;
  *   - saat mati, hanya tampil-otomatis yang berhenti. "Ulangi tutorial" di Panduan tetap jalan, dan tutorial yang naik
- *     versi hanya ditandai titik "Baru" di tombol Panduan.
+ *     versi hanya ditandai titik "Baru" di ikon gerigi dan baris Panduan.
  */
 (function () {
     'use strict';
@@ -102,7 +102,6 @@
 
     // ---------- Preferensi & pemakaian ----------
 
-    const USAGE_DAYS = 3;       // hari berbeda sebelum saklar "Tutorial otomatis" tampil
     const SKIPS_BEFORE_ASK = 2; // jumlah "Lewati" sebelum ditawari mematikan
     const PREF_KEY = 'ws-tour-prefs:' + (user.id || 'anon');
 
@@ -136,9 +135,10 @@
             if (!d.days.includes(day)) { d.days.push(day); d.days = d.days.slice(-30); this.write(d); }
         },
         get days() { return (this.read().days || []).length; },
-        // Opsi mematikan baru muncul setelah pengguna terbiasa; yang sudah mematikannya tetap bisa menyalakan lagi.
+        // Saklar di panel gerigi selalu tampil (dulu baru muncul setelah beberapa hari pemakaian, sehingga yang
+        // mematikannya lewat tawaran "Lewati" bisa kehilangan jalan untuk menyalakannya lagi).
         get canToggle() {
-            return !this.auto || (!!storage.get('dasar') && this.days >= USAGE_DAYS);
+            return true;
         },
         // Satu "Lewati" dihitung (bukan dari pemutaran ulang). true bila saatnya menawarkan mematikan.
         countSkip() {
@@ -152,7 +152,7 @@
     };
     prefs.touchToday();
 
-    // Baris saklar di panel gerigi ([data-tour-row], lihat components/theme-menu) dan titik "Baru" di tombol Panduan.
+    // Baris saklar di panel gerigi ([data-tour-row], lihat components/theme-menu) dan tanda "Baru" di tombol Panduan sidebar, gerigi, dan baris Panduan.
     function syncUI() {
         const show = prefs.canToggle;
         document.querySelectorAll('[data-tour-row]').forEach((row) => {
@@ -162,7 +162,7 @@
         });
         // Tutorial yang naik versi saat pop-up dimatikan hanya ditandai titik kecil.
         const updated = TOURS.some((tr) => { const r = storage.get(tr.id); return r && (r.version || 0) < tr.version; });
-        document.querySelectorAll('.sb-help').forEach((b) => b.classList.toggle('has-new', !prefs.auto && updated));
+        document.querySelectorAll('.sb-help, [data-theme-trigger], [data-guide-link="panduan"]').forEach((b) => b.classList.toggle('has-new', !prefs.auto && updated));
     }
 
     document.addEventListener('click', (e) => {
@@ -199,8 +199,8 @@
                 { el: null, title: 'Selamat datang di Simagang', text: (WELCOME[role] || WELCOME.intern) + ' Ikuti tur singkat ini (sekitar 1 menit).' },
                 { el: () => isDesktop() ? visible('#sidebar a.sb-link[href$="/workspace"]') : null, title: 'Menu Workspace', text: 'Semua kelompok dan tugas ada di menu ini.', side: 'right' },
                 { el: () => visible('.tb .ws-icon-btn[aria-label="Notifikasi"], .tb-m [aria-label="Notifikasi"]'), title: 'Notifikasi', text: 'Tugas baru, review, revisi, komentar, dan deadline muncul di sini. Pop-up kecil juga tampil saat ada yang baru.', side: 'bottom' },
-                { el: () => visible('.tb .sm-theme__btn, .tb-m .sm-theme__btn'), title: 'Tampilan', text: 'Klik ikon gerigi untuk beralih ke mode gelap.', side: 'bottom' },
-                { el: () => isDesktop() ? visible('.sb-help') : null, title: 'Panduan penggunaan', text: 'Bingung dengan sebuah istilah? Buka Panduan kapan saja. Tutorial ini juga bisa diulang dari sana.', side: 'right' },
+                { el: () => visible('.tb [data-theme-switch], .tb-m [data-theme-switch]'), title: 'Mode gelap', text: 'Klik ikon bulan untuk beralih antara tampilan terang dan gelap.', side: 'bottom' },
+                { el: () => visible('.tb [data-theme-trigger], .tb-m [data-theme-trigger]'), title: 'Pengaturan dan Panduan', text: 'Dari ikon gerigi, buka Panduan atau Buku Manual kapan saja, dan nyalakan/matikan tutorial otomatis ini. Tutorial juga bisa diulang dari Panduan.', side: 'bottom' },
             ],
         },
         {
@@ -245,7 +245,7 @@
                     staff && { el: () => bl('[data-tour="bl-new-sprint"]'), title: 'Buat sprint', text: 'Isi nama, deadline sprint, tujuan, ketua, dan tugas-tugasnya. Sprint baru berstatus terencana sampai dimulai.', side: 'bottom' },
                     {
                         el: () => bl('.ws-bl-section--active') || bl('[data-tour="bl-sprint"]'), title: 'Kotak sprint',
-                        text: 'Kepalanya menampilkan tanggal, jumlah tugas, total story point, dan Ketua. Sprint yang sedang berjalan ditandai "Berjalan". Tiga angka di kanan: To Do, dikerjakan, dan selesai.',
+                        text: 'Kepalanya menampilkan tanggal, jumlah tugas, dan Ketua. Sprint yang sedang berjalan ditandai "Berjalan". Tiga angka di kanan: To Do, dikerjakan, dan selesai.',
                         side: 'bottom',
                     },
                     {
@@ -258,7 +258,6 @@
                     staff && { el: () => bl('[aria-label^="Opsi "]'), title: 'Opsi sprint', text: 'Ubah sprint, atau hapus sprint yang belum dimulai. Tugasnya kembali ke Backlog, tidak ikut terhapus.', side: 'left' },
                     staff && { el: () => bl('.ws-bl-row__handle'), title: 'Pindahkan tugas', text: 'Seret baris dari pegangan ini ke sprint atau ke Backlog. Bisa juga lewat menu titik tiga di ujung baris.', side: 'right' },
                     { el: () => bl('[data-tour="bl-backlog"]'), title: 'Backlog', text: staff ? 'Titik awal setiap tugas. Klik "Buat tugas" di sini untuk mencatat tugas yang belum dijadwalkan, lalu seret naik ke sprint saat siap dikerjakan.' : 'Titik awal setiap tugas: dicatat mentor di sini, lalu dinaikkan ke sprint saat siap dikerjakan.', side: 'top' },
-                    staff && { el: () => bl('[data-tour="bl-epic"]'), title: 'Epic', text: 'Kelompokkan tugas yang bertema sama lintas sprint. Epic dipilih saat membuat atau mengubah tugas.', side: 'bottom' },
                     !staff && { el: () => bl('.ws-bl-create'), title: 'Anda Ketua Sprint', text: 'Tambahkan tugas ke sprint yang Anda pimpin dari sini, lalu bagi ke anggota di Board.', side: 'top' },
                     { el: () => bl('[data-tour="bl-done"]'), title: 'Sprint selesai', text: staff ? 'Riwayat sprint yang sudah ditutup beserta hasilnya. "Buka kembali" tersedia bila tidak ada sprint yang sedang berjalan.' : 'Riwayat sprint yang sudah ditutup beserta jumlah tugas yang selesai.', side: 'top' },
                 ];
@@ -283,7 +282,7 @@
                 { el: () => [...document.querySelectorAll('.ws-hero-btn')].find((b) => b.getClientRects().length && /anggota\s*$/.test(b.textContent.trim())) || null, title: 'Anggota', text: 'Lihat daftar mentor dan anak magang di kelompok ini.', side: 'bottom' },
                 role !== 'intern' && { el: () => byText('.ws-hero-btn', 'Kelola'), title: 'Kelola kelompok', text: 'Ganti nama dan warna, tambah anggota, atau tandai kelompok selesai magang.', side: 'bottom' },
                 { el: () => byText('button', 'Buat tugas'), title: 'Buat tugas', text: role === 'intern' ? 'Sebagai Ketua Sprint, Anda dapat menambah tugas ke sprint yang Anda pimpin.' : 'Tambahkan tugas baru dari sini.', side: 'left' },
-                { el: () => isDesktop() ? visible('.sb-help') : null, title: 'Ingin tahu lebih banyak?', text: 'Tab Fitur di Panduan menjelaskan setiap bagian, dari Channel sampai rekap nilai.', side: 'right' },
+                { el: () => visible('.tb [data-theme-trigger], .tb-m [data-theme-trigger]'), title: 'Ingin tahu lebih banyak?', text: 'Buka ikon gerigi lalu Panduan: tab Fitur menjelaskan setiap bagian, dari Channel sampai rekap nilai.', side: 'bottom' },
             ],
         },
         {
@@ -292,7 +291,7 @@
             match: () => /^\/workspace\/tasks\/\d+$/.test(path()),
             steps: () => [
                 { el: () => visible('[data-tour="task-actions"]'), title: 'Aksi tugas', text: role === 'intern' ? 'Tombol di sini mengikuti status: Mulai kerjakan, Kirim untuk review, atau Perbaiki sekarang. Bila deadline lewat, minta mentor memperpanjangnya.' : 'Setujui & beri nilai atau Minta revisi untuk tugas di Review. Perpanjang deadline bila anak magang terlambat.', side: 'bottom' },
-                { el: () => visible('[data-tour="task-meta"]'), title: 'Info tugas', text: 'Assignee, pembuat, deadline, epic, story point, dan label tugas ini.', side: 'bottom' },
+                { el: () => visible('[data-tour="task-meta"]'), title: 'Info tugas', text: 'Assignee, pembuat, deadline, dan label tugas ini.', side: 'bottom' },
                 { el: () => visible('[data-tour="task-checklist"]'), title: 'Checklist', text: 'Langkah kecil di dalam tugas. Centang yang sudah selesai; persentasenya tampil di kartu.', side: 'top' },
                 { el: () => visible('[data-tour="task-comments"]'), title: 'Komentar', text: 'Diskusi khusus tugas ini. Tekan Ctrl+Enter untuk mengirim.', side: 'top' },
                 { el: () => visible('[data-tour="task-history"]'), title: 'Riwayat', text: 'Siapa mengubah apa dan kapan pada tugas ini.', side: 'top' },

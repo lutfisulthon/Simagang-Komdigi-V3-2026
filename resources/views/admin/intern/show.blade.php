@@ -123,10 +123,10 @@
     </div>
 
     {{-- ── MAIN GRID ── --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="show-grid">
 
         {{-- LEFT: Info Profil ── --}}
-        <div class="lg:col-span-1 space-y-5">
+        <div class="show-col space-y-5">
 
             {{-- Informasi Pribadi ── --}}
             <div class="panel anim-3">
@@ -216,7 +216,7 @@
             </div>
 
             {{-- Soft Skill & Hard Skill ── side by side --}}
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="skill-grid">
                 <div class="panel anim-3">
                     <div class="section-header">
                         <div class="section-icon violet"><i class="fas fa-comments"></i></div>
@@ -226,11 +226,11 @@
                         </div>
                     </div>
                     @if($intern->soft_skill)
-                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <div class="skill-list">
                             @foreach(explode(',', $intern->soft_skill) as $skill)
-                                <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;background:#f3f0ff;color:#6d28d9;border:1px solid #e9d5ff;">
-                                    <i class="fas fa-star" style="font-size:7px;color:#a78bfa;"></i>
-                                    {{ trim($skill) }}
+                                <span class="skill-pill skill-pill--violet">
+                                    <i class="fas fa-star"></i>
+                                    <span>{{ trim($skill) }}</span>
                                 </span>
                             @endforeach
                         </div>
@@ -248,11 +248,11 @@
                         </div>
                     </div>
                     @if($intern->hard_skill)
-                        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <div class="skill-list">
                             @foreach(explode(',', $intern->hard_skill) as $skill)
-                                <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;background:#fffbeb;color:#b45309;border:1px solid #fde68a;">
-                                    <i class="fas fa-cog" style="font-size:7px;color:#fbbf24;"></i>
-                                    {{ trim($skill) }}
+                                <span class="skill-pill skill-pill--amber">
+                                    <i class="fas fa-cog"></i>
+                                    <span>{{ trim($skill) }}</span>
                                 </span>
                             @endforeach
                         </div>
@@ -265,7 +265,7 @@
         </div>
 
         {{-- RIGHT: Absensi + Logbook ── --}}
-        <div class="lg:col-span-2 space-y-5">
+        <div class="show-col space-y-5">
 
             {{-- Tugas di Workspace (hanya bila modul Workspace aktif) ── --}}
             <x-workspace.intern-tasks :intern-id="$intern->id" class="anim-4" />

@@ -61,8 +61,15 @@ class InternController extends Controller
                 $alumniInterns->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
         }
 
-        $activeInterns = $activeInterns->paginate(15, ['*'], 'active_page')->withQueryString();
-        $alumniInterns = $alumniInterns->paginate(15, ['*'], 'alumni_page')->withQueryString();
+        // Jumlah baris per halaman dipilih dari filter (daftar putih supaya tidak bisa diisi sembarang angka).
+        $perPageOptions = [5, 10, 15, 25];
+        $perPage = (int) $request->input('per_page', 10);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 10;
+        }
+
+        $activeInterns = $activeInterns->paginate($perPage, ['*'], 'active_page')->withQueryString();
+        $alumniInterns = $alumniInterns->paginate($perPage, ['*'], 'alumni_page')->withQueryString();
 
         // ── Komposisi Aktif vs Alumni (potret status apa adanya, ikut filter yang
         // sedang dipakai: search/kampus) untuk chart donut + wawasan.
@@ -90,6 +97,8 @@ class InternController extends Controller
             'alumniInterns',
             'institutions',
             'selectedSort',
+            'perPage',
+            'perPageOptions',
             'compositionActive',
             'compositionAlumni',
             'compositionTotal',

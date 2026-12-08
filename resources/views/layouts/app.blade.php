@@ -239,6 +239,7 @@
                         <b class="font-etna"><span style="color: #9d272a">SI</span><span style="color: #086bb0">MA</span><span style="color: #2dabe2">GA</span><span style="color: #efc400">NG</span></b>
                     </div>
                     <div class="flex items-center gap-1">
+                        <x-theme-toggle />
                         <x-theme-menu />
                         @if ($wsEnabled)
                             <x-workspace.notification-bell />

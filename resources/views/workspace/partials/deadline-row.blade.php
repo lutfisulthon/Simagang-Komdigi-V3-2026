@@ -13,9 +13,6 @@
                 <span class="ws-badge !text-[11px] !px-2 !py-0" :class="'ws-status--' + card.status">
                     <span class="ws-badge__dot"></span><span x-text="WS.STATUS[card.status]"></span>
                 </span>
-                <span class="ws-badge !text-[11px] !px-2 !py-0" :class="'ws-priority--' + card.priority" x-show="card.priority === 'high' || card.priority === 'urgent'">
-                    <i class="fas text-[9px]" :class="WS.tasks.priorityIcon(card.priority)" aria-hidden="true"></i><span x-text="WS.PRIORITY[card.priority]"></span>
-                </span>
                 <span class="text-[11px] font-semibold ws-text-faint" x-show="sprintLabel(card)" x-text="sprintLabel(card)"></span>
             </span>
         </span>

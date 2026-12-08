@@ -24,20 +24,6 @@
             </div>
         @endif
 
-        {{-- ── Hero ── --}}
-        <div class="hero-strip shadow-xl a1 mb-6">
-            <div class="hero-inner">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 class="text-3xl font-bold leading-tight">Mikro Skill Saya</h1>
-                        <p class="text-blue-200">Kelola aktifitas mikro skillmu</p>
-                    </div>
-
-                    <div></div>
-                </div>
-            </div>
-        </div>
-
         {{-- ── Rekomendasi ── --}}
         <p class="ms-section-label">
             <i class="fas fa-lightbulb" style="color:#16a34a;font-size:12px"></i>
@@ -129,7 +115,6 @@
 
             <div class="p-6">
                 <div class="flex items-center justify-between mb-4">
-                    {{-- search & upload moved to hero header to avoid duplication --}}
                 </div>
                 <div class="overflow-x-auto overflow-y-auto max-h-[500px] scrollbar-thin scrollbar-thumb-blue-400 scrollbar-track-blue-100">
                     <table class="min-w-full divide-y divide-gray-200">

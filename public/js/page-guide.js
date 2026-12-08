@@ -6,7 +6,7 @@
  *   css/page-guide.css    gaya panel;  css/workspace-tour.css + vendor/driverjs  gaya kartu tutorial
  *
  * Dipakai dari:
- *   - tombol "Panduan penggunaan" di sidebar: PageGuide.open()
+ *   - tombol "Panduan" dan "Manual" di sidebar, serta barisnya di panel ikon gerigi (top bar): PageGuide.open() / PageGuide.juknis()
  *   - tautan "?tutorial=1" (dari daftar "Tutorial halaman lain" di panel): tutorial halaman itu langsung berjalan saat halaman siap.
  * Konfigurasi dari layout: window.PageGuideConfig = { role, roleLabel, userId }.
  */
@@ -65,6 +65,28 @@
             return addScript(base + 'juknis-viewer.js').then((ok) => { if (ok && window.JuknisViewer) window.JuknisViewer.open(); return ok; });
         },
     };
+
+    // Panduan & Buku Manual ada di panel ikon gerigi (components/theme-menu, atribut [data-guide-link]). Barisnya baru
+    // ditampilkan setelah berkas ini termuat, supaya tombolnya tidak pernah tampil tanpa fungsi.
+    const showGuideLinks = () => document.querySelectorAll('[data-guide-links]').forEach((el) => { el.hidden = false; });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showGuideLinks);
+    else showGuideLinks();
+
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest && e.target.closest('[data-guide-link]');
+        if (!link) return;
+        e.preventDefault();
+        // tutup panel gerigi lebih dulu
+        const menu = link.closest('[data-theme-menu]');
+        if (menu) {
+            const panel = menu.querySelector('.sm-theme__panel');
+            const trigger = menu.querySelector('[data-theme-trigger]');
+            if (panel) panel.hidden = true;
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        }
+        if (link.getAttribute('data-guide-link') === 'manual') window.PageGuide.juknis();
+        else window.PageGuide.open();
+    });
 
     // "?tutorial=1": mulai tutorial halaman ini begitu halaman siap (splash selesai, mode gelap selesai dipindai).
     const params = new URLSearchParams(window.location.search);
