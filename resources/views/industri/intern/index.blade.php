@@ -325,20 +325,8 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto space-y-6">
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-4xl font-bold mb-1">Kelola Peserta Magang</h1>
-                        <p class="text-blue-100">Manajemen data peserta magang aktif dan alumni</p>
-                    </div>
-                    <div class="flex flex-col sm:items-end gap-3 flex-shrink-0">
-                        <a href="{{ route('industri.intern.create') }}" class="btn-add">
-                            <i class="fas fa-plus text-sm"></i>
-                            Tambah Peserta
-                        </a>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('industri.intern.create') }}" class="pa-btn"><i class="fas fa-plus"></i> Tambah Peserta</a>
             </div>
 
             {{-- ── FILTER PANEL ── --}}

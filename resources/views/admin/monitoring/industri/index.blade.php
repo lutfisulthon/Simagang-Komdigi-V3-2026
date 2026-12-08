@@ -10,16 +10,6 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto space-y-6">
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-4xl font-bold mb-1">Monitoring Industri</h1>
-                        <p class="text-blue-100">Ringkasan data peserta magang per industri mitra</p>
-                    </div>
-                </div>
-            </div>
-
             {{-- ── FILTER PANEL ── --}}
             <div class="panel mb-6">
                 <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">

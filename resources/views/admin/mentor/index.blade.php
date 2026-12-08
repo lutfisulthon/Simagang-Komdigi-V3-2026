@@ -126,19 +126,8 @@
 @section('content')
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-3xl sm:text-4xl font-bold leading-tight mb-2">Kelola Mentor</h1>
-                        <p class="text-blue-100">Kelola data mentor untuk kebutuhan magang.</p>
-                    </div>
-
-                    <a href="{{ route('admin.mentor.create') }}"
-                        class="cta-mobile inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white font-semibold py-3 px-6 rounded-xl border border-white/25 transition-all duration-300">
-                        <i class="fas fa-plus"></i>
-                        <span>Tambah Mentor</span>
-                    </a>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('admin.mentor.create') }}" class="pa-btn"><i class="fas fa-plus"></i> Tambah Mentor</a>
             </div>
 
             <div class="panel">

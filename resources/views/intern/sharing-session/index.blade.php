@@ -5,20 +5,6 @@
 @section('content')
 <div class="min-h-screen bg-[#F4F7FF] px-6 py-8">
 
-    <div class="mb-8 bg-gradient-to-r from-blue-800 to-indigo-600 rounded-3xl p-8 text-white shadow-lg">
-        <p class="text-blue-100 text-sm font-semibold uppercase tracking-wider mb-2">
-            Peserta Magang
-        </p>
-
-        <h1 class="text-3xl font-bold">
-            Sharing Session
-        </h1>
-
-        <p class="text-blue-100 mt-2">
-            Lihat jadwal sharing session dan isi evaluasi pada hari pelaksanaan.
-        </p>
-    </div>
-
     @if(session('success'))
         <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-5 py-4 rounded-2xl font-semibold">
             {{ session('success') }}

@@ -10,35 +10,9 @@
 <div class="page-bg py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
 
-        {{-- ── HERO ── --}}
-        <div class="hero-card">
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-sm font-semibold text-blue-100 backdrop-blur">
-                        <i class="fas fa-shield-check"></i>
-                        Dashboard Verifikasi
-                    </div>
-                    <h1 class="mt-5 text-3xl lg:text-4xl font-extrabold text-white leading-tight">
-                        Manajemen Lowongan Magang
-                    </h1>
-                    <p class="mt-3 text-blue-100 leading-relaxed">
-                        Kelola dan publikasikan berbagai lowongan magang dari setiap unit kerja,
-                        divisi, atau tim. Tambahkan peluang magang baru, perbarui informasi
-                        lowongan, serta pantau status publikasi secara terpusat.
-                    </p>
-                </div>
-                <div class="flex-shrink-0 flex flex-col items-center gap-4">
-                    <div class="text-center">
-                        <p class="text-sm font-semibold text-white/70">Total Lowongan</p>
-                        <h2 class="mt-1 text-4xl font-extrabold text-white">{{ $totalLowongan }}</h2>
-                    </div>
-                    <a href="{{ route('admin.lowongan.create') }}"
-                       class="inline-flex items-center justify-center bg-white text-blue-700 font-semibold px-6 py-3 rounded-2xl shadow-lg hover:bg-blue-50 transition gap-2">
-                        <i class="fas fa-plus"></i>
-                        Tambah Lowongan
-                    </a>
-                </div>
-            </div>
+        <div class="page-actions">
+            <span class="pa-chip"><i class="fas fa-briefcase"></i> Total Lowongan <b>{{ $totalLowongan }}</b></span>
+            <a href="{{ route('admin.lowongan.create') }}" class="pa-btn"><i class="fas fa-plus"></i> Tambah Lowongan</a>
         </div>
 
         {{-- ── FILTER ── --}}

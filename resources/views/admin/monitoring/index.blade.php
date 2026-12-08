@@ -13,13 +13,6 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="monitoring-ajax" data-ajax-content>
 
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-3xl sm:text-4xl font-bold leading-tight mb-2">Monitoring Bulanan</h1>
-                    <p class="text-blue-100">Pantau dan kelola data peserta magang secara bulanan</p>
-                </div>
-            </div>
-
             <!-- Komposisi Peserta Magang: Aktif vs Alumni -->
             <div class="panel mb-8">
                 <div class="panel-header px-6 py-4">

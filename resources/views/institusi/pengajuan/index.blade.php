@@ -10,16 +10,6 @@
     <div class="dash-bg py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- Hero Strip --}}
-            <div class="hero-strip px-5 sm:px-8 py-6 sm:py-8">
-                <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                    <div class="max-w-3xl text-white">
-                        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Pengajuan Magang</h1>
-                        <p class="mt-3 text-sm sm:text-base text-blue-100/90">Semua pengajuan magang bisa dipantau dan dikelola dengan lebih mudah.</p>
-                    </div>
-                </div>
-            </div>
-
             {{-- Stat Tiles --}}
             @php
                 $stats = [

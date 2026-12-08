@@ -88,46 +88,17 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="mdash-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="mdash-sec" data-dm-native style="display:flex;flex-direction:column;gap:20px;">
 
-            {{-- ── HERO PROFILE BANNER ── --}}
-            <div class="m-hero a1">
-                <div class="m-hero__avatar">
-                    @if($intern->photo_path)
-                        <img src="{{ url('storage/'.$intern->photo_path) }}" alt="{{ $intern->name }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
-                    @else
-                        <i class="fas fa-user-graduate"></i>
-                    @endif
-                </div>
-
-                <div class="m-hero__main">
-                    <span class="m-chip">
-                        <i class="fas fa-circle {{ $cekaktif ? 'text-green-500' : 'text-slate-400' }}"></i>
-                        {{ $cekaktif ? 'Anak Magang Aktif' : 'Status: Non-Aktif' }}
+            @if (! $cekaktif)
+                <div class="m-alert a1"><i class="fas fa-circle-pause"></i><span>Status magang Anda saat ini non-aktif.</span></div>
+            @endif
+            @if($certificate && ($certificate->issue_date->isToday() || $certificate->issue_date->isPast()))
+                <div class="m-alert a1" style="background:#fef3c7;color:#b45309;border-color:#fde68a;">
+                    <i class="fas fa-award"></i>
+                    <span>Sertifikat magang Anda sudah terbit.
+                        <a href="{{ route('intern.certificates.print', $certificate->id) }}" target="_blank">Unduh sertifikat</a>
                     </span>
-                    <h1>{{ $intern->name }}</h1>
-                    <p>
-                        <strong>{{ $intern->institution }}</strong> &mdash; {{ $intern->education_level }} &bull; {{ $intern->major }}
-                    </p>
-                    <p style="margin-top:4px;font-size:12.5px;">
-                        Periode: <strong>{{ $intern->start_date ? $intern->start_date->format('d M Y') : '-' }}</strong> s/d <strong>{{ $intern->end_date ? $intern->end_date->format('d M Y') : '-' }}</strong>
-                    </p>
-
-                    @if($certificate && ($certificate->issue_date->isToday() || $certificate->issue_date->isPast()))
-                        <div style="margin-top:10px;">
-                            <a href="{{ route('intern.certificates.print', $certificate->id) }}" target="_blank" class="m-chip" style="background:#fef3c7;color:#b45309;border-color:#fde68a;">
-                                <i class="fas fa-award" style="color:#d97706;font-size:10px;"></i>
-                                Unduh Sertifikat Magang
-                            </a>
-                        </div>
-                    @endif
                 </div>
-
-                <div class="m-meter">
-                    <small>Tingkat Kehadiran</small>
-                    <b class="mono">{{ $pctHadir }}<span>%</span></b>
-                    <em>{{ $totalHadir }} dari {{ $totalAbsen }} hari tercatat</em>
-                    <div class="m-bar"><div id="hero-bar"></div></div>
-                </div>
-            </div>
+            @endif
 
             {{-- ── STAT TILES (6 METRICS) ── --}}
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 a2">
@@ -884,10 +855,6 @@ document.addEventListener('DOMContentLoaded', function() {
             document.querySelectorAll('.att-bar-fill').forEach(el => {
                 el.style.width = el.dataset.width + '%';
             });
-            const heroBar = document.getElementById('hero-bar');
-            if (heroBar) {
-                heroBar.style.width = '{{ $pctHadir }}%';
-            }
         }, 300);
     });
 </script>

@@ -29,35 +29,6 @@
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- ── PROFILE HEADER (mirrors institusi profile-strip) ── --}}
-            <div class="profile-strip anim-1">
-                <div class="px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-
-                    {{-- Avatar --}}
-                    <div class="avatar-ring flex-shrink-0">
-                        <div class="avatar-inner">
-                            <i class="fas fa-tachometer-alt text-2xl text-white"></i>
-                        </div>
-                    </div>
-
-                    {{-- Identity --}}
-                    <div class="flex-1 text-center sm:text-left">
-                        <h1 class="text-xl font-bold text-white mb-1">Dashboard Admin</h1>
-                        <p class="text-blue-200 font-semibold text-base">BBLSDM Komdigi Makassar</p>
-                        <p class="text-blue-300 text-sm mt-1">
-                            <i class="fas fa-calendar-day mr-1"></i>
-                            {{ \Carbon\Carbon::parse($today)->locale('id')->translatedFormat('l, d F Y') }}
-                        </p>
-                    </div>
-
-                    {{-- Summary right --}}
-                    <div class="flex-shrink-0 text-center sm:text-right">
-                        <p class="text-blue-200 text-xs font-semibold uppercase tracking-widest mb-1">Peserta Magang</p>
-                        <p class="text-5xl font-extrabold text-white mono">{{ $totalInterns }}</p>
-                    </div>
-                </div>
-            </div>
-
             {{-- ── STAT TILES ── --}}
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 anim-2">
                 <div class="stat-tile" style="--stat-color:#3b82f6;">

@@ -17,36 +17,23 @@
     </div>
     @endif
 
-    <div class="mb-8">
-        <div class="bg-gradient-to-r from-blue-800 to-indigo-600 rounded-3xl p-8 text-white shadow-lg">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <p class="text-blue-100 text-sm font-semibold uppercase tracking-wider mb-2">Admin Panel / AI Setup</p>
-                    <h1 class="text-3xl font-bold">Kelola Knowledge Base Chatbot SIMA</h1>
-                    <p class="text-blue-100 mt-2">Unggah dokumen SOP dan FAQ agar Chatbot AI menjadi lebih pintar.</p>
-                </div>
-
-                <div class="flex gap-3">
-                    <form action="{{ route('admin.rag.clearCache') }}" method="POST" id="form-clear-cache">
-                        @csrf
-                        <button type="button" onclick="confirmAction('form-clear-cache', 'Reset Cache AI?', 'Chatbot akan berpikir sedikit lebih lama untuk pertanyaan berikutnya.')"
-                           class="inline-flex items-center justify-center gap-2 bg-yellow-500 text-white hover:bg-yellow-600 px-5 py-3 rounded-2xl font-semibold shadow transition">
-                            <i class="fas fa-broom"></i>
-                            Clear Cache
-                        </button>
-                    </form>
-                    
-                    <form action="{{ route('admin.rag.sync') }}" method="POST" id="form-sync-db">
-                        @csrf
-                        <button type="button" onclick="confirmAction('form-sync-db', 'Sinkronisasi Database AI?', 'Proses ini akan memakan waktu dan menimpa data AI lama dengan yang baru.', 'info')"
-                           class="inline-flex items-center justify-center gap-2 bg-white text-blue-700 px-5 py-3 rounded-2xl font-semibold shadow hover:bg-blue-50 transition">
-                            <i class="fas fa-sync-alt"></i>
-                            Sync AI Database
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
+    <div class="page-actions">
+        <form action="{{ route('admin.rag.clearCache') }}" method="POST" id="form-clear-cache">
+            @csrf
+            <button type="button" onclick="confirmAction('form-clear-cache', 'Reset Cache AI?', 'Chatbot akan berpikir sedikit lebih lama untuk pertanyaan berikutnya.')"
+                class="pa-btn pa-btn--warn">
+                <i class="fas fa-broom"></i>
+                Clear Cache
+            </button>
+        </form>
+        <form action="{{ route('admin.rag.sync') }}" method="POST" id="form-sync-db">
+            @csrf
+            <button type="button" onclick="confirmAction('form-sync-db', 'Sinkronisasi Database AI?', 'Proses ini akan memakan waktu dan menimpa data AI lama dengan yang baru.', 'info')"
+                class="pa-btn">
+                <i class="fas fa-sync-alt"></i>
+                Sync AI Database
+            </button>
+        </form>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">

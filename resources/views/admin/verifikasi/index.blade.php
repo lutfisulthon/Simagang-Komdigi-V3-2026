@@ -10,25 +10,6 @@
 <div class="page-bg py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        {{-- ── HERO ── --}}
-        <div class="hero-card">
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-sm font-semibold text-blue-100 backdrop-blur">
-                        <i class="fas fa-shield-check"></i>
-                        Dashboard Verifikasi
-                    </div>
-                    <h1 class="mt-4 text-3xl lg:text-4xl font-extrabold text-white leading-tight">
-                        Verifikasi Lowongan Industri Mitra
-                    </h1>
-                    <p class="mt-2 text-blue-100 leading-relaxed text-sm">
-                        Tinjau dan verifikasi lowongan magang yang diajukan oleh perusahaan,
-                        instansi, dan organisasi mitra.
-                    </p>
-                </div>
-            </div>
-        </div>
-
         {{-- ── STATS ── --}}
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="stats-card">

@@ -45,6 +45,13 @@ html[data-theme="dark"] .tone-rose   { --tb: rgba(244, 63, 94, .14);   --tf: #fd
 html[data-theme="dark"] .tone-teal   { --tb: rgba(20, 184, 166, .14);  --tf: #5eead4; --tl: rgba(20, 184, 166, .26); }
 html[data-theme="dark"] .tone-orange { --tb: rgba(249, 115, 22, .14);  --tf: #fdba74; --tl: rgba(249, 115, 22, .26); }
 
+/* ── Pemberitahuan ringkas (pengganti banner hero: status non-aktif, sertifikat terbit) ── */
+.m-alert {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 8px 13px; border-radius: 12px;
+    background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-b); font-size: 13px; font-weight: 700;
+}
+.m-alert a { color: inherit; text-decoration: underline; font-weight: 800; margin-left: 6px; }
+
 /* Banner Hero */
 .m-hero {
     position: relative; overflow: hidden; border-radius: 20px; padding: 26px 28px;

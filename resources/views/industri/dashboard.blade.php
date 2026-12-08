@@ -29,65 +29,6 @@
 <div class="dash-bg py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        {{-- HERO --}}
-        <div class="hero-card p-7 anim-1">
-            <div class="relative z-10 flex flex-col lg:flex-row gap-6 lg:items-center">
-
-                {{-- Logo --}}
-                <div class="company-logo">
-                    @if ($industri && $industri->logo_industri)
-                        <img src="{{ asset('storage/' . $industri->logo_industri) }}" alt="Logo Industri">
-                    @else
-                        <i class="fas fa-building text-3xl text-white"></i>
-                    @endif
-                </div>
-
-                {{-- Info --}}
-                <div class="flex-1 text-center lg:text-left">
-
-                    <div class="flex flex-col lg:flex-row lg:items-center gap-3">
-                        <h1 class="text-2xl lg:text-3xl font-extrabold text-white">
-                            {{ $industri->nama_industri ?? 'Industri Belum Diatur' }}
-                        </h1>
-                    </div>
-
-                    <p class="text-indigo-100 mt-2 font-medium">
-                        {{ $industri->bidang_industri ?? 'Bidang industri belum diisi' }}
-                    </p>
-
-                    <div class="flex flex-wrap gap-5 mt-5 text-sm text-indigo-100 justify-center lg:justify-start">
-
-                        <div>
-                            <i class="fas fa-map-marker-alt mr-1"></i>
-                            {{ $industri->kota_kabupaten ?? '-' }}
-                        </div>
-
-                        <div>
-                            <i class="fas fa-envelope mr-1"></i>
-                            {{ $industri->email_industri ?? auth()->user()->email }}
-                        </div>
-
-                    </div>
-                </div>
-
-                {{-- Statistik --}}
-                <div class="text-center lg:text-right">
-                    <p class="text-indigo-200 text-xs uppercase tracking-[0.2em] font-bold mb-2">
-                        Total Lowongan
-                    </p>
-
-                    <h2 class="text-5xl font-extrabold text-white mono">
-                        {{ $totalLowongan ?? '0' }}
-                    </h2>
-
-                    <p class="text-indigo-200 text-sm mt-1">
-                        Lowongan tersedia
-                    </p>
-                </div>
-
-            </div>
-        </div>
-
         {{-- ALERT --}}
         @if ($profileIncomplete)
             <div class="profile-alert anim-2">

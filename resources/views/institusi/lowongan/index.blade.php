@@ -10,27 +10,8 @@
 <div class="page-bg py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        {{-- ── HERO ── --}}
-        <div class="hero-card">
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-sm font-semibold text-blue-100 backdrop-blur">
-                        <i class="fas fa-briefcase"></i>
-                        Lowongan Magang
-                    </div>
-                    <h1 class="mt-4 text-3xl lg:text-4xl font-extrabold text-white leading-tight">
-                        Ajukan Peserta Magang ke Lowongan yang Tersedia
-                    </h1>
-                    <p class="mt-2 text-blue-100 leading-relaxed text-sm">
-                        Pilih lowongan magang dari perusahaan mitra dan ajukan peserta magang
-                        secara mudah, terstruktur, dan transparan melalui sistem.
-                    </p>
-                </div>
-                <div class="bg-white/10 backdrop-blur rounded-2xl p-5 text-center flex-shrink-0">
-                    <p class="text-sm text-blue-100">Total Lowongan</p>
-                    <h2 class="mt-1 text-4xl font-extrabold text-white">{{ $totalLowongan }}</h2>
-                </div>
-            </div>
+        <div class="page-actions">
+            <span class="pa-chip"><i class="fas fa-briefcase"></i> Total Lowongan <b>{{ $totalLowongan }}</b></span>
         </div>
 
         {{-- ── FILTER ── --}}

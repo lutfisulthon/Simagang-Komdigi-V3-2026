@@ -10,14 +10,6 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
 
-            <!-- Hero -->
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-4xl font-bold mb-1">Pantau Logbook Peserta Magang</h1>
-                    <p class="text-blue-100">Monitoring aktivitas harian peserta magang</p>
-                </div>
-            </div>
-
             <!-- Filter Form -->
             <div class="panel mb-6">
                 <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">

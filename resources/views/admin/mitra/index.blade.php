@@ -5,22 +5,9 @@
 @section('content')
 <div class="p-6 bg-slate-50 min-h-screen">
 
-    <div class="bg-gradient-to-r from-blue-900 to-indigo-600 rounded-3xl p-8 text-white mb-8">
-    <div class="flex items-center justify-between gap-4">
-        <div>
-            <h1 class="text-4xl font-extrabold">Kelola Mitra</h1>
-            <p class="text-blue-100 mt-2">
-                Manajemen data mitra industri dan institusi
-            </p>
-        </div>
-
-        <a href="{{ route('admin.mitra.create') }}"
-           class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 font-bold transition">
-            <i class="fas fa-plus"></i>
-            Tambah Mitra
-        </a>
+    <div class="page-actions">
+        <a href="{{ route('admin.mitra.create') }}" class="pa-btn"><i class="fas fa-plus"></i> Tambah Mitra</a>
     </div>
-</div>
 
     @if(session('success'))
         <div class="mb-6 rounded-2xl bg-green-50 border border-green-200 text-green-700 px-5 py-4 font-semibold">

@@ -4,30 +4,8 @@
 
 @section('content')
 <div class="min-h-screen bg-[#F4F7FF] px-6 py-8">
-    <div class="mb-8">
-        <div class="bg-gradient-to-r from-blue-800 to-indigo-600 rounded-3xl p-8 text-white shadow-lg">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <p class="text-blue-100 text-sm font-semibold uppercase tracking-wider mb-2">
-                        Admin Panel
-                    </p>
-
-                    <h1 class="text-3xl font-bold">
-                        Kelola Sharing Session
-                    </h1>
-
-                    <p class="text-blue-100 mt-2">
-                        Atur jadwal, materi, form evaluasi, dan dokumentasi sharing session.
-                    </p>
-                </div>
-
-                <a href="{{ route('admin.sharing-session.create') }}"
-                   class="inline-flex items-center justify-center gap-2 bg-white text-blue-700 px-5 py-3 rounded-2xl font-semibold shadow hover:bg-blue-50 transition">
-                    <i class="fas fa-plus"></i>
-                    Tambah Jadwal
-                </a>
-            </div>
-        </div>
+    <div class="page-actions">
+        <a href="{{ route('admin.sharing-session.create') }}" class="pa-btn"><i class="fas fa-plus"></i> Tambah Jadwal</a>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
