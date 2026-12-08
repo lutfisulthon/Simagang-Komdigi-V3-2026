@@ -4,7 +4,7 @@
 --}}
 
 {{-- ================= Form buat / edit ================= --}}
-<div x-data="wsTaskForm(@js(['workspaceId' => $workspace['id'], 'interns' => $assignableInterns, 'labels' => $labels, 'epics' => $epics ?? [], 'selfInternId' => $selfInternId ?? null, 'teamId' => $workspace['team']['id'] ?? null, 'canManageLabels' => $can['manage_labels'] ?? false]))">
+<div x-data="wsTaskForm(@js(['workspaceId' => $workspace['id'], 'interns' => $assignableInterns, 'labels' => $labels, 'selfInternId' => $selfInternId ?? null, 'teamId' => $workspace['team']['id'] ?? null, 'canManageLabels' => $can['manage_labels'] ?? false]))">
     <x-workspace.modal name="ws-task-form" max-width="lg" labelledby="ws-task-form-heading" x-model="open">
         <form x-on:submit.prevent="submit()" novalidate class="-mt-1">
             <h2 id="ws-task-form-heading" class="text-lg font-bold text-gray-800 mb-5" x-text="editing ? 'Edit ' + editing.code : 'Buat tugas baru'"></h2>
@@ -57,34 +57,9 @@
                     </label>
                 </div>
 
-                {{-- Story point & epic (perencanaan sprint) --}}
-                <div class="grid sm:grid-cols-2 gap-4" x-show="!selfOnly">
+                {{-- Waktu --}}
+                <div class="grid sm:grid-cols-2 gap-4" x-show="showDates">
                     <div>
-                        <label class="ws-label" for="ws-f-points">Story point <span class="font-normal text-slate-500">(estimasi, opsional)</span> <x-workspace.help term="story-point" label="Apa itu Story Point?" /></label>
-                        <input id="ws-f-points" type="number" min="0" max="100" step="1" inputmode="numeric" class="ws-input" x-model="form.story_points" placeholder="mis. 3">
-                        <p class="ws-field-error" x-show="errors.story_points" x-text="errors.story_points"></p>
-                    </div>
-                    <div>
-                        <label class="ws-label" for="ws-f-epic">Epic <span class="font-normal text-slate-500">(opsional)</span> <x-workspace.help term="epic" label="Apa itu Epic?" /></label>
-                        <select id="ws-f-epic" class="ws-input" x-model="form.epic_id" :disabled="!epics.length">
-                            <option value="" x-text="epics.length ? 'Tanpa epic' : 'Belum ada epic (buat di tab Backlog)'"></option>
-                            <template x-for="e in epics" :key="e.id"><option :value="String(e.id)" x-text="e.name"></option></template>
-                        </select>
-                    </div>
-                </div>
-
-                {{-- Prioritas & waktu --}}
-                <div class="grid sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="ws-label" for="ws-f-priority">Prioritas</label>
-                        <select id="ws-f-priority" class="ws-input" x-model="form.priority">
-                            <option value="low">Rendah</option>
-                            <option value="medium">Sedang</option>
-                            <option value="high">Tinggi</option>
-                            <option value="urgent">Urgent</option>
-                        </select>
-                    </div>
-                    <div x-show="showDates">
                         <label class="ws-label" for="ws-f-start">Mulai</label>
                         <input id="ws-f-start" type="datetime-local" class="ws-input" x-model="form.start_at">
                     </div>

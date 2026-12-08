@@ -23,25 +23,18 @@
 
     <div class="max-w-4xl mx-auto"
          x-data="wsNotificationsPage(@js(['initial' => $notifications, 'filter' => $filter, 'category' => $category]))">
-        <x-workspace.hero class="ws-anim-1 mb-6" eyebrow="Pusat notifikasi" icon="bell" color="#3b82f6" title="Notifikasi"
-                          subtitle="Pemberitahuan tugas, mention, dan pengumuman dari semua workspace Anda.">
-            <x-slot:meta>
-                <span class="inline-flex items-center gap-1.5">
-                    <i class="fas fa-bell"></i>
-                    <span x-text="$store.wsNotif.loaded ? ($store.wsNotif.unread ? $store.wsNotif.unread + ' belum dibaca' : 'Semua sudah dibaca') : 'Memuat…'">Memuat…</span>
-                </span>
-            </x-slot:meta>
-
-            @if (Route::has('notifications.settings'))
-                <a href="{{ route('notifications.settings') }}" class="ws-hero-btn"><i class="fas fa-gear"></i> Pengaturan</a>
-            @endif
-            <button type="button" class="ws-hero-btn" x-on:click="markAllRead()" :disabled="!$store.wsNotif.unread"
-                    :class="!$store.wsNotif.unread && 'opacity-60 cursor-not-allowed'">
-                <i class="fas fa-check-double"></i> Tandai semua dibaca
-            </button>
-        </x-workspace.hero>
-
         <section class="ws-panel ws-anim-2">
+            {{-- Aksi halaman (dulu di banner biru; judul halaman sudah ada di bar atas, jumlah belum dibaca ada di tab "Belum dibaca") --}}
+            <div class="flex flex-wrap items-center justify-end gap-2 mb-4">
+                @if (Route::has('notifications.settings'))
+                    <a href="{{ route('notifications.settings') }}" class="ws-btn ws-btn--soft ws-btn--sm"><i class="fas fa-gear"></i> Pengaturan</a>
+                @endif
+                <button type="button" class="ws-btn ws-btn--soft ws-btn--sm" x-on:click="markAllRead()" :disabled="!$store.wsNotif.unread"
+                        :class="!$store.wsNotif.unread && 'opacity-60 cursor-not-allowed'">
+                    <i class="fas fa-check-double"></i> Tandai semua dibaca
+                </button>
+            </div>
+
             {{-- Filter --}}
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
                 <div class="ws-tabs self-start" role="tablist" aria-label="Status notifikasi">

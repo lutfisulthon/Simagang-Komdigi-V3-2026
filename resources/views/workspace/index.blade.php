@@ -29,23 +29,32 @@
         $showSort = ! $noGroup && ($counts['active'] > 1 || $attention);
     @endphp
 
-    <x-workspace.hero class="ws-anim-1 mb-6"
-                      eyebrow="Workspace" icon="layer-group"
-                      :title="$noGroup ? 'Kelompok Magang' : ($viewerIsAdmin ? 'Semua Kelompok' : ($viewerIsIntern ? 'Workspace Saya' : 'Kelompok Bimbingan'))"
-                      :subtitle="$noGroup ? 'Tugas dan diskusi bersama kelompokmu' : ($viewerIsAdmin ? 'Pantau kelompok kerja semua mentor' : ($viewerIsIntern ? 'Space pribadi dan workspace tim Anda' : 'Kelompokkan anak bimbingan, beri tugas, dan pantau progresnya'))">
-        @unless ($noGroup)
-            <x-slot:meta>
-                <span class="inline-flex items-center gap-1.5"><i class="fas fa-users"></i> {{ $counts['active'] }} kelompok aktif</span>
-                <span class="opacity-50 hidden sm:inline">·</span>
-                <span class="inline-flex items-center gap-1.5"><i class="fas fa-flag-checkered"></i> {{ $counts['finished'] }} selesai magang</span>
-            </x-slot:meta>
-        @endunless
-        @if ($can['create_group'] ?? false)
-            <button type="button" class="ws-hero-btn ws-hero-btn--solid" x-data x-on:click="$dispatch('ws-group-create', {})">
-                <i class="fas fa-plus"></i> Buat kelompok
-            </button>
-        @endif
-    </x-workspace.hero>
+    {{-- Judul halaman sudah ada di bar atas, jadi tidak ada banner lagi: hanya kartu ringkasan + tombol buat kelompok. --}}
+    @if (! $noGroup || ($can['create_group'] ?? false))
+        <div class="ws-anim-1 mb-6 flex flex-wrap items-stretch gap-3 sm:gap-4">
+            @unless ($noGroup)
+                <div class="ws-sumcard ws-sumcard--green">
+                    <span class="ws-sumcard__ico" aria-hidden="true"><i class="fas fa-users"></i></span>
+                    <div class="min-w-0">
+                        <p class="ws-sumcard__num">{{ $counts['active'] }}</p>
+                        <p class="ws-sumcard__lbl">Kelompok aktif</p>
+                    </div>
+                </div>
+                <div class="ws-sumcard ws-sumcard--rose">
+                    <span class="ws-sumcard__ico" aria-hidden="true"><i class="fas fa-flag-checkered"></i></span>
+                    <div class="min-w-0">
+                        <p class="ws-sumcard__num">{{ $counts['finished'] }}</p>
+                        <p class="ws-sumcard__lbl">Selesai magang</p>
+                    </div>
+                </div>
+            @endunless
+            @if ($can['create_group'] ?? false)
+                <button type="button" class="ws-btn ws-btn--primary self-center sm:ml-auto" x-data x-on:click="$dispatch('ws-group-create', {})">
+                    <i class="fas fa-plus"></i> Buat kelompok
+                </button>
+            @endif
+        </div>
+    @endif
 
     @if ($noGroup)
         <div class="ws-panel ws-anim-2">

@@ -30,75 +30,58 @@
             {{-- ── BANNER + STATISTIK ── --}}
             <div class="mdash-sec" data-dm-native style="display:flex;flex-direction:column;gap:20px;">
 
-                <div class="m-hero a1">
-                    <div class="m-hero__avatar"><i class="fas fa-chalkboard-teacher"></i></div>
-
-                    <div class="m-hero__main">
-                        <span class="m-chip"><i class="fas fa-circle"></i> Aktif Membimbing</span>
-                        <h1>{{ $mentor?->name ?? auth()->user()->name }}</h1>
-                        <p>
-                            Ringkasan bimbingan hari ini &mdash;
-                            <strong>{{ \Carbon\Carbon::today()->locale('id')->translatedFormat('l, d F Y') }}</strong>
-                        </p>
-                        @if (isset($todayLogbooksPending) && count($todayLogbooksPending) > 0)
-                            <div class="m-alert">
-                                <i class="fas fa-book"></i>
-                                <span>
-                                    Ada {{ count($todayLogbooksPending) }} logbook perlu direview hari ini.
-                                    <a href="{{ route('mentor.logbook.index') }}">Lihat sekarang</a>
-                                </span>
-                            </div>
-                        @endif
+                {{-- Judul halaman dan nama mentor sudah ada di bar atas, jadi tidak diulang di sini. --}}
+                @if (isset($todayLogbooksPending) && count($todayLogbooksPending) > 0)
+                    <div class="m-alert a1">
+                        <i class="fas fa-book"></i>
+                        <span>
+                            Ada {{ count($todayLogbooksPending) }} logbook perlu direview hari ini.
+                            <a href="{{ route('mentor.logbook.index') }}">Lihat sekarang</a>
+                        </span>
                     </div>
-
-                    <div class="m-meter">
-                        <small>Kehadiran Hari Ini</small>
-                        <b class="mono">{{ $hadirPct }}<span>%</span></b>
-                        <em>{{ $hadirCount }} / {{ $internsTotal }} hadir</em>
-                        <div class="m-bar"><div id="hero-bar"></div></div>
-                    </div>
-                </div>
+                @endif
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 a2">
-                    <div class="m-tile tone-blue">
+                    <a href="{{ route('mentor.intern.index') }}" class="m-tile tone-blue" title="Lihat daftar anak bimbingan">
                         <div class="m-tile__ico"><i class="fas fa-users"></i></div>
                         <p class="m-tile__lbl m-0" style="margin:0;">Anak Magang</p>
                         <p class="m-tile__num mono" style="margin:0;">{{ $internsTotal }}</p>
-                    </div>
+                    </a>
 
-                    <div class="m-tile tone-green">
+                    <a href="{{ route('mentor.attendance.index', ['status' => 'hadir', 'date_from' => now()->toDateString(), 'date_to' => now()->toDateString()]) }}" class="m-tile tone-green" title="Lihat absensi hadir hari ini">
                         <div class="m-tile__ico"><i class="fas fa-calendar-check"></i></div>
-                        <p class="m-tile__lbl" style="margin:0;">Hadir Hari Ini</p>
-                        <p class="m-tile__num mono" style="margin:0;">{{ $hadirCount }}</p>
+                        <p class="m-tile__lbl" style="margin:0;">Kehadiran Hari Ini</p>
+                        <p class="m-tile__num mono" style="margin:0;">{{ $hadirPct }}<span style="font-size:.55em;opacity:.7;">%</span></p>
+                        <p class="m-tile__note" style="margin:0;">{{ $hadirCount }} / {{ $internsTotal }} hadir</p>
                         <div class="att-bar-track"><div class="att-bar-fill" data-w="{{ $hadirPct }}"></div></div>
-                    </div>
+                    </a>
 
-                    <div class="m-tile tone-amber">
+                    <a href="{{ route('mentor.attendance.index', ['date_from' => now()->toDateString(), 'date_to' => now()->toDateString()]) }}" class="m-tile tone-amber" title="Lihat absensi hari ini (izin / sakit)">
                         <div class="m-tile__ico"><i class="fas fa-calendar-times"></i></div>
                         <p class="m-tile__lbl" style="margin:0;">Izin / Sakit</p>
                         <p class="m-tile__num mono" style="margin:0;">{{ $izinCount }}</p>
                         <div class="att-bar-track"><div class="att-bar-fill" data-w="{{ $internsTotal ? round(($izinCount / $internsTotal) * 100) : 0 }}"></div></div>
-                    </div>
+                    </a>
 
-                    <div class="m-tile tone-slate">
+                    <a href="{{ route('mentor.attendance.index', ['status' => 'alfa']) }}" class="m-tile tone-slate" title="Lihat yang tidak hadir hari ini">
                         <div class="m-tile__ico"><i class="fas fa-user-times"></i></div>
                         <p class="m-tile__lbl" style="margin:0;">Tidak Hadir</p>
                         <p class="m-tile__num mono" style="margin:0;">{{ $alfaCount }}</p>
                         <div class="att-bar-track"><div class="att-bar-fill" data-w="{{ $internsTotal ? round(($alfaCount / $internsTotal) * 100) : 0 }}"></div></div>
-                    </div>
+                    </a>
 
-                    <div class="m-tile tone-violet">
+                    <a href="{{ route('mentor.microskill.index') }}" class="m-tile tone-violet" title="Buka halaman Mikro Skill">
                         <div class="m-tile__ico"><i class="fas fa-graduation-cap"></i></div>
                         <p class="m-tile__lbl" style="margin:0;">Mikro Skill Hari Ini</p>
                         <p class="m-tile__num mono" style="margin:0;">{{ $microTodayTotal }}</p>
                         <p class="m-tile__note" style="margin:0;">Total hari ini</p>
-                    </div>
+                    </a>
 
-                    <div class="m-tile tone-rose">
+                    <a href="{{ route('mentor.intern.index') }}#data-alumni" class="m-tile tone-rose" title="Lihat data alumni">
                         <div class="m-tile__ico"><i class="fas fa-user-graduate"></i></div>
                         <p class="m-tile__lbl" style="margin:0;">Alumni</p>
                         <p class="m-tile__num mono" style="margin:0;">{{ $alumniCount }}</p>
-                    </div>
+                    </a>
                 </div>
             </div>
 
@@ -656,9 +639,6 @@
         <script>
             // ── Animate bars & donut on load ──
             window.addEventListener('load', function() {
-                // Hero bar
-                document.getElementById('hero-bar').style.width = '{{ $hadirPct }}%';
-
                 // Stat tile bars
                 document.querySelectorAll('.att-bar-fill').forEach(function(el) {
                     el.style.width = (el.dataset.w || 0) + '%';

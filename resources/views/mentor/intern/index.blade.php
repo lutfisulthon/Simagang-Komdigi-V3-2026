@@ -15,16 +15,6 @@
 <div class="dash-bg py-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6" id="mentor-intern-ajax" data-ajax-content>
 
-        {{-- ── HERO HEADER ──────────────────────────────── --}}
-        <div class="hero-strip shadow-xl a1">
-            <div class="relative z-10 px-6 py-8 flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-white mb-1">Anak Magang Bimbingan</h1>
-                    <p class="text-blue-200 text-sm">Kelola dan pantau perkembangan anak magang Anda</p>
-                </div>
-            </div>
-        </div>
-
         {{-- ── KOMPOSISI ANAK MAGANG: Aktif vs Alumni ──────────── --}}
         <div class="panel a2">
             <div class="panel-header">
@@ -144,6 +134,12 @@
                             <option value="name_desc" {{ $selectedSort === 'name_desc' ? 'selected' : '' }}>Nama Z-A</option>
                             <option value="start_desc" {{ $selectedSort === 'start_desc' ? 'selected' : '' }}>Tanggal Mulai Terbaru</option>
                             <option value="start_asc" {{ $selectedSort === 'start_asc' ? 'selected' : '' }}>Tanggal Mulai Terlama</option>
+                        </select>
+
+                        <select name="per_page" class="filter-select" aria-label="Jumlah baris per halaman">
+                            @foreach ($perPageOptions as $opt)
+                                <option value="{{ $opt }}" {{ $perPage === $opt ? 'selected' : '' }}>{{ $opt }} per halaman</option>
+                            @endforeach
                         </select>
 
                         <button type="submit" class="btn-search">
@@ -300,11 +296,7 @@
                     </table>
                 </div>
 
-                @if ($activeInterns->hasPages())
-                    <div style="margin-top: 20px;">
-                        {{ $activeInterns->links() }}
-                    </div>
-                @endif
+                @include('mentor.intern._pager', ['paginator' => $activeInterns, 'label' => 'anak magang aktif'])
 
                 @if ($wsGroups)
                     <div class="ws-selection-bar ws-font" x-show="selected.length" x-cloak x-transition.opacity role="region" aria-label="Aksi anak magang terpilih">
@@ -322,8 +314,8 @@
         @endif
 
         {{-- ── TABEL DATA ALUMNI ──────────────────────– --}}
-        <div class="panel a2">
-            <div class="panel-header" style="background:linear-gradient(100deg, #4b5563 0%, #6b7280 100%);">
+        <div class="panel a2" id="data-alumni">
+            <div class="panel-header panel-header--alumni" style="background:linear-gradient(100deg, #4b5563 0%, #6b7280 100%);">
                 <i class="fas fa-user-graduate text-blue-100"></i>
                 <h2>Data Alumni</h2>
                 <span style="margin-left:auto;background:rgba(255,255,255,0.18);color:#fff;font-size:11px;font-weight:700;padding:3px 12px;border-radius:999px;">
@@ -399,11 +391,7 @@
                     </table>
                 </div>
 
-                @if ($alumniInterns->hasPages())
-                    <div style="margin-top: 20px;">
-                        {{ $alumniInterns->links() }}
-                    </div>
-                @endif
+                @include('mentor.intern._pager', ['paginator' => $alumniInterns, 'label' => 'alumni'])
             </div>
         </div>
 

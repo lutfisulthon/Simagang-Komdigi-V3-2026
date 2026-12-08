@@ -33,7 +33,7 @@
 
     // Ambil field TaskCard dari TaskDetail (untuk memperbarui board).
     function cardOf(task) {
-        const keys = ['id', 'workspace_id', 'code', 'title', 'status', 'priority', 'position', 'start_at', 'due_at',
+        const keys = ['id', 'workspace_id', 'code', 'title', 'status', 'position', 'start_at', 'due_at',
             'completed_at', 'is_late', 'sprint_id', 'rank', 'labels', 'assignees', 'checklist', 'comments_count', 'attachments_count', 'url', 'can'];
         return Object.fromEntries(keys.filter((k) => k in task).map((k) => [k, task[k]]));
     }

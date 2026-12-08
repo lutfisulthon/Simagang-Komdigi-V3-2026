@@ -41,6 +41,46 @@ body { background: #f0f4ff; }
     box-shadow: 0 1px 3px rgba(30,58,138,0.06), 0 4px 20px rgba(30,58,138,0.06);
 }
 
+/* ── Grid utama: profil (kiri) + aktivitas (kanan) ──
+   Dipecah 1 : 2 hanya bila lebar layar cukup (>=1280px). Lebar layar sudah
+   dikurangi sidebar, jadi breakpoint "lg" bawaan (1024px) membuat kolom profil
+   hanya ±250px dan panel di dalamnya meluber ke kolom kanan. */
+.show-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+}
+.show-col { min-width: 0; }
+@media (min-width: 1280px) {
+    .show-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+
+/* ── Soft skill & hard skill: 2 kolom bila muat, bila tidak tersusun ke bawah ── */
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 16px;
+}
+.skill-grid > .panel { min-width: 0; }
+.skill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.skill-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.skill-pill > i { font-size: 7px; flex-shrink: 0; }
+.skill-pill--violet { background: #f3f0ff; color: #6d28d9; border: 1px solid #e9d5ff; }
+.skill-pill--violet > i { color: #a78bfa; }
+.skill-pill--amber  { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.skill-pill--amber > i  { color: #fbbf24; }
+
 /* ── Section label ── */
 .section-label {
     font-size: 11px;

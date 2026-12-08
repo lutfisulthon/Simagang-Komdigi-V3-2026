@@ -778,7 +778,7 @@ a.ws-card:focus-visible {
     color: var(--ws-primary);
 }
 
-/* ---------- Badge status & prioritas ---------- */
+/* ---------- Badge status ---------- */
 
 .ws-badge {
     display: inline-flex;
@@ -806,11 +806,6 @@ a.ws-card:focus-visible {
 .ws-status--review      { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
 .ws-status--revision    { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
 .ws-status--done        { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-
-.ws-priority--low    { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
-.ws-priority--medium { background: #eff6ff; color: #2563eb; border-color: #dbeafe; }
-.ws-priority--high   { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-.ws-priority--urgent { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 
 .ws-badge--late { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 
@@ -2527,7 +2522,6 @@ a.ws-pagination__link:focus-visible { outline: 2px solid #6366f1; outline-offset
 .ws-bl-row__main:focus-visible { outline: 2px solid #818cf8; outline-offset: 1px; }
 .ws-bl-row__labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .ws-bl-row__meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.ws-bl-row__prio { width: 18px; text-align: center; font-size: 12px; background: none !important; border: 0 !important; }
 .ws-bl-row__due { font-size: 12px; min-width: 92px; }
 
 .ws-bl-unassigned {
@@ -3209,22 +3203,4 @@ a.ws-chip.ws-chip--late[aria-current="true"],
     .ws-bc__plot { height: 150px; }
     .ws-bc__label { font-size: 10px; }
     .ws-wl__row { grid-template-columns: 88px 1fr 24px; gap: 8px; }
-}
-
-
-
-/* ---------- Story point (estimasi tugas) ---------- */
-.ws-points {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: #eef2ff;
-    color: #4338ca;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.5;
-    white-space: nowrap;
 }

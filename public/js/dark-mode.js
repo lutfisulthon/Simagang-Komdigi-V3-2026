@@ -9,7 +9,8 @@
  *     M (mixed)  pembungkus yang berisi K di dalamnya → difilter tidak boleh; warna latar/garis/teksnya diganti lewat style inline
  *   Akar F tidak boleh memuat elemen yang akan berubah perilakunya bila leluhurnya berfilter (position: fixed, absolute yang
  *   acuannya di luar akar, popup bertumpuk z-index); leluhur elemen seperti itu otomatis menjadi M.
- * - Menu gerigi: [data-theme-menu] berisi [data-theme-trigger], panel, dan [data-theme-switch] (komponen x-theme-menu).
+ * - Menu gerigi: [data-theme-menu] berisi [data-theme-trigger] dan panel pengaturan (komponen x-theme-menu).
+ * - Mode gelap: tombol tersendiri [data-theme-switch] di top bar (komponen x-theme-toggle), di luar panel gerigi.
  *
  * API: SimagangTheme.set('dark'|'light'), .toggle(), .isDark(), .rescan()
  * Elemen dengan atribut data-dm-native mengurus tampilannya sendiri (mis. splash screen) dan tidak disentuh mesin ini.
@@ -457,7 +458,9 @@
         const vw = document.documentElement.clientWidth;
         if (r.left < 12) panel.style.right = -(12 - r.left) + 'px';
         else if (r.right > vw - 12) panel.style.right = (r.right - (vw - 12)) + 'px';
-        panel.querySelector('[data-theme-switch]').focus();
+        // Fokus ke kontrol pertama yang terlihat (saklar tutorial, Panduan, atau Buku Manual).
+        const first = Array.from(panel.querySelectorAll('button, a[href]')).find((el) => el.getClientRects().length);
+        if (first) first.focus();
     }
 
     document.addEventListener('click', (e) => {

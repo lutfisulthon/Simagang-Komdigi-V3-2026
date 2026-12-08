@@ -341,7 +341,54 @@ html[data-theme="dark"] main tbody tr:has(> td[colspan]:only-child):hover { back
 .sm-switch[aria-checked="true"] > span { transform: translateX(18px); }
 .sm-switch:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
 
+/* ── Tombol mode gelap tersendiri (x-theme-toggle): menyala saat mode gelap aktif ── */
+.sm-theme__btn--toggle[aria-checked="true"],
+.tb .sm-theme__btn--toggle[aria-checked="true"] { background: #eef2ff; color: #3730a3; border-color: #e0e7ff; }
+.sm-theme__btn--toggle:hover i { transform: rotate(-16deg) scale(1.1); }
+html[data-theme="dark"] .sm-theme__btn--toggle[aria-checked="true"],
+html[data-theme="dark"] .tb .sm-theme__btn--toggle[aria-checked="true"] {
+    background: rgba(99, 140, 255, 0.15) !important;
+    color: #a5b4fc !important;
+    border-color: rgba(99, 140, 255, 0.25) !important;
+}
+
+/* ── Baris Panduan & Buku Manual di panel gerigi ── */
+.sm-theme__links { display: flex; flex-direction: column; gap: 2px; }
+.sm-theme__links[hidden] { display: none; }
+.sm-theme__row:not([hidden]) + .sm-theme__links { margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef2f7; }
+.sm-theme__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    margin: 0 -8px;
+    width: calc(100% + 16px);
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.sm-theme__link:hover, .sm-theme__link:focus-visible { background: #f1f5f9; outline: none; }
+.sm-theme__icon--doc { background: #fef3c7; color: #d97706; }
+
+/* Tanda "Baru" (tutorial naik versi saat tutorial otomatis dimatikan) */
+.sm-theme__btn.has-new { position: relative; }
+.sm-theme__btn.has-new::after { content: ''; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
+.sm-theme__link.has-new strong::after {
+    content: 'Baru'; margin-left: 8px; padding: 1px 7px; border-radius: 999px;
+    background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .03em; vertical-align: 1px;
+}
+html[data-theme="dark"] .sm-theme__link:hover,
+html[data-theme="dark"] .sm-theme__link:focus-visible { background: rgba(255, 255, 255, .07); }
+html[data-theme="dark"] .sm-theme__row:not([hidden]) + .sm-theme__links { border-top-color: rgba(255, 255, 255, .1); }
+html[data-theme="dark"] .sm-theme__icon--doc { background: rgba(245, 158, 11, .16); color: #fbbf24; }
+
 @media (prefers-reduced-motion: reduce) {
     .sm-theme__btn i, .sm-switch, .sm-switch > span, .sm-theme__panel { transition: none; animation: none; }
-    .sm-theme__btn:hover i, .sm-theme__btn[aria-expanded="true"] i { transform: none; }
+    .sm-theme__btn:hover i, .sm-theme__btn[aria-expanded="true"] i, .sm-theme__btn--toggle:hover i { transform: none; }
 }

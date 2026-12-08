@@ -1332,7 +1332,8 @@
         </nav>
 
         <div class="navbar-actions">
-            <x-theme-menu />
+            {{-- Landing page hanya butuh mode gelap (Panduan/Tutorial ada di dalam aplikasi), jadi tanpa gerigi. --}}
+            <x-theme-toggle />
             <button type="button" class="nav-toggle" aria-label="Buka menu" aria-expanded="false">
                 <i class="fas fa-bars" style="font-size:18px"></i>
             </button>

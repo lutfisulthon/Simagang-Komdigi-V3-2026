@@ -38,7 +38,6 @@
                     <div class="ws-progress__bar" :style="{ width: (c.total ? Math.round(c.done / c.total * 100) : 0) + '%' }"></div>
                 </div>
                 <span class="text-xs text-slate-600 whitespace-nowrap" x-text="c.done + '/' + c.total + ' selesai'"></span>
-                <span class="ws-points" x-show="$store.wsTasks.points(sp.id)" x-text="$store.wsTasks.pointsDone(sp.id) + '/' + $store.wsTasks.points(sp.id) + ' poin'"></span>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -105,10 +104,6 @@
                              x-on:click="open(card)" x-on:keydown.enter.prevent="open(card)">
                         <div class="flex items-center gap-2 mb-1.5">
                             <span class="ws-mono text-[11px] font-medium ws-text-faint whitespace-nowrap" x-text="card.code"></span>
-                            <span class="ws-badge !text-[11px] !px-2 !py-0" :class="'ws-priority--' + card.priority">
-                                <i class="fas text-[9px]" :class="WS.tasks.priorityIcon(card.priority)"></i>
-                                <span x-text="WS.PRIORITY[card.priority]"></span>
-                            </span>
                             <template x-if="card.is_late && card.status === 'review'">
                                 <span class="ws-badge ws-badge--late !text-[11px] !px-2 !py-0"><i class="fas fa-triangle-exclamation text-[9px]"></i>Terlambat</span>
                             </template>
@@ -139,11 +134,6 @@
                         <div class="ws-unfinished" x-show="WS.tasks.unfinished(card)">
                             <span class="ws-badge ws-badge--late !text-[11px] !px-2 !py-0"><i class="fas fa-hourglass-end text-[9px]"></i>Belum diselesaikan</span>
                             <span class="ws-unfinished__lock" x-show="WS.tasks.submitLocked(card)" :title="WS.tasks.LOCK_NOTE"><i class="fas fa-lock"></i>Upload dikunci</span>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-1 mt-2" x-show="card.epic_id || card.story_points !== null">
-                            <span class="ws-label-chip" x-show="$store.wsTasks.epicById(card.epic_id)"><span class="ws-label-chip__dot" :style="{ background: ($store.wsTasks.epicById(card.epic_id) || {}).color }"></span><span x-text="($store.wsTasks.epicById(card.epic_id) || {}).name"></span></span>
-                            <span class="ws-points" x-show="card.story_points !== null" x-text="card.story_points + ' poin'"></span>
                         </div>
 
                         <div class="flex flex-wrap gap-1 mt-2" x-show="card.labels.length">

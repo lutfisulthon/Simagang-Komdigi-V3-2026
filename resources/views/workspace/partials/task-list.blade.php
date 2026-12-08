@@ -1,11 +1,11 @@
 {{--
-    List / tabel tugas dengan filter (assignee, status, prioritas, label, rentang deadline).
+    List / tabel tugas dengan filter (assignee, status, label, rentang deadline).
     Filter berjalan di client atas data store (maks. 200 tugas aktif per workspace).
     Variabel: $labels, $assignableInterns
 --}}
 @php
     $statusChips = ['todo' => 'To Do', 'in_progress' => 'In Progress', 'review' => 'Review', 'revision' => 'Revisi', 'done' => 'Selesai'];
-    $sortColumns = ['code' => 'Kode', 'title' => 'Judul', 'status' => 'Status', 'priority' => 'Prioritas', 'due_at' => 'Deadline'];
+    $sortColumns = ['code' => 'Kode', 'title' => 'Judul', 'status' => 'Status', 'due_at' => 'Deadline'];
 @endphp
 
 <div x-data="wsTaskList(@js($labels), @js($assignableInterns))">
@@ -20,11 +20,11 @@
                 </label>
                 <button type="button" class="ws-btn ws-btn--soft md:hidden shrink-0" x-on:click="more = !more" :aria-expanded="more.toString()" aria-controls="ws-list-more">
                     <i class="fas fa-sliders"></i> Filter
-                    <span class="ws-tab__count" x-show="(assignee ? 1 : 0) + (priority ? 1 : 0) + (label ? 1 : 0) + statuses.length + (dueFrom || dueTo ? 1 : 0)" x-cloak
-                          x-text="(assignee ? 1 : 0) + (priority ? 1 : 0) + (label ? 1 : 0) + statuses.length + (dueFrom || dueTo ? 1 : 0)"></span>
+                    <span class="ws-tab__count" x-show="(assignee ? 1 : 0) + (label ? 1 : 0) + statuses.length + (dueFrom || dueTo ? 1 : 0)" x-cloak
+                          x-text="(assignee ? 1 : 0) + (label ? 1 : 0) + statuses.length + (dueFrom || dueTo ? 1 : 0)"></span>
                 </button>
             </div>
-            <div id="ws-list-more" class="ws-filter-more grid grid-cols-2 sm:grid-cols-3 gap-3 lg:w-[540px]" :class="more && 'is-open'">
+            <div id="ws-list-more" class="ws-filter-more grid grid-cols-2 gap-3 lg:w-[360px]" :class="more && 'is-open'">
                 <label>
                     <span class="sr-only">Assignee</span>
                     <select x-model="assignee" class="ws-input">
@@ -33,16 +33,6 @@
                     </select>
                 </label>
                 <label>
-                    <span class="sr-only">Prioritas</span>
-                    <select x-model="priority" class="ws-input">
-                        <option value="">Semua prioritas</option>
-                        <option value="urgent">Urgent</option>
-                        <option value="high">Tinggi</option>
-                        <option value="medium">Sedang</option>
-                        <option value="low">Rendah</option>
-                    </select>
-                </label>
-                <label class="col-span-2 sm:col-span-1">
                     <span class="sr-only">Label</span>
                     <select x-model="label" class="ws-input">
                         <option value="">Semua label</option>
@@ -116,9 +106,6 @@
                             <td>
                                 <span class="ws-badge" :class="'ws-status--' + t.status"><span class="ws-badge__dot"></span><span x-text="WS.STATUS[t.status]"></span></span>
                             </td>
-                            <td>
-                                <span class="ws-badge" :class="'ws-priority--' + t.priority"><i class="fas text-[10px]" :class="WS.tasks.priorityIcon(t.priority)"></i><span x-text="WS.PRIORITY[t.priority]"></span></span>
-                            </td>
                             <td class="whitespace-nowrap">
                                 <span class="ws-due" :class="'ws-due--' + due(t).state" x-text="due(t).label"></span>
                                 <div class="ws-unfinished" x-show="WS.tasks.unfinished(t)">
@@ -148,7 +135,6 @@
                 <div class="flex items-center gap-2 mb-1">
                     <span class="ws-mono text-[11px] ws-text-faint" x-text="t.code"></span>
                     <span class="ws-badge !text-[11px] !px-2 !py-0" :class="'ws-status--' + t.status"><span x-text="WS.STATUS[t.status]"></span></span>
-                    <span class="ws-badge !text-[11px] !px-2 !py-0" :class="'ws-priority--' + t.priority"><span x-text="WS.PRIORITY[t.priority]"></span></span>
                 </div>
                 <p class="text-sm font-semibold text-gray-800 line-clamp-2" x-text="t.title"></p>
                 <div class="flex items-center gap-3 mt-2">

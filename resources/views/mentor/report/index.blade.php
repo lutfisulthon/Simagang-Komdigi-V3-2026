@@ -10,34 +10,30 @@
 <div class="dash-bg py-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        {{-- ── HERO HEADER ──────────────────────────────── --}}
-        <div class="hero-strip shadow-xl a1">
-            <div class="relative z-10 px-6 py-8">
-                <h1 class="text-2xl font-bold text-white mb-1">Laporan Akhir Anak Bimbingan</h1>
-                <p class="text-blue-200 text-sm">Kelola dan nilai laporan akhir serta sertifikat anak magang Anda</p>
-            </div>
-        </div>
-
         {{-- ── STAT TILES ────────────────────────────────── --}}
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px;" class="a2">
             <div class="stat-tile tile-green">
-                <p class="tile-label">Approved</p>
+                <span class="tile-ico"><i class="fas fa-circle-check"></i></span>
                 <p class="tile-value">{{ $reports->where('status', 'approved')->count() }}</p>
+                <p class="tile-label">Approved</p>
             </div>
 
             <div class="stat-tile tile-yellow">
-                <p class="tile-label">Pending</p>
+                <span class="tile-ico"><i class="fas fa-clock"></i></span>
                 <p class="tile-value">{{ $reports->where('status', 'pending')->count() }}</p>
+                <p class="tile-label">Pending</p>
             </div>
 
             <div class="stat-tile tile-red">
-                <p class="tile-label">Rejected</p>
+                <span class="tile-ico"><i class="fas fa-circle-xmark"></i></span>
                 <p class="tile-value">{{ $reports->where('status', 'rejected')->count() }}</p>
+                <p class="tile-label">Rejected</p>
             </div>
 
             <div class="stat-tile tile-orange">
-                <p class="tile-label">Perlu Revisi</p>
+                <span class="tile-ico"><i class="fas fa-file-pen"></i></span>
                 <p class="tile-value">{{ $reports->where('needs_revision', true)->count() }}</p>
+                <p class="tile-label">Perlu Revisi</p>
             </div>
         </div>
 

@@ -402,6 +402,49 @@ tbody tr:hover {
     .composition-chart-wrap { height: 180px; max-width: 180px; }
 }
 
+/* ── Footer tabel: info rentang + tombol halaman ── */
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #eef2f7;
+}
+.pager__info { margin: 0; font-size: 12.5px; color: #64748b; }
+.pager__info b { color: #0f172a; font-weight: 700; }
+.pager__nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pager__btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+a.pager__btn:hover { background: var(--ts, #eff6ff); border-color: var(--tb, #bfdbfe); color: var(--tx, #1d4ed8); }
+.pager__btn.is-current { background: var(--t, #3b4fd8); border-color: var(--t, #3b4fd8); color: #fff; }
+.pager__btn.is-disabled { opacity: .45; cursor: not-allowed; }
+.pager__btn i { font-size: 11px; }
+.pager__gap { color: #94a3b8; padding: 0 2px; font-weight: 700; }
+@media (max-width: 640px) {
+    .pager { justify-content: center; }
+    .pager__info { width: 100%; text-align: center; }
+}
+
+/* Header "Data Alumni" berlatar abu-abu gelap: judulnya harus putih (tema halaman memberi teks gelap pada .panel-header h2) */
+main .panel-header.panel-header--alumni h2 { color: #fff; }
+
 /* ── Fade-in animations ── */
 @keyframes fadeUp {
     from { opacity: 0; transform: translateY(14px); }

@@ -10,23 +10,14 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <!-- Header -->
-            <div class="hero-strip shadow-xl a1 mb-6">
-                <div class="relative z-10 px-6 py-8">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                        <div>
-                            <h1 class="text-3xl font-bold leading-tight text-white mb-1">Logbook Harian</h1>
-                            <p class="text-blue-200">Catat dan kelola aktivitas harianmu</p>
-                        </div>
-                        @if ($cekaktif)
-                            <a href="{{ route('intern.logbook.create') }}" class="cta-btn">
-                                <i class="fas fa-plus"></i>
-                                Tambah Logbook
-                            </a>
-                        @endif
-                    </div>
+            @if ($cekaktif && $logbooks->count() > 0)
+                <div class="flex justify-end a1">
+                    <a href="{{ route('intern.logbook.create') }}" class="cta-btn">
+                        <i class="fas fa-plus"></i>
+                        Tambah Logbook
+                    </a>
                 </div>
-            </div>
+            @endif
 
             <!-- Statistics Cards (kept original logic, restyled) -->
             @if ($logbooks->count() > 0)

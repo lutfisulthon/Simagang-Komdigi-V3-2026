@@ -10,42 +10,6 @@
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- ── HERO HEADER ──────────────────────────────── --}}
-            <div class="hero-strip shadow-xl a1">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5">
-
-                    {{-- Icon --}}
-                    <div style="background:rgba(255,255,255,0.15);border-radius:50%;padding:3px;flex-shrink:0;">
-                        <div
-                            style="width:72px;height:72px;background:linear-gradient(135deg,#818cf8,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                            <i class="fas fa-graduation-cap text-white text-2xl"></i>
-                        </div>
-                    </div>
-
-                    {{-- Identity --}}
-                    <div class="flex-1 text-center sm:text-left">
-                        <h1 class="text-xl font-bold text-white mb-1">Mikro Skill Intern</h1>
-                        <p class="text-blue-200 text-sm">Monitoring mikro skill anak magang &mdash; <span
-                                class="text-white font-semibold">{{ \Carbon\Carbon::today()->locale('id')->translatedFormat('l, d F Y') }}</span></p>
-                        <div class="mt-2">
-                            <a href="{{ route('mentor.dashboard') }}"
-                                style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);color:#e0e7ff;font-size:12px;font-weight:600;padding:4px 14px;border-radius:999px;text-decoration:none;transition:background .2s;"
-                                onmouseover="this.style.background='rgba(255,255,255,0.25)'"
-                                onmouseout="this.style.background='rgba(255,255,255,0.15)'">
-                                <i class="fas fa-arrow-left" style="font-size:10px;"></i> Kembali ke Dashboard
-                            </a>
-                        </div>
-                    </div>
-
-                    {{-- Total count --}}
-                    <div class="text-center sm:text-right flex-shrink-0">
-                        <p class="text-blue-300 text-xs font-semibold uppercase tracking-widest mb-1">Total Mikro Skill</p>
-                        <p class="text-5xl font-extrabold text-white mono">{{ $microskills->total() }}</p>
-                        <p class="text-blue-300 text-xs mt-0.5">item terdaftar</p>
-                    </div>
-                </div>
-            </div>
-
             {{-- ── FILTER ─────────────────────────────────── --}}
             <div class="filter-panel a2">
                 <div class="filter-header">

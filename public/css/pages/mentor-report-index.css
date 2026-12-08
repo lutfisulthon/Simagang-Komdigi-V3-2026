@@ -35,44 +35,37 @@
     pointer-events: none;
 }
 
-/* ── Stat tiles ── */
-.stat-tile {
-    background: #fff;
-    border-radius: 18px;
-    padding: 18px 20px;
-    box-shadow: 0 1px 3px rgba(20,40,120,0.06), 0 4px 16px rgba(20,40,120,0.06);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    transition: transform .2s ease, box-shadow .2s ease;
+/* ── Stat tiles: berwarna lembut + ikon, selaras kartu statistik Dashboard Mentor ── */
+main .stat-tile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+    min-width: 0;
     position: relative;
     overflow: hidden;
 }
-.stat-tile::after {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 3px;
-    border-radius: 0 0 18px 18px;
+main .stat-tile.tile-green  { --stat-s: #edfaf4; --stat-b: #cdeedb; --stat-color: #22c55e; --tile-fg: #15803d; }
+main .stat-tile.tile-yellow { --stat-s: #fff8e8; --stat-b: #f6e3b4; --stat-color: #f59e0b; --tile-fg: #b45309; }
+main .stat-tile.tile-red    { --stat-s: #fff1f3; --stat-b: #fbd0d8; --stat-color: #f43f5e; --tile-fg: #be123c; }
+main .stat-tile.tile-orange { --stat-s: #fff4ec; --stat-b: #fbdcc4; --stat-color: #f97316; --tile-fg: #c2410c; }
+.tile-ico {
+    grid-row: 1 / span 2;
+    width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: #fff; color: var(--stat-color); font-size: 15px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 6px 12px -8px var(--stat-color);
 }
-.stat-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(20,40,120,0.12); }
-.tile-green::after   { background: linear-gradient(90deg,#22c55e,#10b981); }
-.tile-yellow::after  { background: linear-gradient(90deg,#f59e0b,#f97316); }
-.tile-red::after     { background: linear-gradient(90deg,#ef4444,#dc2626); }
-.tile-orange::after  { background: linear-gradient(90deg,#f97316,#ea580c); }
-
-.tile-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #6b7280;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+main .stat-tile .tile-value {
+    grid-column: 2; grid-row: 1;
+    margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.55rem; font-weight: 800;
+    letter-spacing: -.02em; line-height: 1.1; color: #0f172a;
 }
-.tile-value {
-    font-size: 28px;
-    font-weight: 800;
-    color: #1f2937;
-    font-family: 'DM Mono', monospace;
+main .stat-tile .tile-label {
+    grid-column: 2; grid-row: 2;
+    margin: 0; font-size: 11.5px; font-weight: 700; color: var(--tile-fg);
+    text-transform: none; letter-spacing: 0; line-height: 1.25;
 }
 
 /* ── Panel ── */
