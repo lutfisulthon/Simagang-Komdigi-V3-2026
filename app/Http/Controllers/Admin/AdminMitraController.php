@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Industri;
 use App\Models\Institusi;
+use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
@@ -325,6 +326,12 @@ public function store(Request $request)
             $mitra = Industri::with('user')->findOrFail($id);
             $user = $mitra->user;
 
+            // Menghapus industri ikut menghapus lowongannya; pengajuan ke lowongan itu harus tetap ada.
+            $jumlahPengajuan = Pengajuan::whereIn('lowongan_id', $mitra->lowongans()->select('id'))->count();
+            if ($jumlahPengajuan > 0) {
+                return back()->with('error', "Mitra industri tidak bisa dihapus karena lowongannya sudah memiliki {$jumlahPengajuan} pengajuan magang. Nonaktifkan mitra ini agar data pengajuan dan peserta tetap aman.");
+            }
+
             $mitra->delete();
 
             if ($user) {
@@ -339,6 +346,11 @@ public function store(Request $request)
         if ($jenis === 'institusi') {
             $mitra = Institusi::with('user')->findOrFail($id);
             $user = $mitra->user;
+
+            $jumlahPengajuan = Pengajuan::where('institusi_id', $mitra->id)->count();
+            if ($jumlahPengajuan > 0) {
+                return back()->with('error', "Mitra institusi tidak bisa dihapus karena sudah memiliki {$jumlahPengajuan} pengajuan magang. Nonaktifkan mitra ini agar data pengajuan dan peserta tetap aman.");
+            }
 
             $mitra->delete();
 

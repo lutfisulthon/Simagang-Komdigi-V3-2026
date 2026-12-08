@@ -25,7 +25,10 @@ class AdminMonitoringController extends Controller
     private function adminInternScope($query, $komdigi)
     {
         return $query->where(function ($q) use ($komdigi) {
-            $q->whereNull('pengajuan_detail_id');
+            $q->whereNull('pengajuan_detail_id')
+                // ATAU pengajuannya sudah terhapus (lowongan dihapus sebelum FK diubah ke RESTRICT):
+                // tetap ditampilkan supaya peserta tidak hilang dari halaman admin.
+                ->orWhereDoesntHave('pengajuanDetail');
 
             if ($komdigi) {
                 $q->orWhereHas('pengajuanDetail.pengajuan.lowongan', function ($lq) use ($komdigi) {

@@ -255,6 +255,12 @@ class AdminLowonganController extends Controller
     {
         $lowongan = Lowongan::findOrFail($id);
 
+        // Pengajuan (dan peserta magang yang diterima lewat pengajuan itu) bergantung pada lowongan ini.
+        $jumlahPengajuan = $lowongan->pengajuans()->count();
+        if ($jumlahPengajuan > 0) {
+            return back()->with('error', "Lowongan tidak bisa dihapus karena sudah memiliki {$jumlahPengajuan} pengajuan magang. Ubah status lowongan menjadi \"ditutup\" agar data pengajuan dan peserta tetap aman.");
+        }
+
         $lowongan->delete();
 
         return redirect()

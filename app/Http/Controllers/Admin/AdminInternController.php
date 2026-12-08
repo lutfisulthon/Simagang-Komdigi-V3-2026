@@ -34,7 +34,10 @@ class AdminInternController extends Controller
         $baseQuery = Intern::with(['user', 'mentor', 'teamRelation'])
             ->where(function ($q) use ($komdigi) {
                 // Peserta yang tidak punya pengajuan (didaftarkan manual oleh admin)
-                $q->whereNull('pengajuan_detail_id');
+                $q->whereNull('pengajuan_detail_id')
+                    // ATAU pengajuannya sudah terhapus (lowongan dihapus sebelum FK diubah ke RESTRICT):
+                    // tetap ditampilkan supaya peserta tidak hilang dari halaman admin.
+                    ->orWhereDoesntHave('pengajuanDetail');
 
                 // ATAU peserta yang pengajuannya lewat lowongan BBLSDM Komdigi
                 if ($komdigi) {
@@ -152,7 +155,10 @@ class AdminInternController extends Controller
         $komdigi = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->first();
 
         $base = Intern::where(function ($query) use ($komdigi) {
-                $query->whereNull('pengajuan_detail_id');
+                $query->whereNull('pengajuan_detail_id')
+                    // ATAU pengajuannya sudah terhapus (lowongan dihapus sebelum FK diubah ke RESTRICT):
+                    // tetap ditampilkan supaya peserta tidak hilang dari halaman admin.
+                    ->orWhereDoesntHave('pengajuanDetail');
                 if ($komdigi) {
                     $query->orWhereHas('pengajuanDetail.pengajuan.lowongan', function ($lq) use ($komdigi) {
                         $lq->where('industri_id', $komdigi->id);
