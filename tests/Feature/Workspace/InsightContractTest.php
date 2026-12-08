@@ -179,6 +179,24 @@ class InsightContractTest extends TestCase
 
     // ------------------------------------------------------------------ rekap
 
+    public function test_tugas_selesai_yang_belum_dinilai_dihitung_nol_di_rata_rata(): void
+    {
+        $a = $this->makeTaskForAhmad(['title' => 'Dinilai']);
+        $b = $this->makeTaskForAhmad(['title' => 'Belum dinilai']);
+        $this->setStatus($this->ahmad->user, $a, 'review')->assertOk();
+        $this->actingAs($this->rudy->user)->patchJson("/workspace/tasks/{$a}/review", ['decision' => 'approve', 'score' => 90])->assertOk();
+        Task::whereKey($b)->update(['status' => 'done', 'completed_at' => now(), 'score' => null]);
+
+        $this->actingAs($this->ahmad->user)->getJson('/workspace/recap')->assertOk()
+            ->assertJsonPath('data.summary.done', 2)
+            ->assertJsonPath('data.summary.avg_score', 45)
+            ->assertJsonPath('data.summary.min_score', 0)
+            ->assertJsonPath('data.summary.max_score', 90);
+
+        $this->actingAs($this->rudy->user)->getJson("/workspace/interns/{$this->ahmad->id}/tasks")->assertOk()
+            ->assertJsonPath('stats.avg_score', 45);
+    }
+
     public function test_rekap_tugas_selesai_intern(): void
     {
         $a = $this->makeTaskForAhmad(['title' => 'Tepat waktu', 'due_at' => $this->due(5)]);

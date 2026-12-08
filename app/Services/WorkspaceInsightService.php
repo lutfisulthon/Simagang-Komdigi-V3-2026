@@ -412,7 +412,8 @@ class WorkspaceInsightService
             $stats[$task->status->value]++;
         }
 
-        $scores = $tasks->where('status', TaskStatus::Done)->pluck('score')->filter(fn ($s) => $s !== null);
+        // Tugas selesai yang belum dinilai ikut dihitung sebagai 0, jadi rata-rata mencerminkan semua tugas selesai.
+        $scores = $tasks->where('status', TaskStatus::Done)->pluck('score')->map(fn ($s) => (int) ($s ?? 0));
         $stats['late'] = $tasks->filter(fn (Task $t) => $t->isLate())->count();
         $stats['avg_score'] = $scores->isEmpty() ? null : round($scores->avg(), 1);
 
@@ -432,7 +433,8 @@ class WorkspaceInsightService
         $assigned = fn () => Task::query()->whereHas('assignees', fn ($q) => $q->where('interns.id', $intern->id));
 
         $done = $assigned()->where('status', TaskStatus::Done->value)->with('workspace:id,name')->orderBy('completed_at')->get();
-        $scores = $done->pluck('score')->filter(fn ($s) => $s !== null);
+        // Sama dengan internTasks(): tugas selesai yang belum dinilai dihitung 0.
+        $scores = $done->pluck('score')->map(fn ($s) => (int) ($s ?? 0));
 
         $tasks = $done->map(fn (Task $t) => [
             'id' => $t->id,
