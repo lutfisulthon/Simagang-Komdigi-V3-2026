@@ -36,4 +36,11 @@ return [
         'api_key' => env('RAG_SERVICE_API_KEY'),
     ],
 
+    // Push notification aplikasi mobile lewat Firebase Cloud Messaging (HTTP v1).
+    // Nonaktif bila file service account tidak ada. project_id diambil dari file itu.
+    'fcm' => [
+        'credentials' => env('FIREBASE_CREDENTIALS', storage_path('app/private/firebase-credentials.json')),
+        'timeout' => (int) env('FCM_TIMEOUT', 5),
+    ],
+
 ];

@@ -9,7 +9,7 @@
 @php
     $pcUser = auth()->user();
 @endphp
-@if($pcUser && ! \App\Support\PublicChat::isBlocked($pcUser))
+@if(\App\Support\PublicChat::canAccess($pcUser))
 <script>
     // Identitas pengguna diambil dari sesi login; server tetap memakai sesi, bukan data ini, untuk penulis pesan.
     window.PublicChatConfig = Object.assign({ mock: false }, window.PublicChatConfig || {}, {

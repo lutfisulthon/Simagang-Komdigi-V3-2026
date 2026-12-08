@@ -121,4 +121,10 @@ class User extends Authenticatable
     {
         return $this->hasOne(Industri::class);
     }
+
+    /** Token perangkat FCM untuk push notification aplikasi mobile. */
+    public function fcmTokens()
+    {
+        return $this->hasMany(FcmToken::class);
+    }
 }

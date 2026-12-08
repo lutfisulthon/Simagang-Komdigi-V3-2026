@@ -3,6 +3,7 @@
 namespace App\Notifications\Concerns;
 
 use App\Models\User;
+use App\Notifications\Channels\FcmChannel;
 use App\Services\NotificationPreferences;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -27,6 +28,11 @@ trait RespectsPreferencesAndEmail
 
         if ($prefs->allows($notifiable, $this->preferenceType())) {
             $channels[] = 'database';
+
+            // Push ke aplikasi mobile mengikuti pengaturan notifikasi in-app.
+            if (FcmChannel::reaches($notifiable)) {
+                $channels[] = FcmChannel::class;
+            }
         }
 
         if ($notifiable instanceof User && $notifiable->email && $prefs->allowsEmail($notifiable, $this->preferenceType())) {
@@ -39,7 +45,7 @@ trait RespectsPreferencesAndEmail
     /** @return array<string, string> */
     public function viaConnections(): array
     {
-        return ['database' => 'sync', 'mail' => config('queue.default')];
+        return ['database' => 'sync', 'mail' => config('queue.default'), FcmChannel::class => config('queue.default')];
     }
 
     public function toMail(object $notifiable): MailMessage

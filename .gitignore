@@ -23,3 +23,6 @@ LARAVEL12_MIGRATION_KNOWLEDGE_BASE.md
 
 # Dokumentasi internal modul Workspace (tidak ikut di-commit)
 /docs/workspace-backend.md
+
+# Service account Firebase (FCM) - rahasia
+firebase-credentials.json

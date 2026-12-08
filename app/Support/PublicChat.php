@@ -22,6 +22,26 @@ class PublicChat
         };
     }
 
+    /** Peran yang boleh memakai Chat Publik. Institusi dan industri tidak termasuk. */
+    public const ALLOWED_ROLES = ['admin', 'mentor', 'intern'];
+
+    /** Boleh membaca dan menulis: peran termasuk ALLOWED_ROLES dan akunnya tidak nonaktif. */
+    public static function canAccess(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        $role = self::roleOf($user);
+
+        // roleOf memakai 'intern' sebagai bawaan, jadi peran intern dipastikan lagi di sini.
+        if ($role === 'intern' && ! $user->isIntern()) {
+            return false;
+        }
+
+        return in_array($role, self::ALLOWED_ROLES, true) && ! self::isBlocked($user);
+    }
+
     /**
      * User nonaktif tidak boleh membaca maupun menulis: peserta magang / mentor / institusi / industri
      * yang profilnya ditandai is_active = false. Admin selalu boleh.
