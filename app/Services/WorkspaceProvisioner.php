@@ -227,10 +227,8 @@ class WorkspaceProvisioner
     /** Admin pertama dipakai sebagai pembuat data otomatis dan pengirim pesan sambutan. */
     private function systemUserId(): ?int
     {
-        return $this->systemUserId ??= User::whereIn('role', self::ADMIN_ROLES)
-            ->orderByRaw("role = 'super_admin' desc")
-            ->orderBy('id')
-            ->value('id');
+        return $this->systemUserId ??= User::role('super_admin')->orderBy('id')->value('id')
+            ?? User::role(self::ADMIN_ROLES)->orderBy('id')->value('id');
     }
 
     /** @param  array<int, int>  $userIds */
@@ -440,7 +438,7 @@ class WorkspaceProvisioner
     /** @return Collection<int, User> */
     private function admins(): Collection
     {
-        return User::whereIn('role', self::ADMIN_ROLES)->get();
+        return User::role(self::ADMIN_ROLES)->get();
     }
 
     private function notifyInternJoined(Intern $intern, Team $team, User $mentorUser): void

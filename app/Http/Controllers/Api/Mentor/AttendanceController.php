@@ -59,7 +59,7 @@ class AttendanceController extends MentorApiController
             $absentQuery = $mentor->interns()
                 ->where('is_active', true)
                 ->whereNotIn('id', $presentIds)
-                ->orderBy('name');
+                ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'));
 
             if (!empty($validated['intern_id'])) {
                 $absentQuery->whereKey($validated['intern_id']);

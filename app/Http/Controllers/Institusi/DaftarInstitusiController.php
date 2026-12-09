@@ -42,8 +42,8 @@ class DaftarInstitusiController extends Controller
             'name' => $validated['nama_admin'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'institusi',
         ]);
+        $user->assignRole('institusi');
 
         // 2. simpan institusi
         Institusi::create([

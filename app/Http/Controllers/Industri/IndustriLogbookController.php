@@ -59,7 +59,7 @@ class IndustriLogbookController extends Controller
             ->withQueryString();
 
         $interns = Intern::whereIn('id', $internIds)
-            ->orderBy('name')
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
             ->get();
 
         return view('industri.logbook.index', compact(

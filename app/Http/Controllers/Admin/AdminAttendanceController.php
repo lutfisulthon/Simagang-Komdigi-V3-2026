@@ -75,7 +75,7 @@ class AdminAttendanceController extends Controller
             ->withQueryString();
 
         // Dropdown filter hanya menampilkan intern milik admin
-        $interns = Intern::whereIn('id', $internIds)->orderBy('name')->get();
+        $interns = Intern::whereIn('id', $internIds)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->get();
 
         $todayAbsentInterns = collect();
         $isWorkday      = !HolidayService::isHoliday($nowWita);
@@ -91,7 +91,7 @@ class AdminAttendanceController extends Controller
             $absentQuery = Intern::whereIn('id', $internIds)
                 ->where('is_active', true)
                 ->whereNotIn('id', $presentIds)
-                ->orderBy('name');
+                ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'));
 
             if ($request->filled('intern_id')) {
                 $absentQuery->where('id', $request->integer('intern_id'));

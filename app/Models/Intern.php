@@ -11,7 +11,7 @@ class Intern extends Model
 
     protected $fillable = [
         'user_id',
-        'name',
+        'has_agreed_data_consent',
         'gender',
         'education_level',
         'major',
@@ -34,7 +34,16 @@ class Intern extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'is_active' => 'boolean',
+        'has_agreed_data_consent' => 'boolean',
     ];
+
+    public function getNameAttribute($value)
+    {
+        if (!empty($value)) {
+            return $value;
+        }
+        return $this->user ? $this->user->name : 'Tanpa Nama';
+    }
 
     public function user()
     {

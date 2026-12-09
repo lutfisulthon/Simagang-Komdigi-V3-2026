@@ -18,12 +18,12 @@ class InternController extends MentorApiController
             return response()->json(['success' => true, 'data' => ['active' => [], 'alumni' => []]]);
         }
 
-        $base = $mentor->interns()->where('name', 'like', '%' . mb_substr($q, 0, 100) . '%');
+        $base = $mentor->interns()->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . mb_substr($q, 0, 100) . '%'));
         $fetch = fn (bool $active) => (clone $base)
             ->where('is_active', $active)
-            ->orderBy('name')
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
             ->limit(6)
-            ->get(['id', 'name', 'institution'])
+            ->with('user')->get(['id', 'user_id', 'institution'])
             ->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'institution' => $i->institution])
             ->values();
 
@@ -48,7 +48,7 @@ class InternController extends MentorApiController
         $base = $mentor->interns();
 
         if (!empty($validated['search'])) {
-            $base->where('name', 'like', '%' . $validated['search'] . '%');
+            $base->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $validated['search'] . '%'));
         }
         if (!empty($validated['institution'])) {
             $base->where('institution', $validated['institution']);
@@ -63,16 +63,16 @@ class InternController extends MentorApiController
 
         switch ($validated['sort'] ?? 'name_asc') {
             case 'name_desc':
-                $query->orderBy('name', 'desc');
+                $query->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'desc');
                 break;
             case 'start_desc':
-                $query->orderBy('start_date', 'desc')->orderBy('name');
+                $query->orderBy('start_date', 'desc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'));
                 break;
             case 'start_asc':
-                $query->orderBy('start_date')->orderBy('name');
+                $query->orderBy('start_date')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'));
                 break;
             default:
-                $query->orderBy('name');
+                $query->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'));
         }
 
         $interns = $query->paginate(15);

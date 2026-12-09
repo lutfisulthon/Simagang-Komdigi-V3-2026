@@ -11,6 +11,7 @@ use App\Models\SharingSession;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -25,6 +26,32 @@ class DashboardController extends Controller
         return route('intern.attendance.photo', [
             'filename' => $filename,
         ]);
+    }
+
+    public function showConsentForm()
+    {
+        $user = Auth::user();
+        if ($user->intern && $user->intern->has_agreed_data_consent) {
+            return redirect()->route('intern.dashboard');
+        }
+
+        return view('intern.consent');
+    }
+
+    public function submitConsentForm(Request $request)
+    {
+        $request->validate([
+            'agree' => 'required|accepted'
+        ]);
+
+        $user = Auth::user();
+        if ($user->intern) {
+            $user->intern->update([
+                'has_agreed_data_consent' => true
+            ]);
+        }
+
+        return redirect()->route('intern.dashboard')->with('success', 'Terima kasih telah menyetujui persyaratan penggunaan data.');
     }
 
     public function index()
@@ -90,23 +117,24 @@ class DashboardController extends Controller
             ->first();
 
         // Leaderboard Micro Skill
-        $topMicroSkills = Intern::leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
+        $topMicroSkills = Intern::join('users', 'interns.user_id', '=', 'users.id')
+            ->leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
             ->select(
                 'interns.id as intern_id',
-                'interns.name',
+                'users.name',
                 'interns.institution',
                 'interns.photo_path',
                 DB::raw('COUNT(micro_skill_submissions.id) as total')
             )
             ->groupBy(
                 'interns.id',
-                'interns.name',
+                'users.name',
                 'interns.institution',
                 'interns.photo_path'
             )
             ->where('interns.is_active', true)
             ->orderByDesc('total')
-            ->orderBy('interns.name')
+            ->orderBy('users.name')
             ->limit(10)
             ->get()
             ->map(function ($row) {
@@ -194,5 +222,85 @@ class DashboardController extends Controller
             'mustUploadSharingDocumentation',
             'sharingDocumentationAlert'
         ));
+    }
+
+    public function mobileApp()
+    {
+        $user = Auth::user();
+        $intern = $user->intern;
+
+        $apkInfo = $this->resolveApkFileInfo();
+        $apkSize = $apkInfo['size'];
+        $apkExists = $apkInfo['exists'];
+
+        return view('intern.mobile-app', compact('intern', 'apkSize', 'apkExists'));
+    }
+
+    public function downloadApp()
+    {
+        $apkInfo = $this->resolveApkFileInfo();
+        $apkPath = $apkInfo['path'];
+
+        if (!$apkPath || !file_exists($apkPath)) {
+            return redirect()
+                ->route('intern.mobile-app.index')
+                ->with('error', 'File APK aplikasi mobile belum tersedia atau sedang dalam proses pembaruan oleh admin.');
+        }
+
+        return response()->download($apkPath, 'simagang-mobile.apk', [
+            'Content-Type' => 'application/vnd.android.package-archive',
+        ]);
+    }
+
+    private function resolveApkFileInfo(): array
+    {
+        $possiblePaths = [
+            storage_path('app/releases/simagang-mobile.apk'),
+            storage_path('app/public/apk/simagang-mobile.apk'),
+            public_path('apk/simagang-mobile.apk'),
+        ];
+
+        $apkPath = null;
+        foreach ($possiblePaths as $path) {
+            if (file_exists($path)) {
+                $apkPath = $path;
+                break;
+            }
+        }
+
+        if (!$apkPath) {
+            $globApks = glob(storage_path('app/releases/*.apk'));
+            if (!empty($globApks)) {
+                $apkPath = $globApks[0];
+            } else {
+                $globPublic = glob(public_path('apk/*.apk'));
+                if (!empty($globPublic)) {
+                    $apkPath = $globPublic[0];
+                }
+            }
+        }
+
+        $apkSize = '~25 MB';
+        $apkExists = false;
+
+        if ($apkPath && file_exists($apkPath)) {
+            $apkExists = true;
+            $bytes = filesize($apkPath);
+            if ($bytes >= 1073741824) {
+                $apkSize = round($bytes / 1073741824, 2) . ' GB';
+            } elseif ($bytes >= 1048576) {
+                $apkSize = round($bytes / 1048576, 1) . ' MB';
+            } elseif ($bytes >= 1024) {
+                $apkSize = round($bytes / 1024, 0) . ' KB';
+            } else {
+                $apkSize = $bytes . ' B';
+            }
+        }
+
+        return [
+            'path' => $apkPath,
+            'size' => $apkSize,
+            'exists' => $apkExists,
+        ];
     }
 }
