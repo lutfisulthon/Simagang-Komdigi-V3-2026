@@ -28,6 +28,7 @@ use App\Http\Controllers\Mentor\LogbookController as MentorLogbookController;
 use App\Http\Controllers\Mentor\ReportController as MentorReportController;
 use App\Http\Controllers\Mentor\MicroSkillLeaderboardController as MentorMicroSkillLeaderboardController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\Intern\AttendanceController;
 use App\Http\Controllers\Intern\DashboardController;
 use App\Http\Controllers\Intern\LogbookController;
@@ -336,6 +337,11 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Login lewat Portal SSO (SatuAkses): portal me-redirect ke sini membawa kode sekali pakai
+Route::get('/sso/callback', [SsoController::class, 'callback'])
+    ->middleware('throttle:30,1')
+    ->name('sso.callback');
 
 // Daftar Institusi
 // Route::get('/institusi/dashboard', [InstitusiDashboardController::class, 'index'])->name('institusi.dashboard');

@@ -36,6 +36,14 @@ return [
         'api_key' => env('RAG_SERVICE_API_KEY'),
     ],
 
+    // Login lewat Portal SSO (SatuAkses). Nonaktif bila salah satu nilai kosong.
+    'portal_sso' => [
+        'url' => rtrim((string) env('PORTAL_URL', ''), '/'),
+        'client_id' => env('SSO_CLIENT_ID'),
+        'client_secret' => env('SSO_CLIENT_SECRET'),
+        'timeout' => (int) env('SSO_TIMEOUT', 5),
+    ],
+
     // Push notification aplikasi mobile lewat Firebase Cloud Messaging (HTTP v1).
     // Nonaktif bila file service account tidak ada. project_id diambil dari file itu.
     'fcm' => [
