@@ -5,67 +5,13 @@
 @section('content')
 <div class="min-h-screen bg-[#F4F7FF] px-6 py-8">
     <div class="mb-8">
-        <div class="bg-gradient-to-r from-blue-800 to-indigo-600 rounded-3xl p-8 text-white shadow-lg">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div>
-                    <p class="text-blue-100 text-sm font-semibold uppercase tracking-wider mb-2">
-                        Admin Panel
-                    </p>
-
-                    <h1 class="text-3xl font-bold">
-                        Kelola Sharing Session
-                    </h1>
-
-                    <p class="text-blue-100 mt-2">
-                        Atur jadwal, materi, form evaluasi, dan dokumentasi sharing session.
-                    </p>
-                </div>
-
-                <a href="{{ route('admin.sharing-session.create') }}"
-                   class="inline-flex items-center justify-center gap-2 bg-white text-blue-700 px-5 py-3 rounded-2xl font-semibold shadow hover:bg-blue-50 transition">
-                    <i class="fas fa-plus"></i>
-                    Tambah Jadwal
-                </a>
-            </div>
-        </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-blue-50">
-            <p class="text-sm text-gray-400 font-semibold uppercase">
-                Total Jadwal
-            </p>
-            <h2 class="text-3xl font-bold text-gray-800 mt-2">
-                {{ $totalJadwal }}
-            </h2>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-green-50">
-            <p class="text-sm text-gray-400 font-semibold uppercase">
-                Hari Ini
-            </p>
-            <h2 class="text-3xl font-bold text-green-600 mt-2">
-                {{ $hariIni }}
-            </h2>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-yellow-50">
-            <p class="text-sm text-gray-400 font-semibold uppercase">
-                Akan Datang
-            </p>
-            <h2 class="text-3xl font-bold text-yellow-600 mt-2">
-                {{ $akanDatang }}
-            </h2>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-red-50">
-            <p class="text-sm text-gray-400 font-semibold uppercase">
-                Selesai
-            </p>
-            <h2 class="text-3xl font-bold text-red-500 mt-2">
-                {{ $selesai }}
-            </h2>
-        </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <x-stat-card color="blue" icon="fa-calendar-alt" :value="$totalJadwal" label="Total Jadwal" />
+        <x-stat-card color="green" icon="fa-calendar-check" :value="$hariIni" label="Hari Ini" />
+        <x-stat-card color="amber" icon="fa-clock" :value="$akanDatang" label="Akan Datang" />
+        <x-stat-card color="red" icon="fa-circle-check" :value="$selesai" label="Selesai" />
     </div>
 
     @if(session('success'))
@@ -86,24 +32,27 @@
                 </p>
             </div>
 
-            <form method="GET">
-                <select name="filter"
-                       
-                        class="border border-gray-200 rounded-2xl px-4 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500">
-                    <option value="semua" {{ ($filter ?? 'semua') == 'semua' ? 'selected' : '' }}>
-                        Semua
-                    </option>
-                    <option value="hari-ini" {{ ($filter ?? 'semua') == 'hari-ini' ? 'selected' : '' }}>
-                        Hari Ini
-                    </option>
-                    <option value="akan-datang" {{ ($filter ?? 'semua') == 'akan-datang' ? 'selected' : '' }}>
-                        Akan Datang
-                    </option>
-                    <option value="selesai" {{ ($filter ?? 'semua') == 'selesai' ? 'selected' : '' }}>
-                        Selesai
-                    </option>
-                </select>
-            </form>
+            <div class="table-actions">
+                <form method="GET">
+                    <select name="filter"
+                           
+                            class="border border-gray-200 rounded-2xl px-4 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500">
+                        <option value="semua" {{ ($filter ?? 'semua') == 'semua' ? 'selected' : '' }}>
+                            Semua
+                        </option>
+                        <option value="hari-ini" {{ ($filter ?? 'semua') == 'hari-ini' ? 'selected' : '' }}>
+                            Hari Ini
+                        </option>
+                        <option value="akan-datang" {{ ($filter ?? 'semua') == 'akan-datang' ? 'selected' : '' }}>
+                            Akan Datang
+                        </option>
+                        <option value="selesai" {{ ($filter ?? 'semua') == 'selesai' ? 'selected' : '' }}>
+                            Selesai
+                        </option>
+                    </select>
+                </form>
+                <a href="{{ route('admin.sharing-session.create') }}" class="page-btn"><i class="fas fa-plus"></i> Tambah Jadwal</a>
+            </div>
         </div>
 
         <div class="overflow-x-auto">

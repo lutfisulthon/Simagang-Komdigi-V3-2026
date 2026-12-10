@@ -3,21 +3,17 @@
 @section('title', 'Detail Absensi Izin/Sakit')
 
 @section('content')
-    <div class="min-h-screen bg-slate-50 py-8">
+    <div class="dash-bg py-8">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-                <div class="bg-gradient-to-r from-blue-700 to-indigo-700 px-6 py-6 text-white">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <div>
-                            <p class="text-xs uppercase tracking-[0.35em] text-blue-100">Industri</p>
-                            <h1 class="text-2xl font-bold mt-1">Detail Absensi {{ ucfirst($attendance->status) }}</h1>
-                            <p class="text-sm text-blue-100 mt-1">Informasi lengkap pengajuan izin/sakit anak magang.</p>
-                        </div>
-                        <a href="{{ route('industri.attendance.index') }}"
-                            class="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20 transition">
-                            <i class="fas fa-arrow-left"></i>
-                            Kembali
-                        </a>
+            <div class="page-actions">
+                <a href="{{ route('industri.attendance.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+            </div>
+            <div class="panel overflow-hidden">
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-file-medical"></i>
+                    <div class="min-w-0">
+                        <h2>Detail Absensi {{ ucfirst($attendance->status) }}</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Informasi lengkap pengajuan izin/sakit anak magang.</p>
                     </div>
                 </div>
 

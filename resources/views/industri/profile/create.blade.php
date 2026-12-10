@@ -273,74 +273,9 @@
         @endif
 
         {{-- HERO --}}
-        <div class="hero-card p-8 lg:p-10 mb-8">
-
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-
-                <div class="flex items-start gap-5">
-
-                    <div class="w-20 h-20 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/10 flex items-center justify-center shadow-lg">
-                        <i class="fas fa-building text-white text-3xl"></i>
-                    </div>
-
-                    <div>
-
-                        <div class="floating-badge mb-4">
-                            <i class="fas fa-shield-check"></i>
-                            Profil Industri
-                        </div>
-
-                        <h1 class="text-3xl lg:text-4xl font-extrabold text-white leading-tight">
-                            {{ $isEdit ? 'Edit Profil Lembaga' : 'Lengkapi Profil Lembaga' }}
-                        </h1>
-
-                        <p class="text-blue-100 mt-4 leading-relaxed max-w-2xl">
-                            @if($isEdit)
-                                Perbarui informasi lembaga Anda agar tetap akurat,
-                                profesional, dan terpercaya bagi peserta magang.
-                            @else
-                                Lengkapi informasi lembaga Anda agar dapat membuka
-                                lowongan magang dan menerima peserta magang.
-                            @endif
-                        </p>
-
-                    </div>
-
-                </div>
-
-                {{-- PROGRESS --}}
-                <div class="bg-white/10 border border-white/10 backdrop-blur-xl rounded-3xl p-6 min-w-[280px]">
-
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-sm text-blue-100 font-medium">
-                            Kelengkapan Profil
-                        </span>
-
-                        <span class="text-white font-bold">
-                            {{ $progress ?? 0 }}%
-                        </span>
-                    </div>
-
-                    <div class="progress-track">
-                        <div class="progress-fill"></div>
-                    </div>
-
-                    <p class="text-sm text-blue-100 mt-4 leading-relaxed">
-                        @if (($progress ?? 0) == 100)
-                            Profil industri sudah lengkap dan siap digunakan.
-                        @elseif (($progress ?? 0) >= 70)
-                            Profil hampir lengkap.
-                        @elseif (($progress ?? 0) >= 40)
-                            Lengkapi profil untuk meningkatkan kredibilitas.
-                        @else
-                            Profil masih minim informasi.
-                        @endif
-                    </p>
-
-                </div>
-
-            </div>
-
+        <div class="page-actions">
+            <a href="{{ route('industri.dashboard') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+            <span class="page-chip"><i class="fas fa-chart-pie"></i> Kelengkapan profil {{ $progress ?? 0 }}%</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -693,7 +628,7 @@
 
                         <div class="info-alert">
 
-                            <div class="flex items-start gap-3">
+                            <div class="flex flex-col items-start gap-3">
 
                                 <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
                                     <i class="fas fa-lightbulb"></i>

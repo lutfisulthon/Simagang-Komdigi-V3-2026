@@ -3,21 +3,8 @@
 @section('title', 'Sharing Session')
 
 @section('content')
-<div class="min-h-screen bg-[#F4F7FF] px-6 py-8">
-
-    <div class="mb-8 bg-gradient-to-r from-blue-800 to-indigo-600 rounded-3xl p-8 text-white shadow-lg">
-        <p class="text-blue-100 text-sm font-semibold uppercase tracking-wider mb-2">
-            Peserta Magang
-        </p>
-
-        <h1 class="text-3xl font-bold">
-            Sharing Session
-        </h1>
-
-        <p class="text-blue-100 mt-2">
-            Lihat jadwal sharing session dan isi evaluasi pada hari pelaksanaan.
-        </p>
-    </div>
+<div class="dash-bg py-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     @if(session('success'))
         <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-5 py-4 rounded-2xl font-semibold">
@@ -25,12 +12,16 @@
         </div>
     @endif
 
-    <div class="mb-6 flex justify-end">
-        <form method="GET" class="flex flex-col sm:flex-row gap-3">
+    <div class="panel overflow-hidden">
+    <div class="panel-header flex items-center">
+        <i class="fas fa-comments"></i>
+        <h2>Jadwal Sharing Session</h2>
+        <div class="table-actions">
+        <form method="GET" class="flex flex-col sm:flex-row gap-2">
 
             <select name="filter"
                    
-                    class="bg-white border border-gray-200 rounded-2xl px-5 py-3 shadow-sm text-gray-700 font-medium">
+                    class="bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-700 font-medium">
 
                 <option value="semua"
                     {{ ($filter ?? 'semua') == 'semua' ? 'selected' : '' }}>
@@ -55,7 +46,7 @@
 
             <select name="role_filter"
                    
-                    class="bg-white border border-gray-200 rounded-2xl px-5 py-3 shadow-sm text-gray-700 font-medium">
+                    class="bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-700 font-medium">
 
                 <option value="semua"
                     {{ ($roleFilter ?? 'semua') == 'semua' ? 'selected' : '' }}>
@@ -74,9 +65,10 @@
             </select>
 
         </form>
+        </div>
     </div>
 
-    <div class="grid gap-6">
+    <div class="grid gap-5 p-5">
 
         @forelse($sessions as $session)
 
@@ -277,7 +269,7 @@
 
         @empty
 
-            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-12 text-center text-gray-500">
+            <div class="p-10 text-center text-gray-500">
                 <i class="fas fa-comments text-4xl text-gray-300 mb-4"></i>
 
                 <p class="font-semibold text-lg">
@@ -288,6 +280,7 @@
         @endforelse
 
     </div>
+    </div>
 
     @if($sessions->hasPages())
         <div class="mt-8">
@@ -295,5 +288,6 @@
         </div>
     @endif
 
+</div>
 </div>
 @endsection

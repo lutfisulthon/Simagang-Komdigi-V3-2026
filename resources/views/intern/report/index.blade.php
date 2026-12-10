@@ -25,12 +25,10 @@
         
         @if($report)
         <!-- Report Card -->
-        <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden mb-6">
-            <div class="bg-blue-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white flex items-center">
-                    <i class="fas fa-file-alt mr-3"></i>
-                    Detail Laporan Akhir
-                </h2>
+        <div class="panel overflow-hidden mb-6">
+            <div class="panel-header flex items-center">
+                <i class="fas fa-file-alt"></i>
+                <h2>Detail Laporan Akhir</h2>
             </div>
 
             <div class="p-8">
@@ -221,12 +219,10 @@
 
         {{-- TESTIMONI SECTION --}}
         @if($report && $report->submitted_at)
-        <div class="bg-white rounded-2xl shadow-lg border border-purple-100 overflow-hidden mb-6">
-            <div class="bg-purple-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white flex items-center">
-                    <i class="fas fa-quote-left mr-3"></i>
-                    Berikan Testimoni Anda
-                </h2>
+        <div class="panel overflow-hidden mb-6">
+            <div class="panel-header flex items-center">
+                <i class="fas fa-quote-left"></i>
+                <h2>Berikan Testimoni Anda</h2>
             </div>
 
             <div class="p-8">
@@ -242,7 +238,7 @@
                                 <i class="fas fa-clock mr-1"></i>Dikirim: {{ $testimonial->created_at->format('d F Y H:i') }}
                             </p>
                             <button onclick="document.getElementById('testimoniForm').classList.toggle('hidden')"
-                                class="mt-4 inline-flex items-center px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white font-semibold rounded-lg transition-all">
+                                class="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all">
                                 <i class="fas fa-edit mr-2"></i>Edit Testimoni
                             </button>
                         </div>
@@ -289,7 +285,7 @@
                                 </button>
                             @endif
                             <button type="submit"
-                                class="inline-flex items-center px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all">
+                                class="inline-flex items-center px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all">
                                 <i class="fas fa-paper-plane mr-2"></i>{{ $testimonial ? 'Update Testimoni' : 'Kirim Testimoni' }}
                             </button>
                         </div>
@@ -300,12 +296,10 @@
         @endif
 
         {{-- FORM UPDATE --}}
-        <div id="uploadForm" class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden hidden">
-            <div class="bg-blue-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white flex items-center">
-                    <i class="fas fa-edit mr-3"></i>
-                    Edit Detail Laporan
-                </h2>
+        <div id="uploadForm" class="panel overflow-hidden hidden">
+            <div class="panel-header flex items-center">
+                <i class="fas fa-edit"></i>
+                <h2>Edit Detail Laporan</h2>
             </div>
 
             <div class="p-8">
@@ -396,12 +390,10 @@
 
         @else
         <!-- Upload Initial Report Card -->
-            <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
-            <div class="bg-blue-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white flex items-center">
-                    <i class="fas fa-upload mr-3"></i>
-                    Upload Laporan Akhir
-                </h2>
+            <div class="panel overflow-hidden">
+            <div class="panel-header flex items-center">
+                <i class="fas fa-upload"></i>
+                <h2>Upload Laporan Akhir</h2>
             </div>
 
             <div class="p-8">

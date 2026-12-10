@@ -401,8 +401,8 @@ html[data-theme="dark"] .ws-tour .driver-popover-arrow-side-bottom { border-bott
  * ===================================================================== */
 .ws-sumcard {
     --tb: #edfaf4; --tf: #15803d; --ti: #22c55e; --tl: #cdeedb;
-    flex: 1 1 170px;
-    max-width: 260px;
+    flex: 1 1 160px;
+    max-width: 215px;
     min-width: 0;
     display: flex;
     align-items: center;
@@ -430,3 +430,7 @@ html[data-theme="dark"] .ws-tour .driver-popover-arrow-side-bottom { border-bott
 }
 .ws-sumcard__num { margin: 0; font-size: 1.55rem; font-weight: 800; line-height: 1.1; color: #0f172a; letter-spacing: -.02em; }
 .ws-sumcard__lbl { margin: 2px 0 0; font-size: 11.5px; font-weight: 700; color: var(--tf); line-height: 1.25; }
+
+/* Kartu ringkas: tidak melebar di layar besar (angkanya kecil). */
+@media (max-width: 640px) { .ws-sumcard { flex: 0 0 calc(50% - 6px); max-width: calc(50% - 6px); } }
+@media (min-width: 1024px) { .ws-stats.grid { grid-template-columns: repeat(6, minmax(0, 215px)); } }

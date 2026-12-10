@@ -85,34 +85,14 @@
 @section('content')
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div class="hero-strip px-6 py-7 sm:px-8 sm:py-8">
-                <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl text-white">
-                        <p class="text-xs sm:text-sm uppercase tracking-[0.3em] text-blue-100/80">Institusi Dashboard</p>
-                        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Detail Nilai Sertifikat</h1>
-                        <p class="mt-3 text-sm sm:text-base text-blue-100/90">Detail nilai sertifikat untuk
-                            <strong>{{ $certificate->intern->name }}</strong>.</p>
-                    </div>
-
-                    <div
-                        class="bg-white/10 border border-white/10 rounded-2xl px-4 py-4 text-white shadow-sm backdrop-blur-sm">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
-                                <i class="fas fa-certificate"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs uppercase tracking-[0.25em] text-blue-100/80">Sertifikat</p>
-                                <p class="text-base font-bold">#{{ $certificate->certificate_number }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('institusi.certificate.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <span class="page-chip"><i class="fas fa-certificate"></i> #{{ $certificate->certificate_number }}</span>
             </div>
 
             <div class="panel">
-                <div class="panel-header">
-                    <i class="fas fa-id-card text-blue-200 text-base"></i>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-id-card"></i>
                     <h2>Ringkasan Sertifikat</h2>
                 </div>
                 <div class="panel-body">
@@ -123,11 +103,6 @@
                             <p class="text-sm text-slate-500">Diterbitkan:
                                 {{ optional($certificate->issue_date)->translatedFormat('d F Y') ?? '-' }}</p>
                         </div>
-                        <a href="{{ route('institusi.certificate.index') }}"
-                            class="inline-flex items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-5 py-3 text-blue-700 transition hover:bg-blue-100">
-                            <i class="fas fa-arrow-left"></i>
-                            Kembali ke Daftar Sertifikat
-                        </a>
                     </div>
 
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">

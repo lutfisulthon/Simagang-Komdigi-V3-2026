@@ -10,28 +10,6 @@
     <div class="dash-bg py-6 sm:py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <div class="hero-strip px-5 sm:px-8 py-6 sm:py-8">
-                <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                    <div class="max-w-3xl text-white">
-                        <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight">
-                            Tambah Pengajuan Magang
-                        </h1>
-                    </div>
-                    <div class="soft-badge rounded-2xl px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
-                                <i class="fas fa-file-pen"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs uppercase tracking-[0.25em] text-slate-400">Form</p>
-                                <p class="text-base font-bold text-slate-900">Pengajuan Magang</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <div class="panel">
                 <div class="border-b border-slate-100 bg-white px-5 sm:px-8 py-4 sm:py-5">
                     <div class="flex items-center gap-3">

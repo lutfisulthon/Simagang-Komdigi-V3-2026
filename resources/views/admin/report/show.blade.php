@@ -64,18 +64,18 @@
                 line-height: 1.3;
             }
 
-            .profile-strip {
+            .report-identity {
                 padding: 1rem;
             }
 
-            .profile-strip .avatar-lg {
+            .report-identity .avatar-lg {
                 width: 3rem;
                 height: 3rem;
                 margin-right: 0.75rem;
                 border-width: 3px;
             }
 
-            .profile-strip .profile-name {
+            .report-identity .profile-name {
                 font-size: 1.2rem;
                 line-height: 1.3;
             }
@@ -108,19 +108,12 @@
     <div class="dash-bg py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-3xl sm:text-4xl font-bold leading-tight mb-2">Detail Laporan Akhir</h1>
-                    <p class="text-blue-100">Review penilaian untuk laporan akhir</p>
-                </div>
-            </div>
-
             {{-- Main Content Card --}}
 
             <div class="panel mb-6">
 
                 {{-- Profile Header --}}
-                <div class="panel-header profile-strip px-6 py-6">
+                <div class="report-identity px-6 py-5 border-b border-slate-100">
                     <div class="flex items-center">
                         @if ($report->intern->photo_path)
                             <img src="{{ url('storage/' . $report->intern->photo_path) }}"
@@ -128,13 +121,13 @@
                                 alt="{{ $report->intern->name }}" loading="lazy" decoding="async" />
                         @else
                             <div
-                                class="avatar-lg w-16 h-16 rounded-full bg-white flex items-center justify-center mr-4 shadow-lg">
+                                class="avatar-lg w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mr-4">
                                 <i class="fas fa-user text-blue-600 text-2xl"></i>
                             </div>
                         @endif
-                        <div class="text-white">
+                        <div class="text-slate-800">
                             <h2 class="profile-name text-2xl font-bold">{{ $report->intern->name }}</h2>
-                            <p class="text-blue-100 flex items-center mt-1">
+                            <p class="text-slate-500 flex items-center mt-1">
                                 <i class="fas fa-university mr-2"></i>
                                 {{ $report->intern->institution }}
                             </p>

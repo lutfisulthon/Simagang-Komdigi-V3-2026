@@ -10,29 +10,6 @@
 <div class="min-h-screen bg-slate-50 py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {{-- HEADER --}}
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-8">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[.2em] text-blue-600 mb-2">
-                    Manajemen Konten
-                </p>
-
-                <h1 class="text-3xl font-extrabold text-slate-900">
-                    Aktivitas Terbaru
-                </h1>
-
-                <p class="text-slate-500 mt-2">
-                    Kelola artikel dan konten YouTube yang tampil di landing page.
-                </p>
-            </div>
-
-            <a href="{{ route('admin.aktivitas.create') }}"
-               class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-500/20">
-                <i class="fas fa-plus"></i>
-                Tambah Aktivitas
-            </a>
-        </div>
-
         {{-- ALERT --}}
         @if(session('success'))
             <div class="mb-6 rounded-2xl bg-green-50 border border-green-200 text-green-700 px-5 py-4 font-semibold">
@@ -90,6 +67,16 @@
 
         {{-- TABLE CARD --}}
         <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="panel-header flex items-center">
+                <i class="fas fa-newspaper"></i>
+                <div>
+                    <h2>Daftar Konten</h2>
+                    <p class="text-xs text-slate-500 mt-1">Artikel dan konten YouTube yang tampil di landing page.</p>
+                </div>
+                <div class="table-actions">
+                    <a href="{{ route('admin.aktivitas.create') }}" class="page-btn"><i class="fas fa-plus"></i> Tambah Aktivitas</a>
+                </div>
+            </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[980px]">

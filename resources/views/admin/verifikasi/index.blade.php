@@ -10,63 +10,12 @@
 <div class="page-bg py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        {{-- ── HERO ── --}}
-        <div class="hero-card">
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-sm font-semibold text-blue-100 backdrop-blur">
-                        <i class="fas fa-shield-check"></i>
-                        Dashboard Verifikasi
-                    </div>
-                    <h1 class="mt-4 text-3xl lg:text-4xl font-extrabold text-white leading-tight">
-                        Verifikasi Lowongan Industri Mitra
-                    </h1>
-                    <p class="mt-2 text-blue-100 leading-relaxed text-sm">
-                        Tinjau dan verifikasi lowongan magang yang diajukan oleh perusahaan,
-                        instansi, dan organisasi mitra.
-                    </p>
-                </div>
-            </div>
-        </div>
-
         {{-- ── STATS ── --}}
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="stats-card">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500">Total Lowongan</p>
-                        <h2 class="mt-1 text-2xl font-extrabold text-slate-800">{{ $totalLowongan }}</h2>
-                    </div>
-                    <div class="stats-icon bg-blue-100 text-blue-700"><i class="fas fa-briefcase"></i></div>
-                </div>
-            </div>
-            <div class="stats-card">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500">Pending</p>
-                        <h2 class="mt-1 text-2xl font-extrabold text-yellow-500">{{ $totalPending }}</h2>
-                    </div>
-                    <div class="stats-icon bg-yellow-100 text-yellow-700"><i class="fas fa-clock"></i></div>
-                </div>
-            </div>
-            <div class="stats-card">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500">Disetujui</p>
-                        <h2 class="mt-1 text-2xl font-extrabold text-green-600">{{ $totalApprove }}</h2>
-                    </div>
-                    <div class="stats-icon bg-green-100 text-green-700"><i class="fas fa-check-circle"></i></div>
-                </div>
-            </div>
-            <div class="stats-card">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500">Ditolak</p>
-                        <h2 class="mt-1 text-2xl font-extrabold text-red-600">{{ $totalTolak }}</h2>
-                    </div>
-                    <div class="stats-icon bg-red-100 text-red-700"><i class="fas fa-times-circle"></i></div>
-                </div>
-            </div>
+            <x-stat-card color="blue" icon="fa-briefcase" :value="$totalLowongan" label="Total Lowongan" />
+            <x-stat-card color="amber" icon="fa-clock" :value="$totalPending" label="Pending" />
+            <x-stat-card color="green" icon="fa-check-circle" :value="$totalApprove" label="Disetujui" />
+            <x-stat-card color="red" icon="fa-times-circle" :value="$totalTolak" label="Ditolak" />
         </div>
 
         {{-- ── FILTER ── --}}

@@ -16,22 +16,6 @@
 <div class="min-h-screen bg-slate-50 py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-8">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[.2em] text-blue-600 mb-2">Moderasi</p>
-                <h1 class="text-3xl font-extrabold text-slate-900">Chat Publik</h1>
-                <p class="text-slate-500 mt-2">
-                    Sembunyikan pesan yang melanggar aturan, cabut pengumuman, atau bungkam pengguna.
-                    Pesan lebih dari {{ config('public_chat.retention_days') }} hari dihapus otomatis.
-                </p>
-            </div>
-            <a href="{{ route('public-chat.index') }}"
-               class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-500/20">
-                <i class="fas fa-comment-dots"></i>
-                Buka Chat Publik
-            </a>
-        </div>
-
         @if(session('success'))
             <div class="mb-6 rounded-2xl bg-green-50 border border-green-200 text-green-700 px-5 py-4 font-semibold">
                 <i class="fas fa-check-circle mr-2"></i>{{ session('success') }}
@@ -95,6 +79,16 @@
         </div>
 
         <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="panel-header flex items-center">
+                <i class="fas fa-comment-dots"></i>
+                <div>
+                    <h2>Daftar Pesan</h2>
+                    <p class="text-xs text-slate-500 mt-1">Pesan lebih dari {{ config('public_chat.retention_days') }} hari dihapus otomatis.</p>
+                </div>
+                <div class="table-actions">
+                    <a href="{{ route('public-chat.index') }}" class="page-btn"><i class="fas fa-comment-dots"></i> Buka Chat Publik</a>
+                </div>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[980px]">
                     <thead class="bg-slate-50 border-b border-slate-100">

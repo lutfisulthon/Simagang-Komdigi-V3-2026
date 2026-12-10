@@ -386,43 +386,6 @@
                 </div>
             @endif
 
-            {{-- ── HERO ── --}}
-            <div class="hero-card p-7 anim-1">
-                <div class="relative z-10 flex flex-col lg:flex-row gap-6 lg:items-center lg:justify-between">
-                    <div class="flex items-start gap-5">
-                        <div class="hero-icon">
-                            <i class="fas fa-briefcase text-white text-3xl"></i>
-                        </div>
-                        <div>
-                            <div class="floating-badge mb-3">
-                                <i class="fas fa-edit"></i>
-                                Lowongan Magang
-                            </div>
-                            <h1 class="text-2xl lg:text-3xl font-extrabold text-white leading-tight">
-                                Edit Lowongan Magang
-                            </h1>
-                            <p class="text-indigo-100 mt-2 text-sm leading-relaxed max-w-lg">
-                                Ubah detail lowongan magang yang sudah dibuat. Pastikan informasi tetap akurat dan relevan.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="hero-tip">
-                        <div class="flex items-center gap-3 mb-3">
-                            <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-content:center;">
-                                <i class="fas fa-lightbulb text-white mx-auto"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-white font-bold text-sm">Tips Lowongan</h4>
-                                <p class="text-indigo-200 text-xs">Perbarui detail jika tanggung jawab berubah.</p>
-                            </div>
-                        </div>
-                        <p class="text-indigo-100 text-xs leading-relaxed">
-                            Lowongan dengan informasi lengkap lebih menarik dan meningkatkan jumlah pendaftar.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
 
                 {{-- ── FORM ── --}}

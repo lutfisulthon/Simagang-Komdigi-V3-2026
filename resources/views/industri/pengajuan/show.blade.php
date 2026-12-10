@@ -10,20 +10,8 @@
     <div class="dash-bg py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <div class="hero-strip px-5 sm:px-8 py-6 sm:py-8">
-                <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl text-white">
-                        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Detail Pengajuan Peserta Magang</h1>
-                        <p class="mt-3 text-sm sm:text-base text-blue-100/90">Lihat informasi pengajuan, lowongan terkait, dan daftar calon peserta magang dalam satu tampilan.</p>
-                    </div>
-
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                        <a href="{{ route('industri.pengajuan.index') }}"
-                            class="inline-flex items-center justify-center rounded-2xl bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm border border-white/10 transition hover:bg-white/15">
-                            <i class="fas fa-arrow-left mr-2"></i>Kembali
-                        </a>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('industri.pengajuan.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             <div class="panel">

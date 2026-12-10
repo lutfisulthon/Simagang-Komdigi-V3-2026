@@ -233,6 +233,14 @@ html[data-theme="dark"] .sb-logout:hover { background: rgba(239, 68, 68, 0.14) !
 html[data-theme="dark"] .sb-drawer__close:hover { background: rgba(255, 255, 255, 0.08) !important; color: #f1f5f9 !important; }
 html[data-theme="dark"] .tb-m button:hover,
 html[data-theme="dark"] .tb-m a:hover { background: rgba(255, 255, 255, 0.08) !important; }
+/* Item yang ternyata ikut difilter (data-dm-flip): filter membalik warnanya, jadi pakai warna mode terang.
+   Tanpa ini teks terang di atas dibalik menjadi gelap dan tidak terbaca saat disorot. */
+html[data-theme="dark"] :is([data-dm-flip], [data-dm-flip] *):is(.sb-link, a.sb-user, .sb-drawer__close, .tb-user):hover {
+    background: rgba(15, 23, 42, 0.07) !important; color: #0f172a !important;
+}
+html[data-theme="dark"] :is([data-dm-flip], [data-dm-flip] *).sb-logout:hover { background: #ffe4e6 !important; color: #be123c !important; }
+/* Item berlencana (mis. Chat Publik): yang difilter hanya teksnya, bukan seluruh baris. */
+html[data-theme="dark"] .sb-link:hover > span[data-dm-flip]:not(.sb-ico) { color: #0f172a !important; }
 
 /* ── Baris tabel di halaman (page-ui.css): hover redup; baris "kosong" tidak perlu hover sama sekali ── */
 html[data-theme="dark"] main tbody tr:hover { background: var(--dm-hover) !important; }

@@ -10,71 +10,26 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            @if ($cekaktif && ($attendances->count() > 0 || $todayVirtualAbsent))
-                <div class="flex justify-end a1">
-                    <a href="{{ route('intern.attendance.create') }}" class="cta-btn">
-                        <i class="fas fa-plus"></i>
-                        Absensi Baru
-                    </a>
-                </div>
-            @endif
             <!-- Statistics Cards (Optional - untuk informasi tambahan) -->
             @if ($attendances->count() > 0 || $todayVirtualAbsent)
-                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-6 stat-grid">
-                    <!-- Total Hadir -->
-                    <div class="stat-tile" style="--stat-color:#22c55e;">
-                        <div class="stat-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a);">
-                            <i class="fas fa-calendar-check"></i>
-                        </div>
-                        <div class="stat-content">
-                            <p class="stat-label">Kehadiran</p>
-                            <p class="stat-value">{{ $totalHadir }}</p>
-                        </div>
-                    </div>
-
-                    <!-- Total Izin -->
-                    <div class="stat-tile" style="--stat-color:#f59e0b;">
-                        <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
-                            <i class="fas fa-calendar-times"></i>
-                        </div>
-                        <div class="stat-content">
-                            <p class="stat-label">Izin</p>
-                            <p class="stat-value">{{ $totalIzin }}</p>
-                        </div>
-                    </div>
-
-                    <!-- Total Sakit -->
-                    <div class="stat-tile" style="--stat-color:#ef5350;">
-                        <div class="stat-icon" style="background:linear-gradient(135deg,#ef5350,#e53935);">
-                            <i class="fas fa-calendar-minus"></i>
-                        </div>
-                        <div class="stat-content">
-                            <p class="stat-label">Sakit</p>
-                            <p class="stat-value">{{ $totalSakit }}</p>
-                        </div>
-                    </div>
-
-                    <!-- Total Tidak Hadir -->
-                    <div class="stat-tile" style="--stat-color:#f97316;">
-                        <div class="stat-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);">
-                            <i class="fas fa-user-times"></i>
-                        </div>
-                        <div class="stat-content">
-                            <p class="stat-label">Tidak Hadir</p>
-                            <p class="stat-value">{{ $totalTidakHadir + ($todayVirtualAbsent ? 1 : 0) }}</p>
-                        </div>
-                    </div>
-
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                    <x-stat-card color="green" icon="fa-calendar-check" :value="$totalHadir" label="Kehadiran" />
+                    <x-stat-card color="amber" icon="fa-calendar-times" :value="$totalIzin" label="Izin" />
+                    <x-stat-card color="red" icon="fa-calendar-minus" :value="$totalSakit" label="Sakit" />
+                    <x-stat-card color="orange" icon="fa-user-times" :value="$totalTidakHadir + ($todayVirtualAbsent ? 1 : 0)" label="Tidak Hadir" />
                 </div>
             @endif
 
             <!-- Attendance Table -->
             <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden mt-8">
-                <div class="bg-blue-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-clipboard-list mr-3"></i>
-                        Riwayat Absensi
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h2>Riwayat Absensi</h2>
+                    <div class="table-actions">
+                        @if ($cekaktif && ($attendances->count() > 0 || $todayVirtualAbsent))
+                            <a href="{{ route('intern.attendance.create') }}" class="page-btn"><i class="fas fa-plus"></i> Absensi Baru</a>
+                        @endif
+                    </div>
                 </div>
                 <div class="p-6">
                     <div

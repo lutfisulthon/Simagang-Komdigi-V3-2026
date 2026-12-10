@@ -197,23 +197,14 @@
 <div class="min-h-screen py-8">
     <div class="max-w-5xl mx-auto px-5">
 
-        <div class="hero-strip mb-7">
-            <div class="relative z-10 px-8 py-8 flex justify-between items-center flex-wrap gap-4">
-                <div>
-                    <h1 class="text-3xl font-bold text-white">Upload Bukti Mikro Skill</h1>
-                    <p class="text-blue-100 mt-2">Pilih Mikro Skill yang telah diselesaikan kemudian unggah bukti penyelesaiannya.</p>
-                </div>
-                <a href="{{ route('intern.microskill.index') }}" class="px-5 py-3 rounded-xl bg-white text-blue-700 font-semibold shadow">
-                    <i class="fas fa-arrow-left mr-2"></i> Kembali
-                </a>
-            </div>
+        <div class="page-actions">
+            <a href="{{ route('intern.microskill.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
         </div>
 
         <div class="card-box">
-            <div class="bg-blue-700 px-7 py-5">
-                <h2 class="text-white text-xl font-bold">
-                    <i class="fas fa-graduation-cap mr-2"></i> Data Mikro Skill
-                </h2>
+            <div class="panel-header flex items-center">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>Data Mikro Skill</h2>
             </div>
 
             <form method="POST" action="{{ route('intern.microskill.store') }}" enctype="multipart/form-data" class="p-8 space-y-7">

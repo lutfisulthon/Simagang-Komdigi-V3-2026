@@ -118,13 +118,6 @@
 @section('content')
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-3xl sm:text-4xl font-bold mb-2">Leaderboard Mikro Skill</h1>
-                    <p class="text-blue-100">Peringkat capaian mikro skill anak magang</p>
-                </div>
-            </div>
-
             <!-- Leaderboard Card -->
             <div class="panel">
                 <div class="panel-header px-6 py-4">

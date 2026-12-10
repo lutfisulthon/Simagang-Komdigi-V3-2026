@@ -452,28 +452,11 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto space-y-6" id="intern-ajax" data-ajax-content>
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-4xl font-bold mb-1">Kelola Peserta Magang</h1>
-                        <p class="text-blue-100">Manajemen data peserta magang aktif dan alumni</p>
-                    </div>
-                    <div class="flex flex-col sm:items-end gap-3 flex-shrink-0">
-                        <a href="{{ route('admin.intern.create') }}" class="btn-add">
-                            <i class="fas fa-plus text-sm"></i>
-                            Tambah Peserta
-                        </a>
-                    </div>
-                </div>
-            </div>
-
             {{-- ── KOMPOSISI PESERTA MAGANG: Aktif vs Alumni ── --}}
             <div class="panel mb-6">
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-chart-pie mr-3"></i>Komposisi Peserta Magang
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-chart-pie"></i>
+                    <h2>Komposisi Peserta Magang</h2>
                 </div>
                 <div class="p-6">
                     @if ($compositionTotal > 0)
@@ -562,10 +545,9 @@
 
             {{-- ── FILTER PANEL ── --}}
             <div class="panel mb-6">
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-filter mr-3"></i>Filter Data
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-filter"></i>
+                    <h2>Filter Data</h2>
                 </div>
                 <form method="GET" action="{{ route('admin.intern.index') }}"
                       class="grid grid-cols-1 md:grid-cols-3 gap-4 p-6"
@@ -635,11 +617,13 @@
 
             {{-- ── TABEL PESERTA AKTIF ── --}}
             <div class="panel overflow-hidden">
-                <div class="panel-header-blue flex items-center justify-between">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-users mr-3"></i>Peserta Magang Aktif
-                    </h2>
-                    <span class="count-badge">{{ $activeInterns->total() }} peserta</span>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-users"></i>
+                    <h2>Peserta Magang Aktif</h2>
+                    <div class="table-actions"><span class="count-badge">{{ $activeInterns->total() }} peserta</span></div>
+                    <div class="table-actions">
+                        <a href="{{ route('admin.intern.create') }}" class="page-btn"><i class="fas fa-plus "></i> Tambah Peserta</a>
+                    </div>
                 </div>
                 <div class="p-6">
                     <div class="table-responsive" style="overflow-x:auto;overflow-y:auto;max-height:520px;">
@@ -737,11 +721,10 @@
 
             {{-- ── TABEL ALUMNI ── --}}
             <div class="panel overflow-hidden">
-                <div class="panel-header-gray flex items-center justify-between">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-user-graduate mr-3"></i>Data Alumni
-                    </h2>
-                    <span class="count-badge gray">{{ $alumniInterns->total() }} alumni</span>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-user-graduate"></i>
+                    <h2>Data Alumni</h2>
+                    <span class="count-badge gray" style="margin-left:auto;">{{ $alumniInterns->total() }} alumni</span>
                 </div>
                 <div class="p-6">
                     <div class="table-responsive" style="overflow-x:auto;overflow-y:auto;max-height:420px;">

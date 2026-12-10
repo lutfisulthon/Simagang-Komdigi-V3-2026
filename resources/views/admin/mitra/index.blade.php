@@ -5,23 +5,6 @@
 @section('content')
 <div class="p-6 bg-slate-50 min-h-screen">
 
-    <div class="bg-gradient-to-r from-blue-900 to-indigo-600 rounded-3xl p-8 text-white mb-8">
-    <div class="flex items-center justify-between gap-4">
-        <div>
-            <h1 class="text-4xl font-extrabold">Kelola Mitra</h1>
-            <p class="text-blue-100 mt-2">
-                Manajemen data mitra industri dan institusi
-            </p>
-        </div>
-
-        <a href="{{ route('admin.mitra.create') }}"
-           class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 font-bold transition">
-            <i class="fas fa-plus"></i>
-            Tambah Mitra
-        </a>
-    </div>
-</div>
-
     @if(session('success'))
         <div class="mb-6 rounded-2xl bg-green-50 border border-green-200 text-green-700 px-5 py-4 font-semibold">
             <i class="fas fa-check-circle mr-2"></i>
@@ -30,11 +13,9 @@
     @endif
 
     <div class="bg-white rounded-3xl shadow-sm overflow-hidden mb-8">
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-7 py-5 text-white">
-            <h2 class="text-2xl font-extrabold flex items-center gap-3">
-                <i class="fas fa-filter"></i>
-                Filter Data
-            </h2>
+        <div class="panel-header flex items-center">
+            <i class="fas fa-filter"></i>
+            <h2>Filter Data</h2>
         </div>
 
         <form method="GET" action="{{ route('admin.mitra.index') }}" class="p-7">
@@ -80,21 +61,18 @@
                         Filter
                     </button>
                 </div>
-
             </div>
         </form>
     </div>
 
     <div class="bg-white rounded-3xl shadow-sm overflow-hidden">
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-7 py-5 text-white flex justify-between items-center">
-            <h2 class="text-2xl font-extrabold flex items-center gap-3">
-                <i class="fas fa-handshake"></i>
-                Daftar Mitra
-            </h2>
-
-            <span class="bg-white text-indigo-700 px-4 py-1 rounded-full text-sm font-bold">
-                {{ $mitra->total() }} mitra
-            </span>
+        <div class="panel-header flex items-center">
+            <i class="fas fa-handshake"></i>
+            <h2>Daftar Mitra</h2>
+            <div class="table-actions">
+                <span class="page-chip">{{ $mitra->total() }} mitra</span>
+                <a href="{{ route('admin.mitra.create') }}" class="page-btn"><i class="fas fa-plus"></i> Tambah Mitra</a>
+            </div>
         </div>
 
         <div class="p-7 overflow-x-auto">
@@ -171,7 +149,6 @@
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </form>
-
                                 </div>
                             </td>
                         </tr>
@@ -190,6 +167,5 @@
             </div>
         </div>
     </div>
-
 </div>
 @endsection

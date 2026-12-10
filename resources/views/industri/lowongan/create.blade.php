@@ -30,64 +30,8 @@
             @endif
 
             {{-- HERO --}}
-            <div class="hero-card p-8 lg:p-10 mb-8">
-
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-
-                    <div class="flex items-start gap-5">
-
-                        <div
-                            class="w-20 h-20 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/10 flex items-center justify-center shadow-lg">
-                            <i class="fas fa-briefcase text-white text-3xl"></i>
-                        </div>
-
-                        <div>
-
-                            <div class="floating-badge mb-4">
-                                <i class="fas fa-plus-circle"></i>
-                                Lowongan Magang
-                            </div>
-
-                            <h1 class="text-3xl lg:text-4xl font-extrabold text-white leading-tight">
-                                Tambah Lowongan Magang
-                            </h1>
-
-                            <p class="text-blue-100 mt-4 leading-relaxed max-w-2xl">
-                                Buat lowongan magang baru untuk menjaring peserta terbaik
-                                sesuai kebutuhan perusahaan Anda.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                    <div class="bg-white/10 border border-white/10 backdrop-blur-xl rounded-3xl p-6 min-w-[280px]">
-
-                        <div class="flex items-center gap-3 mb-3">
-                            <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
-                                <i class="fas fa-lightbulb text-white"></i>
-                            </div>
-
-                            <div>
-                                <h4 class="text-white font-bold">
-                                    Tips Lowongan
-                                </h4>
-
-                                <p class="text-blue-100 text-sm">
-                                    Buat deskripsi yang jelas.
-                                </p>
-                            </div>
-                        </div>
-
-                        <p class="text-sm text-blue-100 leading-relaxed">
-                            Lowongan dengan informasi lengkap lebih menarik
-                            dan meningkatkan jumlah pendaftar.
-                        </p>
-
-                    </div>
-
-                </div>
-
+            <div class="page-actions">
+                <a href="{{ route('industri.lowongan.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">

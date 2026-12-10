@@ -90,11 +90,9 @@
     <div class="max-w-2xl mx-auto">
 
         <div class="panel">
-            <div class="bg-blue-600 px-6 py-4">
-                <h2 class="text-white text-lg font-bold flex items-center gap-3">
-                    <i class="fas fa-plus"></i>
-                    Tambah Mikro Skill Baru
-                </h2>
+            <div class="panel-header flex items-center">
+                <i class="fas fa-plus"></i>
+                <h2>Tambah Mikro Skill Baru</h2>
             </div>
 
             <div class="p-6">

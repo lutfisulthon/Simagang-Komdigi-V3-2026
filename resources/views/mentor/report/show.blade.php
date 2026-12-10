@@ -3,43 +3,27 @@
 @section('title', 'Detail Laporan Akhir - Sistem Magang')
 
 @section('content')
-    <div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 py-8">
+    <div class="dash-bg py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="mb-8 flex justify-between items-center">
-                <div>
-                    <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-                        Detail Laporan Akhir
-                    </h1>
-                    <p class="text-gray-600">Review dan berikan penilaian untuk laporan akhir</p>
-                </div>
-                <a href="{{ route('mentor.report.index') }}"
-                    class="inline-flex items-center px-6 py-3 bg-gray-500 text-white font-semibold rounded-xl hover:bg-gray-600 shadow-md hover:shadow-lg transition-all duration-300">
-                    <i class="fas fa-arrow-left mr-2"></i>
-                    Kembali
-                </a>
+            <div class="page-actions">
+                <a href="{{ route('mentor.report.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="{{ route('download', ['path' => $report->file_path]) }}" target="_blank" class="page-btn"><i class="fas fa-download"></i> Download Laporan</a>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden mb-6">
+            <div class="panel overflow-hidden mb-6">
 
-                <div class="bg-blue-600 px-6 py-6">
-                    <div class="flex items-center">
-                        @if ($report->intern->photo_path)
-                            <img src="{{ url('storage/' . $report->intern->photo_path) }}"
-                                class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-lg mr-4"
-                                alt="{{ $report->intern->name }}" loading="lazy" decoding="async" />
-                        @else
-                            <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center mr-4 shadow-lg">
-                                <i class="fas fa-user text-blue-600 text-2xl"></i>
-                            </div>
-                        @endif
-                        <div class="text-white">
-                            <h2 class="text-2xl font-bold">{{ $report->intern->name }}</h2>
-                            <p class="text-blue-100 flex items-center mt-1">
-                                <i class="fas fa-university mr-2"></i>
-                                {{ $report->intern->institution }}
-                            </p>
-                        </div>
+                <div class="panel-header flex items-center">
+                    @if ($report->intern->photo_path)
+                        <img src="{{ url('storage/' . $report->intern->photo_path) }}"
+                            class="w-11 h-11 rounded-full object-cover flex-shrink-0"
+                            alt="{{ $report->intern->name }}" loading="lazy" decoding="async" />
+                    @else
+                        <span class="w-11 h-11 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-user"></i></span>
+                    @endif
+                    <div class="min-w-0">
+                        <h2>{{ $report->intern->name }}</h2>
+                        <p class="text-xs text-slate-500 mt-0.5"><i class="fas fa-university mr-1"></i>{{ $report->intern->institution }}</p>
                     </div>
                 </div>
 
@@ -131,13 +115,6 @@
                         </div>
                     @endif
 
-                    <div class="pt-4 border-t border-gray-200">
-                        <a href="{{ route('download', ['path' => $report->file_path]) }}" target="_blank"
-                            class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 shadow-md hover:shadow-lg transition-all duration-300">
-                            <i class="fas fa-download mr-2"></i>
-                            Download Laporan
-                        </a>
-                    </div>
 
                     @php
                         $projectFilesDisplay = $report->project_files ?? null;
@@ -243,12 +220,10 @@
 
             {{-- ── FORM BERI NILAI ── --}}
             @if (!$report->grade)
-                <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
-                    <div class="bg-blue-600 px-6 py-4">
-                        <h2 class="text-xl font-bold text-white flex items-center">
-                            <i class="fas fa-star mr-3"></i>
-                            Beri Nilai Laporan
-                        </h2>
+                <div class="panel overflow-hidden">
+                    <div class="panel-header flex items-center">
+                        <i class="fas fa-star"></i>
+                        <h2>Beri Nilai Laporan</h2>
                     </div>
                     <div class="p-8">
                         <form id="grade-form" method="POST" action="{{ route('mentor.report.grade', $report) }}">
@@ -285,17 +260,9 @@
                             </div>
 
                             <div class="flex justify-end space-x-3">
-                                <a href="{{ route('mentor.report.index') }}"
-                                    class="inline-flex items-center px-6 py-3 bg-gray-500 text-white font-semibold rounded-xl hover:bg-gray-600 shadow-md hover:shadow-lg transition-all duration-300">
-                                    <i class="fas fa-times mr-2"></i>
-                                    Batal
-                                </a>
+                                <a href="{{ route('mentor.report.index') }}" class="page-back"><i class="fas fa-times"></i> Batal</a>
                                 {{-- Tombol ini membuka modal, bukan langsung submit --}}
-                                <button type="button" id="btn-open-grade-modal"
-                                    class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 shadow-md hover:shadow-lg transition-all duration-300">
-                                    <i class="fas fa-save mr-2"></i>
-                                    Simpan Nilai
-                                </button>
+                                <button type="button" id="btn-open-grade-modal" class="page-btn"><i class="fas fa-save"></i> Simpan Nilai</button>
                             </div>
                         </form>
                     </div>

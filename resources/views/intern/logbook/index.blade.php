@@ -10,66 +10,25 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            @if ($cekaktif && $logbooks->count() > 0)
-                <div class="flex justify-end a1">
-                    <a href="{{ route('intern.logbook.create') }}" class="cta-btn">
-                        <i class="fas fa-plus"></i>
-                        Tambah Logbook
-                    </a>
-                </div>
-            @endif
-
             <!-- Statistics Cards (kept original logic, restyled) -->
             @if ($logbooks->count() > 0)
-                <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 mt-6">
-                    <div class="stat-tile" style="--stat-color:#3b82f6;">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <p class="text-xs font-bold text-gray-500 uppercase">Total Logbook</p>
-                                <p class="text-2xl font-extrabold mt-2">{{ $totalLogbooks ?? $logbooks->total() }}</p>
-                            </div>
-                            <div class="stat-icon" style="background:linear-gradient(135deg,#2563eb,#3b82f6);">
-                                <i class="fas fa-book"></i>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="stat-tile" style="--stat-color:#8b5cf6;">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <p class="text-xs font-bold text-gray-500 uppercase">LogBook Bulan Ini</p>
-                                <p class="text-2xl font-extrabold mt-2">
-                                    {{ $thisMonthCount ?? $logbooks->where('date', '>=', now()->startOfMonth())->count() }}
-                                </p>
-                            </div>
-                            <div class="stat-icon" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);">
-                                <i class="fas fa-calendar-alt"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="stat-tile col-span-2 lg:col-span-1" style="--stat-color:#ef4444;">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <p class="text-xs font-bold text-gray-500 uppercase">Logbook yang harus diselesaikan</p>
-                                <p class="text-2xl font-extrabold mt-2">
-                                    {{ $belumDikerjakan ?? 0 }}</p>
-                            </div>
-                            <div class="stat-icon" style="background:linear-gradient(135deg,#dc2626,#ef4444);">
-                                <i class="fas fa-hourglass-end"></i>
-                            </div>
-                        </div>
-                    </div>
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+                    <x-stat-card color="blue" icon="fa-book" :value="$totalLogbooks ?? $logbooks->total()" label="Total Logbook" />
+                    <x-stat-card color="purple" icon="fa-calendar-alt" :value="$thisMonthCount ?? $logbooks->where('date', '>=', now()->startOfMonth())->count()" label="Logbook Bulan Ini" />
+                    <x-stat-card color="red" icon="fa-hourglass-end" :value="$belumDikerjakan ?? 0" label="Logbook yang harus diselesaikan" class="col-span-2 lg:col-span-1" />
                 </div>
             @endif
 
             <!-- Logbook Table -->
             <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden mt-8">
-                <div class="bg-blue-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-list mr-3"></i>
-                        Data Logbook
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-list"></i>
+                    <h2>Data Logbook</h2>
+                    <div class="table-actions">
+                        @if ($cekaktif && $logbooks->count() > 0)
+                            <a href="{{ route('intern.logbook.create') }}" class="page-btn"><i class="fas fa-plus"></i> Tambah Logbook</a>
+                        @endif
+                    </div>
                 </div>
                 <div class="p-6">
                     <div

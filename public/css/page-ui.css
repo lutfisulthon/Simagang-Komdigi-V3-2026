@@ -567,3 +567,142 @@ main :is(.hero-strip, .hero-card, .profile-strip) :is(.status-badge, .badge-acti
 
 /* latar halaman seragam netral (sebagian halaman anak magang/institusi mengatur biru muda sendiri) */
 html body { background: #f8fafc; }
+
+/* ---------- Baris aksi (pengganti banner judul) ----------
+   Banner judul dihapus karena judul halaman sudah ada di top bar. Yang tersisa hanya tombol aksi,
+   tautan kembali, dan ringkasan angka, ditata ringkas di kanan atas konten. */
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: 0 0 20px; }
+.page-actions .page-back { margin-right: auto; }
+.page-btn, .page-back, .page-chip {
+    display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    line-height: 1.2; text-decoration: none; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+.page-btn { padding: 10px 18px; background: var(--u-prim); color: #fff; border: 0; cursor: pointer; box-shadow: 0 8px 16px -10px var(--u-prim); transition: background .15s, transform .15s; }
+.page-btn:hover { background: var(--u-prim-h); color: #fff; transform: translateY(-1px); }
+.page-btn--warn { background: #f59e0b; box-shadow: 0 8px 16px -10px #f59e0b; }
+.page-btn--warn:hover { background: #d97706; }
+.page-back { padding: 9px 16px; background: #fff; color: #475569; border: 1px solid var(--u-line); transition: background .15s; }
+.page-back:hover { background: #f1f5f9; color: #1e293b; }
+.page-chip { padding: 9px 14px; background: var(--u-soft); color: #1e3a8a; font-weight: 700; }
+.page-chip i { color: var(--u-prim); }
+@media (max-width: 640px) { .page-actions { justify-content: flex-start; } .page-actions .page-back { margin-right: 0; } }
+.page-btn--ok { background: #16a34a; }
+.page-btn--ok:hover { background: #15803d; }
+.page-btn--danger { background: #dc2626; }
+.page-btn--danger:hover { background: #b91c1c; }
+
+/* =====================================================================
+ * Kartu ringkasan seragam (<x-stat-card>) — acuan: kartu statistik Dashboard Admin.
+ * ===================================================================== */
+main .kcard {
+    --k: #3b82f6; --k-bg: #eff5ff; --k-bd: #d3e2ff;
+    display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px;
+    background: var(--k-bg); border: 1px solid var(--k-bd); border-radius: 16px;
+    color: inherit; text-decoration: none; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+main .kcard:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -14px var(--k); }
+main .kcard.is-active { box-shadow: 0 0 0 2px var(--k); }
+main .kcard--green  { --k: #22c55e; --k-bg: #edfaf4; --k-bd: #cdeedb; }
+main .kcard--amber  { --k: #f59e0b; --k-bg: #fff8e8; --k-bd: #f6e3b4; }
+main .kcard--red    { --k: #ef4444; --k-bg: #fff1f1; --k-bd: #fbd0d0; }
+main .kcard--slate  { --k: #64748b; --k-bg: #f4f6f9; --k-bd: #e0e5ec; }
+main .kcard--purple { --k: #8b5cf6; --k-bg: #f6f2ff; --k-bd: #e3d8fc; }
+main .kcard--orange { --k: #f97316; --k-bg: #fff6ee; --k-bd: #fbddc4; }
+main .kcard--teal   { --k: #14b8a6; --k-bg: #edfaf8; --k-bd: #c7ede6; }
+main .kcard-icon {
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 40px; height: 40px; border-radius: 12px; font-size: 15px; background: #fff; color: var(--k);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 6px 12px -8px var(--k);
+}
+main .kcard-icon i { color: inherit; }
+main .kcard-body { display: flex; flex-direction: column; min-width: 0; }
+main .kcard-value { font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: #1f2937; }
+main .kcard-value small { font-size: .6em; font-weight: 700; color: #64748b; }
+main .kcard-label { margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; color: #55637a; }
+main .kcard-hint { margin-top: 2px; font-size: 11px; font-weight: 500; line-height: 1.3; color: #64748b; }
+main .stat-tile .stat-label { text-transform: uppercase; }
+main .kcard--link .kcard-value { font-size: 1rem; line-height: 1.3; }
+
+/* =====================================================================
+ * Tabel seragam di semua halaman: header abu-abu lembut, baris tipis.
+ * !important dipakai agar menang atas gaya tabel per halaman (biru, hijau, kuning, gradien).
+ * ===================================================================== */
+main table { border-collapse: separate; border-spacing: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+main table thead,
+main table thead tr { background: transparent !important; background-image: none !important; }
+main table thead th {
+    background: #f3f4f6 !important; background-image: none !important; color: #4b5563 !important;
+    font-size: 11px !important; font-weight: 700 !important; letter-spacing: .05em !important; text-transform: uppercase;
+    border: 0 !important; border-bottom: 1px solid #e5e7eb !important; border-radius: 0 !important;
+}
+main table thead th * { color: inherit !important; }
+main table thead tr:first-child > th:first-child { border-top-left-radius: 10px !important; border-bottom-left-radius: 10px !important; }
+main table thead tr:first-child > th:last-child { border-top-right-radius: 10px !important; border-bottom-right-radius: 10px !important; }
+main table tbody td:not([colspan]) { border-bottom: 1px solid #eef0f4 !important; font-size: 13px; vertical-align: middle; }
+@media (min-width: 769px) {
+    main table thead th { padding: 12px 14px !important; }
+    main table tbody td:not([colspan]) { padding: 12px 14px !important; }
+}
+
+/* ---------- Tombol & jumlah data di pojok kanan kepala tabel ---------- */
+main :has(> .table-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+main .table-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-left: auto; }
+main .table-actions .page-btn { padding: 8px 14px; font-size: 12.5px; }
+main .table-actions .page-btn i { color: inherit; }
+main .table-actions .page-chip { padding: 6px 12px; font-size: 12px; }
+
+/* ---------- Kartu statistik ringkas ----------
+ * Angkanya kecil (tidak sampai ratusan/ribuan), jadi kartu tidak ditarik selebar layar: maks 215px, rata kiri,
+ * turun baris bila tidak muat, dua per baris di HP. Kartu navigasi (.kcard--link) tidak ikut. */
+main :has(> .kcard:not(.kcard--link)),
+main :has(> .stat-tile) { display: flex; flex-wrap: wrap; align-items: stretch; }
+main :has(> .kcard:not(.kcard--link)) > .kcard,
+main :has(> .stat-tile) > .stat-tile { flex: 1 1 160px; max-width: 215px; min-width: 0; }
+@media (max-width: 640px) {
+    main :has(> .kcard:not(.kcard--link)) > .kcard,
+    main :has(> .stat-tile) > .stat-tile { flex: 0 0 calc(50% - 8px); max-width: calc(50% - 8px); }
+}
+
+/* ---------- Tombol aksi form (Simpan / Batal) satu ukuran di semua role ----------
+ * Form lama memakai bermacam ukuran Tailwind (py-2.5 s.d. py-4, rounded-lg s.d. rounded-2xl, text-sm s.d. text-lg).
+ * Di sini hanya ukurannya yang diseragamkan; warnanya tetap (biru = simpan, merah = hapus), kecuali:
+ * gradien → biru solid, dan tombol abu-abu (Batal/Kembali) → tombol garis putih seperti .page-back. */
+main form :is(button, a):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"], [class*="px-10"]):is([class*="py-2.5"], [class*="py-3"], [class*="py-4"]):not(table *, .ws-btn, .page-btn, .page-back, [class*="rounded-full"], [class*="w-full"]),
+main form :is(button, a):is(.btn-submit, .submit-btn, .btn-save, .btn-primary, .btn-cancel, .btn-secondary):not(table *) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 10px 20px !important; border-radius: 12px !important;
+    font-size: 14px !important; font-weight: 700 !important; line-height: 1.3;
+    transform: none !important;
+}
+main form :is(button, a):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"], [class*="px-10"]):is([class*="py-2.5"], [class*="py-3"], [class*="py-4"])[class*="w-full"]:not(table *, .ws-btn, .page-btn, .page-back) {
+    min-height: 44px; padding-top: 11px !important; padding-bottom: 11px !important; border-radius: 12px !important; font-size: 14px !important; font-weight: 700 !important;
+}
+main form :is(button, a):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"], [class*="px-10"]):is([class*="py-2.5"], [class*="py-3"], [class*="py-4"]):is([class*="from-blue-"], [class*="from-indigo-"]):not(table *, .ws-btn) {
+    background: #2563eb !important; background-image: none !important; box-shadow: 0 8px 16px -10px #2563eb !important;
+}
+main form :is(button, a):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"], [class*="px-10"]):is([class*="py-2.5"], [class*="py-3"], [class*="py-4"]):is([class*="from-blue-"], [class*="from-indigo-"]):not(table *, .ws-btn):hover { background: #1d4ed8 !important; }
+main form :is(button, a):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"], [class*="px-10"]):is([class*="py-2.5"], [class*="py-3"], [class*="py-4"]):is([class*="bg-gray-4"], [class*="bg-gray-5"], [class*="bg-gray-6"], [class*="bg-slate-5"], [class*="bg-slate-6"], [class*="bg-gray-1"], [class*="bg-gray-2"], [class*="bg-slate-1"], [class*="bg-slate-2"]):not(table *, .ws-btn),
+main form :is(.btn-cancel, .btn-secondary):not(table *) {
+    background: #fff !important; color: #475569 !important; border: 1px solid var(--u-line) !important; box-shadow: none !important;
+}
+main form :is(button, a):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"], [class*="px-10"]):is([class*="py-2.5"], [class*="py-3"], [class*="py-4"]):is([class*="bg-gray-4"], [class*="bg-gray-5"], [class*="bg-gray-6"], [class*="bg-slate-5"], [class*="bg-slate-6"], [class*="bg-gray-1"], [class*="bg-gray-2"], [class*="bg-slate-1"], [class*="bg-slate-2"]):not(table *, .ws-btn):hover,
+main form :is(.btn-cancel, .btn-secondary):not(table *):hover { background: #f8fafc !important; }
+main form :is(button, a):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"], [class*="px-10"]):is([class*="py-2.5"], [class*="py-3"], [class*="py-4"]):not(table *, .ws-btn) i { margin-right: 0 !important; }
+main form :is(.page-btn, .page-back, .btn-back):not(table *, .table-actions *) {
+    min-height: 42px; padding: 10px 20px; border-radius: 12px; font-size: 14px; font-weight: 700;
+}
+main form .btn-back:not(table *) { background: #fff !important; color: #475569 !important; border: 1px solid var(--u-line) !important; box-shadow: none !important; }
+main form .btn-back:not(table *):hover { background: #f8fafc !important; }
+
+/* Latar halaman satu warna di semua role (beberapa halaman anak magang dulu memberi body gradasi biru muda). */
+body.bg-gray-50[class*="page-"] { background: #f9fafb; background-image: none; }
+
+/* Tombol aksi berwarna di luar form (CTA kosong, "Edit Testimoni", tombol sesi) ikut ukuran yang sama dengan tombol form. */
+main :is(a, button):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"]):is([class*="py-2"], [class*="py-3"], [class*="py-4"]):is([class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"], [class~="bg-indigo-500"], [class~="bg-indigo-600"], [class~="bg-indigo-700"], [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-green-700"], [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-emerald-700"], [class~="bg-teal-500"], [class~="bg-teal-600"], [class~="bg-teal-700"], [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-purple-700"], [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-violet-700"], [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-red-700"], [class~="bg-rose-500"], [class~="bg-rose-600"], [class~="bg-rose-700"], [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-orange-700"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-amber-700"], [class~="bg-yellow-500"], [class~="bg-yellow-600"], [class~="bg-yellow-700"], [class~="bg-sky-500"], [class~="bg-sky-600"], [class~="bg-sky-700"], [class~="bg-cyan-500"], [class~="bg-cyan-600"], [class~="bg-cyan-700"], [class~="bg-pink-500"], [class~="bg-pink-600"], [class~="bg-pink-700"], [class*="from-blue-6"], [class*="from-indigo-6"], [class*="from-green-6"], [class*="from-purple-6"]):not(table *, form *, .ws-btn, .page-btn, [class*="rounded-full"], nav *, [role="tab"]) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 10px 20px !important; border-radius: 12px !important;
+    font-size: 14px !important; font-weight: 700 !important; line-height: 1.3; transform: none !important;
+}
+main :is(a, button):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"]):is([class*="py-2"], [class*="py-3"], [class*="py-4"]):is([class~="bg-blue-500"], [class~="bg-blue-600"], [class~="bg-blue-700"], [class~="bg-indigo-500"], [class~="bg-indigo-600"], [class~="bg-indigo-700"], [class~="bg-green-500"], [class~="bg-green-600"], [class~="bg-green-700"], [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-emerald-700"], [class~="bg-teal-500"], [class~="bg-teal-600"], [class~="bg-teal-700"], [class~="bg-purple-500"], [class~="bg-purple-600"], [class~="bg-purple-700"], [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-violet-700"], [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-red-700"], [class~="bg-rose-500"], [class~="bg-rose-600"], [class~="bg-rose-700"], [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-orange-700"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-amber-700"], [class~="bg-yellow-500"], [class~="bg-yellow-600"], [class~="bg-yellow-700"], [class~="bg-sky-500"], [class~="bg-sky-600"], [class~="bg-sky-700"], [class~="bg-cyan-500"], [class~="bg-cyan-600"], [class~="bg-cyan-700"], [class~="bg-pink-500"], [class~="bg-pink-600"], [class~="bg-pink-700"], [class*="from-blue-6"], [class*="from-indigo-6"], [class*="from-green-6"], [class*="from-purple-6"]):not(table *, form *, .ws-btn, .page-btn, [class*="rounded-full"], nav *, [role="tab"]) i { margin-right: 0 !important; }
+main :is(a, button):is([class*="px-4"], [class*="px-5"], [class*="px-6"], [class*="px-7"], [class*="px-8"]):is([class*="py-2"], [class*="py-3"], [class*="py-4"]):is([class*="from-blue-6"], [class*="from-indigo-6"]):not(table *, .ws-btn) { background: #2563eb !important; background-image: none !important; }

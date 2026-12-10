@@ -90,13 +90,6 @@
 @section('content')
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 p-6">
-                    <h1 class="hero-title text-3xl font-bold mb-1">Edit Tim</h1>
-                    <p class="text-blue-100 text-sm">Perbarui identitas tim di sini.</p>
-                </div>
-            </div>
-
             <div class="panel border-t-4 border-blue-500">
                 <form method="POST" action="{{ route('admin.team.update', $team) }}">
                     @csrf

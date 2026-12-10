@@ -18,30 +18,16 @@
             </style>
             @endpush
 
-            <!-- Header (logbook-style hero) -->
-            <div class="hero-strip shadow-xl mb-6">
-                <div class="relative z-10 px-6 py-8">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                        <div>
-                            <h1 class="text-3xl font-bold leading-tight text-white mb-1">Absensi Baru</h1>
-                            <p class="text-blue-200">Catat kehadiran Anda hari ini</p>
-                        </div>
-                        <a href="{{ route('intern.attendance.index') }}" class="cta-btn" style="width:auto;">
-                            <i class="fas fa-arrow-left"></i>
-                            Kembali
-                        </a>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('intern.attendance.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             <!-- Form Card -->
             <div class="panel">
-                <div class="bg-blue-600 px-6 py-4 rounded-t-xl" style="margin:-24px -24px 12px -24px; padding:18px 24px;">
-                        <h2 class="text-xl font-bold text-white flex items-center">
-                            <i class="fas fa-clipboard-check mr-3"></i>
-                            Form Absensi
-                        </h2>
-                    </div>
+                <div class="panel-header flex items-center" style="margin:-24px -24px 12px -24px; ">
+                    <i class="fas fa-clipboard-check"></i>
+                    <h2>Form Absensi</h2>
+                </div>
 
                     <div class="p-6">
                     <form method="POST" action="{{ route('intern.attendance.store') }}" enctype="multipart/form-data"

@@ -21,26 +21,9 @@
     <div class="py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="mb-6">
-                <div class="intern-logbook-hero px-5 sm:px-8 py-6 sm:py-8">
-                    <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                        <div class="max-w-2xl text-white">
-                            <p class="text-xs sm:text-sm uppercase tracking-[0.3em] text-blue-100/80">Logbook</p>
-                            <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Detail Logbook</h1>
-                            <p class="mt-1 text-sm text-blue-100">{{ \Carbon\Carbon::parse($logbook->date)->format('d M Y') }}</p>
-                        </div>
-
-                        <div class="inline-flex items-center gap-4 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur-sm border border-white/10">
-                            @if (Auth::user()->intern && Auth::user()->intern->photo_path)
-                                <img src="{{ url('storage/' . Auth::user()->intern->photo_path) }}" class="h-14 w-14 rounded-full object-cover border-4 border-white shadow" alt="{{ Auth::user()->name }}" loading="lazy" decoding="async">
-                            @else
-                                <div class="h-14 w-14 rounded-full bg-white flex items-center justify-center shadow"><i class="fas fa-user text-blue-600 text-2xl"></i></div>
-                            @endif
-                            <div class="min-w-0 text-white">
-                                <h2 class="text-lg sm:text-xl font-bold truncate">{{ Auth::user()->name }}</h2>
-                                <p class="mt-1 text-xs sm:text-sm text-blue-100 truncate">{{ Auth::user()->intern->institution ?? '' }}</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="page-actions">
+                    <a href="{{ route('intern.logbook.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                    <span class="page-chip"><i class="fas fa-calendar-day"></i> {{ \Carbon\Carbon::parse($logbook->date)->format('d M Y') }}</span>
                 </div>
             </div>
 

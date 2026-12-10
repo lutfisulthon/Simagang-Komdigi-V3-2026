@@ -22,30 +22,16 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <!-- Header -->
-            <div class="hero-strip shadow-xl a1 mb-6">
-                <div class="relative z-10 px-6 py-8">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                        <div>
-                            <h1 class="text-3xl font-bold leading-tight text-white mb-1">Edit Logbook</h1>
-                            <p class="text-blue-200">Perbarui aktivitas harian Anda</p>
-                        </div>
-                        <a href="{{ route('intern.logbook.index') }}" class="cta-btn" style="width:auto;">
-                            <i class="fas fa-arrow-left"></i>
-                            Kembali
-                        </a>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('intern.logbook.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             <!-- Form Card -->
             <div class="max-w-7xl mx-auto">
-                <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
-                <div class="bg-blue-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-edit mr-3"></i>
-                        Form Edit Logbook
-                    </h2>
+                <div class="panel overflow-hidden">
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-edit"></i>
+                    <h2>Form Edit Logbook</h2>
                 </div>
 
                 <div class="p-8">

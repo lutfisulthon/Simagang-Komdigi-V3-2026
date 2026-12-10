@@ -81,14 +81,11 @@
 
         {{-- ── Data Mikro Skill ── --}}
 
-        <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
-            <div class="bg-blue-600 px-6 py-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-star mr-3"></i>
-                        Mikro Skill Selesai
-                    </h2>
-                    <div class="flex items-center gap-3">
+        <div class="panel overflow-hidden">
+            <div class="panel-header flex items-center">
+                    <i class="fas fa-star"></i>
+                    <h2>Mikro Skill Selesai</h2>
+                    <div class="table-actions">
                         <form method="GET" action="{{ route('intern.microskill.index') }}" class="ms-search-wrap">
                             <i class="fas fa-search" style="color:rgba(13, 20, 152, 0.966);font-size:13px"></i>
                             <input id="q" name="q" value="{{ request('q') }}" type="text" placeholder="Cari judul mikro skill..." aria-label="Cari mikro skill" />
@@ -104,13 +101,12 @@
                         </form>
 
                         @if($cekaktif)
-                            <a href="{{ route('intern.microskill.create') }}" class="cta-btn">
+                            <a href="{{ route('intern.microskill.create') }}" class="page-btn">
                                 <i class="fas fa-upload"></i>
                                 Upload Bukti
                             </a>
                         @endif
                     </div>
-                </div>
             </div>
 
             <div class="p-6">

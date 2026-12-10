@@ -362,54 +362,8 @@
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
     {{-- ── PROFILE HEADER ── --}}
-    <div class="profile-strip anim-1">
-        <div class="px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-
-            @if($intern->photo_path)
-                <div class="avatar-ring flex-shrink-0">
-                    <img src="{{ url('storage/' . $intern->photo_path) }}"
-                        alt="{{ $intern->name }}"
-                        class="avatar-photo" loading="lazy" decoding="async">
-                </div>
-            @else
-                <div class="avatar-ring flex-shrink-0">
-                    <div class="avatar-inner">
-                        <i class="fas fa-user-edit text-2xl text-white"></i>
-                    </div>
-                </div>
-            @endif
-
-            <div class="flex-1 text-center sm:text-left">
-                <h1 class="text-xl font-bold text-white mb-1">Edit Data Peserta</h1>
-                <p class="text-blue-200 font-semibold text-base">{{ $intern->name }}</p>
-                <p class="text-blue-300 text-sm mt-1">
-                    <i class="fas fa-university mr-1"></i>{{ $intern->institution }}
-                    &nbsp;·&nbsp;
-                    <i class="fas fa-calendar-alt mr-1"></i>
-                    {{ \Carbon\Carbon::parse($intern->start_date)->locale('id')->translatedFormat('d F Y') }}
-                    –
-                    {{ \Carbon\Carbon::parse($intern->end_date)->locale('id')->translatedFormat('d F Y') }}
-                </p>
-            </div>
-
-            <div class="flex-shrink-0 flex flex-col items-center sm:items-end gap-3">
-                @if($intern->is_active)
-                    <span style="background:rgba(34,197,94,0.2);color:#86efac;border:1px solid rgba(134,239,172,0.3);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;">
-                        <i class="fas fa-circle text-xs mr-1"></i> Aktif
-                    </span>
-                @else
-                    <span style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(252,165,165,0.3);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;">
-                        <i class="fas fa-circle text-xs mr-1"></i> Tidak Aktif
-                    </span>
-                @endif
-                <a href="{{ route('industri.intern.index') }}"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold
-                        bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all duration-200">
-                    <i class="fas fa-arrow-left text-xs"></i>
-                    Kembali
-                </a>
-            </div>
-        </div>
+    <div class="page-actions">
+        <a href="{{ route('industri.intern.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
     </div>
 
     {{-- ── FORM ── --}}

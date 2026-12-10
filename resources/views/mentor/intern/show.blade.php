@@ -3,17 +3,14 @@
 @section('title', 'Detail Anak Magang - Sistem Magang')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 py-8">
+<div class="dash-bg py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="mb-8">
-            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-                Detail Anak Magang
-            </h1>
-            <p class="text-gray-600">Informasi lengkap dan aktivitas anak magang</p>
+
+        <div class="page-actions">
+            <a href="{{ route('mentor.intern.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden mb-6">
+        <div class="panel overflow-hidden mb-6">
             <div class="p-8">
                 <div class="flex flex-col md:flex-row items-start space-y-6 md:space-y-0 md:space-x-8">
                     <!-- Photo -->
@@ -96,42 +93,10 @@
                     </div>
                 </div>
 
-                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border border-blue-200">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-medium text-blue-600 mb-1">Total Absensi</p>
-                                <h3 class="text-3xl font-bold text-blue-900">{{ $intern->attendances()->count() }}</h3>
-                            </div>
-                            <div class="w-14 h-14 bg-blue-500 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-calendar-check text-white text-2xl"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 border border-green-200">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-medium text-green-600 mb-1">Total Logbook</p>
-                                <h3 class="text-3xl font-bold text-green-900">{{ $intern->logbooks()->count() }}</h3>
-                            </div>
-                            <div class="w-14 h-14 bg-green-500 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-book text-white text-2xl"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6 border border-purple-200">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-medium text-purple-600 mb-1">Laporan Akhir</p>
-                                <h3 class="text-3xl font-bold text-purple-900">{{ $intern->finalReport ? '1' : '0' }}</h3>
-                            </div>
-                            <div class="w-14 h-14 bg-purple-500 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-file-alt text-white text-2xl"></i>
-                            </div>
-                        </div>
-                    </div>
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <x-stat-card color="blue" icon="fa-calendar-check" :value="$intern->attendances()->count()" label="Total Absensi" />
+                    <x-stat-card color="green" icon="fa-book" :value="$intern->logbooks()->count()" label="Total Logbook" />
+                    <x-stat-card color="purple" icon="fa-file-alt" :value="$intern->finalReport ? 1 : 0" label="Laporan Akhir" />
                 </div>
             </div>
         </div>
@@ -140,12 +105,10 @@
         <x-workspace.intern-tasks :intern-id="$intern->id" class="mb-6" />
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
-                <div class="bg-blue-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-clipboard-check mr-3"></i>
-                        Absensi Terbaru
-                    </h2>
+            <div class="panel overflow-hidden">
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-clipboard-check"></i>
+                    <h2>Absensi Terbaru</h2>
                 </div>
                 <div class="p-6">
                     <div class="overflow-x-auto">
@@ -191,12 +154,10 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-md border border-green-100 overflow-hidden">
-                <div class="bg-green-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-book mr-3"></i>
-                        Logbook Terbaru
-                    </h2>
+            <div class="panel overflow-hidden">
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-book"></i>
+                    <h2>Logbook Terbaru</h2>
                 </div>
                 <div class="p-6">
                     <div class="overflow-x-auto">
@@ -230,12 +191,10 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-md border border-purple-100 overflow-hidden">
-            <div class="bg-purple-600 px-6 py-4">
-                <h2 class="text-xl font-bold text-white flex items-center">
-                    <i class="fas fa-file-alt mr-3"></i>
-                    Laporan Akhir
-                </h2>
+        <div class="panel overflow-hidden">
+            <div class="panel-header flex items-center">
+                <i class="fas fa-file-alt"></i>
+                <h2>Laporan Akhir</h2>
             </div>
             <div class="p-6">
                 @if($intern->finalReport)

@@ -10,16 +10,6 @@
 
 <div class="min-h-screen bg-[#F4F7FF] px-6 py-8">
 
-    <div class="mb-8 bg-gradient-to-r from-blue-800 to-indigo-600 rounded-3xl p-8 text-white shadow-lg">
-        <h1 class="text-3xl font-bold">
-            Lengkapi Materi Sharing Session
-        </h1>
-
-        <p class="text-blue-100 mt-2">
-            Lengkapi materi atau dokumentasi sesuai peran Anda.
-        </p>
-    </div>
-
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
 
         <div class="mb-6 bg-blue-50 border border-blue-100 rounded-2xl p-5 text-sm text-gray-600 space-y-1">

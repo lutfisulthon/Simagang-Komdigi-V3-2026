@@ -8,17 +8,6 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <div>
-                        <h1 class="hero-title text-3xl sm:text-4xl font-bold leading-tight mb-2">
-                            Pengajuan Peserta Magang
-                        </h1>
-                        <p class="text-blue-100">Catat dan kelola pengajuan peserta magang Anda</p>
-                    </div>
-                </div>
-            </div>
-
             <!-- Statistics Cards (Optional - untuk informasi tambahan) -->
             {{-- @if ($pengajuans->count() > 0) --}}
             {{-- Stats Cards --}}

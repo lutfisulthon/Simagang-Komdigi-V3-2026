@@ -93,69 +93,11 @@
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        {{-- HERO --}}
-        <div class="hero-card px-8 py-8">
-
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-
-                <div class="text-white max-w-2xl">
-
-                    <h1 class="text-3xl sm:text-4xl font-extrabold">
-                        Lowongan Magang
-                    </h1>
-
-                    <p class="mt-3 text-blue-100 leading-relaxed">
-                        Kelola seluruh lowongan magang perusahaanmu
-                        dengan lebih mudah.
-                    </p>
-
-                </div>
-
-                <a href="{{ route('industri.lowongan.create') }}"
-                   class="inline-flex items-center justify-center bg-white text-blue-700 font-semibold px-6 py-3 rounded-2xl shadow-lg hover:bg-blue-50 transition">
-
-                    <i class="fas fa-plus mr-2"></i>
-                    Tambah Lowongan
-
-                </a>
-
-            </div>
-
-        </div>
-
         {{-- STATISTIK --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-
-            <div class="stat-card">
-                <p class="text-sm text-slate-500">
-                    Total Lowongan
-                </p>
-
-                <h2 class="mt-2 text-3xl font-extrabold text-slate-800">
-                    {{ $totalLowongan }}
-                </h2>
-            </div>
-
-            <div class="stat-card">
-                <p class="text-sm text-slate-500">
-                    Lowongan Dibuka
-                </p>
-
-                <h2 class="mt-2 text-3xl font-extrabold text-green-600">
-                    {{ $lowonganDibuka }}
-                </h2>
-            </div>
-
-            <div class="stat-card">
-                <p class="text-sm text-slate-500">
-                    Lowongan Ditutup
-                </p>
-
-                <h2 class="mt-2 text-3xl font-extrabold text-red-600">
-                    {{ $lowonganDitutup }}
-                </h2>
-            </div>
-
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <x-stat-card color="blue" icon="fa-briefcase" :value="$totalLowongan" label="Total Lowongan" />
+            <x-stat-card color="green" icon="fa-check-circle" :value="$lowonganDibuka" label="Lowongan Dibuka" />
+            <x-stat-card color="red" icon="fa-times-circle" :value="$lowonganDitutup" label="Lowongan Ditutup" />
         </div>
 
         {{-- FILTER --}}
@@ -282,10 +224,12 @@
                     </h2>
                 </div>
 
-                <span class="bg-white/10 px-3 py-1 rounded-full text-xs font-semibold">
-                    {{ $totalLowonganFilter }} Data
-                </span>
+                
 
+                <div class="table-actions">
+                    <span class="page-chip">{{ $totalLowonganFilter }} Data</span>
+                    <a href="{{ route('industri.lowongan.create') }}" class="page-btn"><i class="fas fa-plus"></i> Tambah Lowongan</a>
+                </div>
             </div>
 
             <div class="panel-body overflow-x-auto">

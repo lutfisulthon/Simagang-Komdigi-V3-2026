@@ -13,13 +13,6 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="monitoring-ajax" data-ajax-content>
 
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-3xl sm:text-4xl font-bold leading-tight mb-2">Monitoring Bulanan</h1>
-                    <p class="text-blue-100">Pantau dan kelola data peserta magang secara bulanan</p>
-                </div>
-            </div>
-
             <!-- Komposisi Peserta Magang: Aktif vs Alumni -->
             <div class="panel mb-8">
                 <div class="panel-header px-6 py-4">
@@ -239,84 +232,19 @@
             @php
                 $cardQuery = fn ($status) => array_merge(request()->except(['status', 'active_page', 'alumni_page']), ['status' => $status]);
             @endphp
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-
-                <!-- Card 1: Masuk -->
-                <a href="{{ route('admin.monitoring.index', $cardQuery('masuk')) }}"
-                    class="stat-card group block {{ $selectedStatus === 'masuk' ? 'ring-2 ring-blue-500' : '' }}" title="Klik untuk filter: Masuk bulan ini">
-                    <div class="p-6">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <p class="text-sm font-medium text-gray-600 mb-1">
-                                    Masuk {{ \Carbon\Carbon::parse($selectedMonth)->locale('id')->translatedFormat('F Y') }}
-                                </p>
-                                <h3 class="text-3xl font-bold text-gray-900">{{ $masukCount }}</h3>
-                            </div>
-                            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300">
-                                <i class="fas fa-user-plus text-white text-2xl"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="h-1 bg-gradient-to-r from-blue-500 to-blue-600"></div>
-                </a>
-
-                <!-- Card 2: Keluar (pakai filter "Akan Pelepasan": is_active masih true, tapi end_date jatuh bulan ini) -->
-                <a href="{{ route('admin.monitoring.index', $cardQuery('akan_pelepasan')) }}"
-                    class="stat-card group block {{ $selectedStatus === 'akan_pelepasan' ? 'ring-2 ring-red-500' : '' }}" title="Klik untuk filter: Akan Pelepasan bulan ini">
-                    <div class="p-6">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <p class="text-sm font-medium text-gray-600 mb-1">
-                                    Keluar {{ \Carbon\Carbon::parse($selectedMonth)->locale('id')->translatedFormat('F Y') }}
-                                </p>
-                                <h3 class="text-3xl font-bold text-gray-900">{{ $keluarCount }}</h3>
-                            </div>
-                            <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-rose-600 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300">
-                                <i class="fas fa-user-minus text-white text-2xl"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="h-1 bg-gradient-to-r from-red-500 to-rose-600"></div>
-                </a>
-
-                <!-- Card 3: Total Aktif -->
-                <a href="{{ route('admin.monitoring.index', $cardQuery('aktif')) }}"
-                    class="stat-card group block {{ $selectedStatus === 'aktif' ? 'ring-2 ring-green-500' : '' }}" title="Klik untuk filter: Aktif">
-                    <div class="p-6">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <p class="text-sm font-medium text-gray-600 mb-1">
-                                    Total Aktif {{ \Carbon\Carbon::parse($selectedMonth)->locale('id')->translatedFormat('F Y') }}
-                                </p>
-                                <h3 class="text-3xl font-bold text-gray-900">{{ $aktifCount }}</h3>
-                            </div>
-                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300">
-                                <i class="fas fa-users text-white text-2xl"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="h-1 bg-gradient-to-r from-green-500 to-emerald-600"></div>
-                </a>
-
-                <!-- Card 4: Pelepasan -->
-                <a href="{{ route('admin.monitoring.index', $cardQuery('pelepasan')) }}"
-                    class="stat-card group block {{ $selectedStatus === 'pelepasan' ? 'ring-2 ring-orange-500' : '' }}" title="Klik untuk filter: Pelepasan (Alumni) bulan ini">
-                    <div class="p-6">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <p class="text-sm font-medium text-gray-600 mb-1">
-                                    Pelepasan {{ \Carbon\Carbon::parse($selectedMonth)->locale('id')->translatedFormat('F Y') }}
-                                </p>
-                                <h3 class="text-3xl font-bold text-gray-900">{{ $internsPelepasan->count() }}</h3>
-                            </div>
-                            <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300">
-                                <i class="fas fa-graduation-cap text-white text-2xl"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="h-1 bg-gradient-to-r from-orange-500 to-orange-600"></div>
-                </a>
-
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <x-stat-card color="blue" icon="fa-user-plus" :value="$masukCount" :label="'Masuk ' . \Carbon\Carbon::parse($selectedMonth)->locale('id')->translatedFormat('F Y')"
+                    :href="route('admin.monitoring.index', $cardQuery('masuk'))" title="Klik untuk filter: Masuk bulan ini"
+                    class="{{ $selectedStatus === 'masuk' ? 'is-active' : '' }}" />
+                <x-stat-card color="red" icon="fa-user-minus" :value="$keluarCount" :label="'Keluar ' . \Carbon\Carbon::parse($selectedMonth)->locale('id')->translatedFormat('F Y')"
+                    :href="route('admin.monitoring.index', $cardQuery('akan_pelepasan'))" title="Klik untuk filter: Akan Pelepasan bulan ini"
+                    class="{{ $selectedStatus === 'akan_pelepasan' ? 'is-active' : '' }}" />
+                <x-stat-card color="green" icon="fa-users" :value="$aktifCount" :label="'Total Aktif ' . \Carbon\Carbon::parse($selectedMonth)->locale('id')->translatedFormat('F Y')"
+                    :href="route('admin.monitoring.index', $cardQuery('aktif'))" title="Klik untuk filter: Aktif"
+                    class="{{ $selectedStatus === 'aktif' ? 'is-active' : '' }}" />
+                <x-stat-card color="orange" icon="fa-graduation-cap" :value="$internsPelepasan->count()" :label="'Pelepasan ' . \Carbon\Carbon::parse($selectedMonth)->locale('id')->translatedFormat('F Y')"
+                    :href="route('admin.monitoring.index', $cardQuery('pelepasan'))" title="Klik untuk filter: Pelepasan (Alumni) bulan ini"
+                    class="{{ $selectedStatus === 'pelepasan' ? 'is-active' : '' }}" />
             </div>
 
             <!-- Filtered Results Table -->
@@ -490,10 +418,10 @@
 
             <!-- Data Alumni -->
             <div class="panel mb-8">
-                <div class="bg-gradient-to-r from-gray-600 to-gray-800 px-6 py-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-xl font-bold text-white flex items-center">
-                            <i class="fas fa-user-graduate mr-3"></i>
+                <div class="panel-header">
+                    <div class="flex items-center justify-between w-full gap-3">
+                        <h2 class="flex items-center gap-3">
+                            <i class="fas fa-user-graduate"></i>
                             Data Alumni
                         </h2>
                         <form method="GET" action="{{ route('admin.monitoring.export') }}">
@@ -504,8 +432,8 @@
                             <input type="hidden" name="team_id"     value="{{ request('team_id') }}">
                             <input type="hidden" name="search"      value="{{ request('search') }}">
                             <button type="submit"
-                                class="bg-white text-gray-800 hover:bg-gray-100 font-semibold py-2 px-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap">
-                                <i class="fas fa-download mr-2"></i>Export Alumni
+                                class="page-btn whitespace-nowrap">
+                                <i class="fas fa-download"></i>Export Alumni
                             </button>
                         </form>
                     </div>
@@ -603,9 +531,9 @@
 
                 <!-- Top Institutions All Time -->
                 <div class="panel">
-                    <div class="bg-gradient-to-r from-yellow-500 to-orange-500 px-6 py-4">
-                        <h2 class="text-xl font-bold text-white flex items-center">
-                            <i class="fas fa-trophy mr-3"></i>
+                    <div class="panel-header flex items-center">
+                        <i class="fas fa-trophy text-yellow-400"></i>
+                        <h2>
                             Top 10 Institusi (Semua Waktu)
                         </h2>
                     </div>

@@ -10,68 +10,9 @@
 <div class="dash-bg py-8">
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
-    {{-- ── PROFILE HEADER ── --}}
-    <div class="profile-strip anim-1">
-        <div class="px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-
-            {{-- Foto peserta ── --}}
-            @if($intern->photo_path)
-                <div style="background:linear-gradient(135deg,#60a5fa,#818cf8);padding:3px;border-radius:9999px;display:inline-flex;flex-shrink:0;">
-                    <img src="{{ url('storage/'.$intern->photo_path) }}"
-                        alt="{{ $intern->name }}"
-                        style="width:80px;height:80px;border-radius:9999px;object-fit:cover;" loading="lazy" decoding="async">
-                </div>
-            @else
-                <div style="background:linear-gradient(135deg,#60a5fa,#818cf8);padding:3px;border-radius:9999px;display:inline-flex;flex-shrink:0;">
-                    <div style="background:linear-gradient(135deg,#3b82f6,#6366f1);border-radius:9999px;width:80px;height:80px;display:flex;align-items:center;justify-content:center;">
-                        <span style="font-size:2rem;font-weight:800;color:#fff;">
-                            {{ strtoupper(substr($intern->name, 0, 1)) }}
-                        </span>
-                    </div>
-                </div>
-            @endif
-
-            {{-- Identity ── --}}
-            <div class="flex-1 text-center sm:text-left">
-                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
-                    <h1 class="text-xl font-bold text-white">{{ $intern->name }}</h1>
-                    @if($intern->is_active)
-                        <span style="background:rgba(34,197,94,0.2);color:#86efac;border:1px solid rgba(134,239,172,0.3);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;">
-                            <i class="fas fa-circle text-xs mr-1"></i>Aktif
-                        </span>
-                    @else
-                        <span style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(252,165,165,0.3);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;">
-                            <i class="fas fa-circle text-xs mr-1"></i>Tidak Aktif
-                        </span>
-                    @endif
-                </div>
-                <p class="text-blue-200 font-semibold text-sm">{{ $intern->institution }}</p>
-                <p class="text-blue-300 text-xs mt-1">
-                    <i class="fas fa-graduation-cap mr-1"></i>{{ $intern->education_level }} · {{ $intern->major ?? 'Jurusan tidak diisi' }}
-                    &nbsp;·&nbsp;
-                    <i class="fas fa-calendar-alt mr-1"></i>
-                    {{ $intern->start_date->locale('id')->translatedFormat('d F Y') }} – {{ $intern->end_date->locale('id')->translatedFormat('d F Y') }}
-                </p>
-                @if($intern->teamRelation || $intern->team)
-                    <p class="text-blue-300 text-xs mt-1">
-                        <i class="fas fa-layer-group mr-1"></i>
-                        Tim: {{ $intern->teamRelation?->name ?? $intern->team }}
-                    </p>
-                @endif
-            </div>
-
-            {{-- Actions ── --}}
-            <div class="flex-shrink-0 flex flex-col sm:flex-row gap-2">
-                <a href="{{ route('admin.intern.edit', $intern) }}" class="edit-btn">
-                    <i class="fas fa-edit text-xs"></i>
-                    Edit Data
-                </a>
-                <a href="{{ route('admin.intern.index') }}" class="edit-btn">
-                    <i class="fas fa-arrow-left text-xs"></i>
-                    Kembali
-                </a>
-            </div>
-        </div>
+    <div class="page-actions">
+        <a href="{{ route('admin.intern.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+        <a href="{{ route('admin.intern.edit', $intern) }}" class="page-btn"><i class="fas fa-edit"></i> Edit Data</a>
     </div>
 
     {{-- ── STAT TILES ── --}}
@@ -137,6 +78,11 @@
                         <p>Data diri peserta</p>
                     </div>
                 </div>
+
+                @if ($intern->photo_path)
+                    <img src="{{ url('storage/' . $intern->photo_path) }}" alt="{{ $intern->name }}"
+                        style="width:72px;height:72px;border-radius:9999px;object-fit:cover;margin-bottom:12px;" loading="lazy" decoding="async">
+                @endif
 
                 <div class="info-item">
                     <p class="info-label">Nama Lengkap</p>

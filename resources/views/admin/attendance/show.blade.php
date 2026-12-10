@@ -51,13 +51,6 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl mx-auto">
 
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 p-6">
-                    <h1 class="hero-title text-3xl font-bold">Detail Absensi</h1>
-                    <p class="text-blue-100 text-sm">Informasi kehadiran anak magang</p>
-                </div>
-            </div>
-
             <div class="panel p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
                     <div>

@@ -9,26 +9,17 @@
 @section('content')
     <div class="dash-bg min-h-screen py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Hero Strip -->
-            <div class="hero-strip">
-                <h1><i class="fas fa-user-circle mr-3" style="font-size: 2rem;"></i>Profile Institusi</h1>
-                <p>Kelola informasi profil institusi Anda</p>
-            </div>
-
             <!-- Action Buttons -->
-            <div class="action-buttons mb-6">
-                <a href="{{ route('institusi.dashboard') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i>Kembali ke Dashboard
-                </a>
-                <a href="{{ route('institusi.profile.edit') }}" class="btn btn-primary">
-                    <i class="fas fa-edit"></i>Edit Profile
-                </a>
+            <div class="page-actions">
+                <a href="{{ route('institusi.dashboard') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="{{ route('institusi.profile.edit') }}" class="page-btn"><i class="fas fa-edit"></i> Edit Profil</a>
             </div>
 
             <!-- Profile Info Panel -->
             <div class="panel">
-                <div class="panel-header">
-                    <i class="fas fa-building"></i>Informasi Institusi
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-building"></i>
+                    <h2>Informasi Institusi</h2>
                 </div>
                 <div class="panel-body">
                     <div class="info-row">

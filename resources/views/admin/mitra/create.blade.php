@@ -8,16 +8,6 @@
     <div class="max-w-5xl mx-auto bg-white rounded-3xl shadow-sm overflow-hidden"
          x-data="{ jenis: '{{ old('jenis_mitra', 'institusi') }}' }">
 
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-7 py-5 text-white">
-            <h1 class="text-2xl font-extrabold flex items-center gap-3">
-                <i class="fas fa-handshake"></i>
-                Tambah Mitra
-            </h1>
-            <p class="text-blue-100 mt-1">
-                Tambahkan admin institusi atau admin industri
-            </p>
-        </div>
-
         <form method="POST" action="{{ route('admin.mitra.store') }}" class="p-8">
             @csrf
 

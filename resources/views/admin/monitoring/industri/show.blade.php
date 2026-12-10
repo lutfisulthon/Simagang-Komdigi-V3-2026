@@ -257,54 +257,21 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto space-y-6">
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        {{-- Breadcrumb --}}
-                        <div class="flex items-center gap-2 mb-3">
-                            <a href="{{ route('admin.monitoring.industri.index') }}"
-                               class="text-blue-200 hover:text-white text-sm font-medium transition-colors">
-                                <i class="fas fa-building mr-1"></i>Monitoring Industri
-                            </a>
-                            <i class="fas fa-chevron-right text-blue-300 text-xs"></i>
-                            <span class="text-white text-sm font-semibold">{{ $industri->nama_industri }}</span>
-                        </div>
-                        <h1 class="hero-title text-4xl font-bold mb-1">{{ $industri->nama_industri }}</h1>
-                        @if($industri->alamat)
-                            <p class="text-blue-100 text-sm">
-                                <i class="fas fa-map-marker-alt mr-1"></i>{{ $industri->alamat }}
-                            </p>
-                        @endif
-                    </div>
-
-                    {{-- Stat summary --}}
-                    <div class="flex gap-3 flex-shrink-0">
-                        <div class="text-center px-4 py-3 rounded-xl"
-                             style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);">
-                            <p class="text-2xl font-bold text-white">{{ $stats['total'] }}</p>
-                            <p class="text-blue-200 text-xs font-semibold mt-0.5">Total</p>
-                        </div>
-                        <div class="text-center px-4 py-3 rounded-xl"
-                             style="background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.25);">
-                            <p class="text-2xl font-bold text-green-300">{{ $stats['active'] }}</p>
-                            <p class="text-green-200 text-xs font-semibold mt-0.5">Aktif</p>
-                        </div>
-                        <div class="text-center px-4 py-3 rounded-xl"
-                             style="background:rgba(251,146,60,0.15);border:1px solid rgba(251,146,60,0.25);">
-                            <p class="text-2xl font-bold text-orange-300">{{ $stats['alumni'] }}</p>
-                            <p class="text-orange-200 text-xs font-semibold mt-0.5">Alumni</p>
-                        </div>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('admin.monitoring.industri.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Monitoring Industri</a>
+                @if ($industri->alamat)
+                    <span class="page-chip"><i class="fas fa-map-marker-alt"></i> {{ $industri->alamat }}</span>
+                @endif
+                <span class="page-chip">Total: {{ $stats['total'] }}</span>
+                <span class="page-chip">Aktif: {{ $stats['active'] }}</span>
+                <span class="page-chip">Alumni: {{ $stats['alumni'] }}</span>
             </div>
 
             {{-- ── FILTER PANEL ── --}}
             <div class="panel mb-6">
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-filter mr-3"></i>Filter Data
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-filter"></i>
+                    <h2>Filter Data</h2>
                 </div>
                 <form method="GET"
                       action="{{ route('admin.monitoring.industri.show', $industri) }}"
@@ -337,11 +304,10 @@
 
             {{-- ── TABEL PESERTA ── --}}
             <div class="panel overflow-hidden">
-                <div class="panel-header-blue flex items-center justify-between">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-users mr-3"></i>Daftar Peserta Magang
-                    </h2>
-                    <span class="count-badge">{{ $interns->total() }} peserta</span>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-users"></i>
+                    <h2>Daftar Peserta Magang</h2>
+                    <div class="table-actions"><span class="count-badge">{{ $interns->total() }} peserta</span></div>
                 </div>
                 <div class="p-6">
                     <div class="table-responsive" style="overflow-x:auto;overflow-y:auto;max-height:600px;">

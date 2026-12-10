@@ -86,99 +86,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <div class="mdash py-7">
     <div class="mdash-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mdash-sec" data-dm-native style="display:flex;flex-direction:column;gap:20px;">
-
-            {{-- ── HERO PROFILE BANNER ── --}}
-            <div class="m-hero a1">
-                <div class="m-hero__avatar">
-                    @if($intern->photo_path)
-                        <img src="{{ url('storage/'.$intern->photo_path) }}" alt="{{ $intern->name }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
-                    @else
-                        <i class="fas fa-user-graduate"></i>
-                    @endif
-                </div>
-
-                <div class="m-hero__main">
-                    <span class="m-chip">
-                        <i class="fas fa-circle {{ $cekaktif ? 'text-green-500' : 'text-slate-400' }}"></i>
-                        {{ $cekaktif ? 'Anak Magang Aktif' : 'Status: Non-Aktif' }}
-                    </span>
-                    <h1>{{ $intern->name }}</h1>
-                    <p>
-                        <strong>{{ $intern->institution }}</strong> &mdash; {{ $intern->education_level }} &bull; {{ $intern->major }}
-                    </p>
-                    <p style="margin-top:4px;font-size:12.5px;">
-                        Periode: <strong>{{ $intern->start_date ? $intern->start_date->format('d M Y') : '-' }}</strong> s/d <strong>{{ $intern->end_date ? $intern->end_date->format('d M Y') : '-' }}</strong>
-                    </p>
-
-                    @if($certificate && ($certificate->issue_date->isToday() || $certificate->issue_date->isPast()))
-                        <div style="margin-top:10px;">
-                            <a href="{{ route('intern.certificates.print', $certificate->id) }}" target="_blank" class="m-chip" style="background:#fef3c7;color:#b45309;border-color:#fde68a;">
-                                <i class="fas fa-award" style="color:#d97706;font-size:10px;"></i>
-                                Unduh Sertifikat Magang
-                            </a>
-                        </div>
-                    @endif
-                </div>
-
-                <div class="m-meter">
-                    <small>Tingkat Kehadiran</small>
-                    <b class="mono">{{ $pctHadir }}<span>%</span></b>
-                    <em>{{ $totalHadir }} dari {{ $totalAbsen }} hari tercatat</em>
-                    <div class="m-bar"><div id="hero-bar"></div></div>
-                </div>
+        {{-- Tanpa banner profil: identitas & periode ada di kartu "Informasi Bimbingan"; persentase hadir di kartu ringkasan. --}}
+        @if($certificate && ($certificate->issue_date->isToday() || $certificate->issue_date->isPast()))
+            <div class="page-actions a1">
+                <a href="{{ route('intern.certificates.print', $certificate->id) }}" target="_blank" class="page-btn page-btn--warn"><i class="fas fa-award"></i> Unduh Sertifikat Magang</a>
             </div>
+        @endif
 
-            {{-- ── STAT TILES (6 METRICS) ── --}}
-            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 a2">
-                <div class="m-tile tone-green">
-                    <div class="m-tile__ico"><i class="fas fa-calendar-check"></i></div>
-                    <div class="m-tile__num">{{ $totalHadir }}</div>
-                    <div class="m-tile__lbl">Hadir</div>
-                    <div class="m-tile__note">{{ $pctHadir }}% kehadiran</div>
-                    <div class="att-bar-track"><div class="att-bar-fill" data-width="{{ $pctHadir }}"></div></div>
-                </div>
-
-                <div class="m-tile tone-amber">
-                    <div class="m-tile__ico"><i class="fas fa-clipboard-question"></i></div>
-                    <div class="m-tile__num">{{ $totalIzin }}</div>
-                    <div class="m-tile__lbl">Izin</div>
-                    <div class="m-tile__note">{{ $pctIzin }}% dari total</div>
-                    <div class="att-bar-track"><div class="att-bar-fill" data-width="{{ $pctIzin }}"></div></div>
-                </div>
-
-                <div class="m-tile tone-rose">
-                    <div class="m-tile__ico"><i class="fas fa-notes-medical"></i></div>
-                    <div class="m-tile__num">{{ $totalSakit }}</div>
-                    <div class="m-tile__lbl">Sakit</div>
-                    <div class="m-tile__note">{{ $pctSakit }}% dari total</div>
-                    <div class="att-bar-track"><div class="att-bar-fill" data-width="{{ $pctSakit }}"></div></div>
-                </div>
-
-                <div class="m-tile tone-slate">
-                    <div class="m-tile__ico"><i class="fas fa-user-xmark"></i></div>
-                    <div class="m-tile__num">{{ $totalTidakHadir }}</div>
-                    <div class="m-tile__lbl">Tidak Hadir</div>
-                    <div class="m-tile__note">{{ $pctAlfa }}% dari total</div>
-                    <div class="att-bar-track"><div class="att-bar-fill" data-width="{{ $pctAlfa }}"></div></div>
-                </div>
-
-                <div class="m-tile tone-teal">
-                    <div class="m-tile__ico"><i class="fas fa-file-signature"></i></div>
-                    <div class="m-tile__num" style="font-size:1.25rem;">{{ $hasFinalReport ? 'Sudah' : 'Belum' }}</div>
-                    <div class="m-tile__lbl">Laporan Akhir</div>
-                    <div class="m-tile__note">{{ $hasFinalReport ? 'Terkirim' : 'Belum diunggah' }}</div>
-                    <div class="att-bar-track"><div class="att-bar-fill" data-width="{{ $hasFinalReport ? 100 : 0 }}"></div></div>
-                </div>
-
-                <div class="m-tile tone-violet">
-                    <div class="m-tile__ico"><i class="fas fa-award"></i></div>
-                    <div class="m-tile__num">{{ $microSkillApproved }}<span style="font-size:1rem;font-weight:600;opacity:.65;">/{{ $microSkillTotal }}</span></div>
-                    <div class="m-tile__lbl">Mikro Skill</div>
-                    <div class="m-tile__note">{{ $microPct }}% terselesaikan</div>
-                    <div class="att-bar-track"><div class="att-bar-fill" data-width="{{ $microPct }}"></div></div>
-                </div>
-            </div>
+        {{-- ── RINGKASAN (di luar area native agar ikut mode gelap umum) ── --}}
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 a2" style="margin:0 0 20px;">
+            <x-stat-card color="green" icon="fa-calendar-check" :value="$totalHadir" label="Hadir" :hint="$pctHadir . '% kehadiran'" />
+            <x-stat-card color="amber" icon="fa-clipboard-question" :value="$totalIzin" label="Izin" :hint="$pctIzin . '% dari total'" />
+            <x-stat-card color="red" icon="fa-notes-medical" :value="$totalSakit" label="Sakit" :hint="$pctSakit . '% dari total'" />
+            <x-stat-card color="slate" icon="fa-user-xmark" :value="$totalTidakHadir" label="Tidak Hadir" :hint="$pctAlfa . '% dari total'" />
+            <x-stat-card color="teal" icon="fa-file-signature" :value="$hasFinalReport ? 'Sudah' : 'Belum'" label="Laporan Akhir" :hint="$hasFinalReport ? 'Terkirim' : 'Belum diunggah'" />
+            <x-stat-card color="purple" icon="fa-award" label="Mikro Skill" :hint="$microPct . '% terselesaikan'">{{ $microSkillApproved }}<small>/{{ $microSkillTotal }}</small></x-stat-card>
         </div>
 
             {{-- ── WORKSPACE INTEGRATION (di luar area native agar ikut mode gelap otomatis) ── --}}
@@ -739,10 +661,34 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="m-ico tone-violet"><i class="fas fa-id-badge"></i></div>
                             <div>
                                 <h2 class="m-card__title">Informasi Bimbingan</h2>
-                                <p class="m-sub">Mentor lapangan & penempatan divisi</p>
+                                <p class="m-sub">Status, periode, mentor & penempatan</p>
                             </div>
                         </div>
                         <div class="m-card__body space-y-3">
+                            <div class="p-3 rounded-xl border border-slate-100 dark:border-slate-800" style="background:var(--row);">
+                                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Status</div>
+                                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                    <i class="fas fa-circle {{ $cekaktif ? 'text-green-500' : 'text-slate-400' }}"></i>
+                                    {{ $cekaktif ? 'Anak Magang Aktif' : 'Non-Aktif' }}
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-xl border border-slate-100 dark:border-slate-800" style="background:var(--row);">
+                                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Institusi</div>
+                                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                    <i class="fas fa-university text-blue-500"></i>
+                                    {{ $intern->institution }} &mdash; {{ $intern->education_level }} &bull; {{ $intern->major }}
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-xl border border-slate-100 dark:border-slate-800" style="background:var(--row);">
+                                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Periode Magang</div>
+                                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                    <i class="fas fa-calendar-alt text-amber-500"></i>
+                                    {{ $intern->start_date ? $intern->start_date->format('d M Y') : '-' }} s/d {{ $intern->end_date ? $intern->end_date->format('d M Y') : '-' }}
+                                </div>
+                            </div>
+
                             <div class="p-3 rounded-xl border border-slate-100 dark:border-slate-800" style="background:var(--row);">
                                 <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Mentor Pembimbing</div>
                                 <div class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">

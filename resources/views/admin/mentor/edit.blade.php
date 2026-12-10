@@ -358,27 +358,15 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl mx-auto space-y-6">
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-4xl font-bold mb-1">Edit Mentor</h1>
-                        <p class="text-blue-100">Perbarui informasi mentor di sini</p>
-                    </div>
-                    <div class="flex-shrink-0">
-                        <a href="{{ route('admin.mentor.index') }}" class="btn-back">
-                            <i class="fas fa-arrow-left text-sm"></i>
-                            Kembali
-                        </a>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('admin.mentor.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             {{-- ── FORM PANEL ── --}}
             <div class="panel">
-                <div class="panel-header-blue flex items-center gap-3">
-                    <i class="fas fa-user-edit text-white text-lg"></i>
-                    <h2 class="text-xl font-bold text-white">Formulir Edit Mentor</h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-user-edit"></i>
+                    <h2>Formulir Edit Mentor</h2>
                 </div>
 
                 <form id="edit-mentor-form" method="POST" action="{{ route('admin.mentor.update', $mentor) }}">

@@ -32,46 +32,12 @@
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
     {{-- ── PROFILE HEADER ────────────────────────── --}}
-    <div class="profile-strip rounded-2xl shadow-xl anim-1">
-        <div class="px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-
-            {{-- Avatar --}}
-            <div class="avatar-ring flex-shrink-0">
-                <div class="avatar-inner">
-                    <i class="fas fa-building text-2xl text-white"></i>
-                </div>
-            </div>
-
-            {{-- Identity --}}
-            <div class="flex-1 text-center sm:text-left">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-1">
-                    <h1 class="text-xl font-bold text-white">{{ $institusi->user->name }}</h1>
-                    {{-- <span class="status-badge badge-active self-center">
-                        <span class="dot-pulse dot-green" style="width:7px;height:7px;"></span>
-                        Aktif
-                    </span> --}}
-                </div>
-                <p class="text-blue-200 font-semibold text-base">{{ $institusi->nama_institusi }}</p>
-                @if ($institusi->jenis_institusi === 'kampus')
-                    <p class="text-blue-300 text-sm mt-1">
-                        <i class="fas fa-graduation-cap mr-1"></i>
-                        {{ $institusi->fakultas }} &mdash; {{ $institusi->departemen }}
-                    </p>
-                @else
-                    <p class="text-blue-300 text-sm mt-1">
-                        <i class="fas fa-briefcase mr-1"></i>
-                        {{ ucfirst($institusi->jenis_institusi) }}
-                    </p>
-                @endif
-            </div>
-
-            {{-- Summary right --}}
-            <div class="flex-shrink-0 text-center sm:text-right">
-                <p class="text-blue-200 text-xs font-semibold uppercase tracking-widest mb-1">Total Pengajuan</p>
-                <p class="text-5xl font-extrabold text-white mono">{{ $totalPengajuan }}</p>
-                <p class="text-blue-300 text-xs mt-1">Keseluruhan data</p>
-            </div>
-        </div>
+    {{-- Ringkasan pengajuan (pengganti banner profil; identitas institusi ada di kartu "Informasi Akun") --}}
+    <div class="flex flex-wrap gap-4 anim-1">
+        <x-stat-card color="blue" icon="fa-paper-plane" :value="$totalPengajuan" label="Total Pengajuan" />
+        <x-stat-card color="amber" icon="fa-clock" :value="$pengajuanPending" label="Pending" />
+        <x-stat-card color="green" icon="fa-circle-check" :value="$pengajuanApproved" label="Disetujui" />
+        <x-stat-card color="red" icon="fa-circle-xmark" :value="$pengajuanRejected" label="Ditolak" />
     </div>
 
     {{-- ── MAIN GRID ──────────────────────────────── --}}
@@ -277,6 +243,11 @@
             <div class="panel anim-4">
                 <p class="section-label">Informasi Akun</p>
                 <div class="space-y-3">
+                    <div>
+                        <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Nama Institusi</p>
+                        <p class="text-sm font-medium text-gray-700">{{ $institusi->nama_institusi }}</p>
+                    </div>
+                    <div class="divider"></div>
 
                     <div>
                         <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Email</p>

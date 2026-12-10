@@ -9,67 +9,13 @@
 @section('content')
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div class="hero-strip px-6 py-7 sm:px-8 sm:py-8">
-                <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl text-white">
-                        <p class="text-xs sm:text-sm uppercase tracking-[0.3em] text-blue-100/80">Institusi Dashboard</p>
-                        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Monitoring Peserta Magang</h1>
-                        <p class="mt-3 text-sm sm:text-base text-blue-100/90">Kelola dan pantau perkembangan peserta magang.</p>
-                    </div>
-
-                    <div class="bg-white/10 border border-white/10 rounded-2xl px-4 py-4 text-white shadow-sm backdrop-blur-sm">
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
-                                <i class="fas fa-users"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs uppercase tracking-[0.25em] text-blue-100/80">Data</p>
-                                <p class="text-base font-bold">{{ $interns->count() }} Peserta Magang</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
-                <a href="{{ route('institusi.attendance.index') }}" class="stat-tile tile-blue group">
-                    <div class="flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Absensi</p>
-                            <h3 class="mt-2 text-xl font-extrabold text-slate-900">Monitoring Kehadiran</h3>
-                        </div>
-                        <div class="tile-icon bg-gradient-to-br from-blue-500 to-blue-700 group-hover:rotate-12 transition-transform duration-300">
-                            <i class="fas fa-clipboard-check"></i>
-                        </div>
-                    </div>
-                    <p class="text-sm text-slate-500">Lihat dan kelola data kehadiran peserta magang.</p>
-                </a>
-
-                <a href="{{ route('institusi.logbook.index') }}" class="stat-tile tile-green group">
-                    <div class="flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Logbook</p>
-                            <h3 class="mt-2 text-xl font-extrabold text-slate-900">Catatan Harian</h3>
-                        </div>
-                        <div class="tile-icon bg-gradient-to-br from-green-500 to-emerald-700 group-hover:rotate-12 transition-transform duration-300">
-                            <i class="fas fa-book"></i>
-                        </div>
-                    </div>
-                    <p class="text-sm text-slate-500">Pantau catatan harian dan aktivitas.</p>
-                </a>
-
-                <a href="{{ route('institusi.certificate.index') }}" class="stat-tile tile-purple group sm:col-span-2 md:col-span-1">
-                    <div class="flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Nilai</p>
-                            <h3 class="mt-2 text-xl font-extrabold text-slate-900">Sertifikat & Nilai</h3>
-                        </div>
-                        <div class="tile-icon bg-gradient-to-br from-purple-500 to-fuchsia-700 group-hover:rotate-12 transition-transform duration-300">
-                            <i class="fas fa-certificate"></i>
-                        </div>
-                    </div>
-                    <p class="text-sm text-slate-500">Lihat nilai laporan dan sertifikat peserta magang.</p>
-                </a>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <x-stat-card color="blue" icon="fa-clipboard-check" value="Monitoring Kehadiran" label="Absensi"
+                    hint="Lihat dan kelola data kehadiran peserta magang." :href="route('institusi.attendance.index')" class="kcard--link" />
+                <x-stat-card color="green" icon="fa-book" value="Catatan Harian" label="Logbook"
+                    hint="Pantau catatan harian dan aktivitas." :href="route('institusi.logbook.index')" class="kcard--link" />
+                <x-stat-card color="purple" icon="fa-certificate" value="Sertifikat & Nilai" label="Nilai"
+                    hint="Lihat nilai laporan dan sertifikat peserta magang." :href="route('institusi.certificate.index')" class="kcard--link sm:col-span-2 md:col-span-1" />
             </div>
 
             <div class="panel">
@@ -113,6 +59,9 @@
                 <div class="panel-header">
                     <i class="fas fa-table text-blue-200 text-base"></i>
                     <h2>Data Peserta Magang</h2>
+                    <div class="table-actions">
+                        <span class="page-chip"><i class="fas fa-users"></i> {{ $interns->count() }} Peserta Magang</span>
+                    </div>
                 </div>
                 <div class="panel-body">
                     <div class="table-wrap">

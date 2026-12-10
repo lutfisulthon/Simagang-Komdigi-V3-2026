@@ -3,43 +3,25 @@
 @section('title', 'Penilaian Sertifikat Magang - Sistem Magang')
 
 @section('content')
-    <div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 py-8">
+    <div class="dash-bg py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h1
-                        class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-                        {{ $mode === 'edit' ? 'Edit Penilaian Sertifikat' : 'Penilaian Sertifikat Magang' }}
-                    </h1>
-                    <p class="text-sm sm:text-base text-gray-600">Berikan penilaian untuk penerbitan sertifikat magang</p>
-                </div>
-                <a href="{{ route('mentor.report.index') }}"
-                    class="inline-flex items-center px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-500 text-white font-semibold rounded-xl hover:bg-gray-600 shadow-md hover:shadow-lg transition-all duration-300 text-sm sm:text-base whitespace-nowrap">
-                    <i class="fas fa-arrow-left mr-2"></i>
-                    Kembali
-                </a>
+            <div class="page-actions">
+                <a href="{{ route('mentor.report.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-md border border-blue-100 overflow-hidden">
+            <div class="panel overflow-hidden">
 
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-4 sm:px-6 py-4 sm:py-6">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-                        @if ($selectedIntern && $selectedIntern->photo_path)
-                            <img src="{{ url('storage/' . $selectedIntern->photo_path) }}"
-                                class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover object-center border-3 border-white shadow-lg flex-shrink-0 aspect-square"
-                                alt="{{ $selectedIntern->name }}" />
-                        @else
-                            <div
-                                class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white flex items-center justify-center shadow-lg flex-shrink-0 aspect-square">
-                                <i class="fas fa-user text-blue-600 text-lg sm:text-xl"></i>
-                            </div>
-                        @endif
-                        <div class="text-white flex-1 min-w-0">
-                            <h2 class="text-lg sm:text-xl font-bold truncate">
-                                {{ $selectedIntern ? $selectedIntern->name : 'Tidak ada' }}</h2>
-                            <p class="text-blue-100 text-xs sm:text-sm">Penilaian untuk Sertifikat Magang</p>
-                        </div>
+                <div class="panel-header flex items-center">
+                    @if ($selectedIntern && $selectedIntern->photo_path)
+                        <img src="{{ url('storage/' . $selectedIntern->photo_path) }}"
+                            class="w-11 h-11 rounded-full object-cover object-center flex-shrink-0" alt="{{ $selectedIntern->name }}" />
+                    @else
+                        <span class="w-11 h-11 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-user"></i></span>
+                    @endif
+                    <div class="min-w-0">
+                        <h2 class="truncate">{{ $selectedIntern ? $selectedIntern->name : 'Tidak ada' }}</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ $mode === 'edit' ? 'Edit penilaian sertifikat magang' : 'Penilaian untuk sertifikat magang' }}</p>
                     </div>
                 </div>
 
@@ -211,15 +193,10 @@
                                 </a>
                             @endif
 
-                            <a href="{{ route('mentor.report.index') }}"
-                                class="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-500 text-white font-semibold rounded-xl hover:bg-gray-600 shadow-md hover:shadow-lg transition-all duration-300 text-sm sm:text-base">
-                                <i class="fas fa-times mr-2"></i>
-                                Batal
-                            </a>
+                            <a href="{{ route('mentor.report.index') }}" class="page-back"><i class="fas fa-times"></i> Batal</a>
 
-                            <button type="submit"
-                                class="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all duration-300 text-sm sm:text-base">
-                                <i class="fas fa-save mr-2"></i>
+                            <button type="submit" class="page-btn">
+                                <i class="fas fa-save"></i>
                                 {{ $mode === 'edit' ? 'Update Nilai' : 'Simpan Nilai' }}
                             </button>
                         </div>
@@ -227,7 +204,7 @@
                 </div>
             </div>
 
-            <div class="mt-6 bg-white rounded-xl shadow-md border border-blue-100 p-4 sm:p-6">
+            <div class="mt-6 panel p-4 sm:p-6">
                 <div class="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
                     <div
                         class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">

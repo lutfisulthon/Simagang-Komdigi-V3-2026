@@ -15,13 +15,6 @@
             background: #f1f5ff;
         }
 
-        .logbook-hero {
-            background: linear-gradient(110deg, #0f2878 0%, #2d3ecb 55%, #4f46e5 100%);
-            border-radius: 20px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(20, 40, 120, 0.16);
-        }
 
         .panel-shell {
             background: #fff;
@@ -69,96 +62,26 @@
             border: 1.5px solid #dbeafe;
         }
 
-        .action-button.success {
-            background: linear-gradient(135deg, #059669, #10b981);
-            color: #fff;
-            padding: 10px 14px;
-            border-radius: 12px;
-            border: none;
-            font-weight: 700;
-        }
     </style>
 @endpush
 
 @section('content')
     <div class="mentor-logbook-page py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            @if (!$logbook->approval_status || $logbook->approval_status === 'pending')
-                <div
-                    class="mb-6 sm:mb-8 px-5 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl shadow-sm">
-                    <div class="flex flex-col gap-4 sm:gap-0 sm:flex-row sm:items-start sm:justify-between">
-                        <div class="flex gap-4">
-                            <div
-                                class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-600 flex-shrink-0">
-                                <i class="fas fa-circle-exclamation text-lg"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="text-base sm:text-lg font-bold text-amber-900">Persetujuan Logbook</h3>
-                                <p class="mt-2 text-sm text-amber-800">
-                                    <strong>Aktivitas:</strong> {{ Str::limit($logbook->activity, 150, '...') }}
-                                </p>
-                                <p class="mt-1 text-xs text-amber-700">
-                                    <i class="fas fa-info-circle mr-1"></i> Silakan scroll ke bawah untuk review dan approve
-                                    logbook ini.
-                                </p>
-                            </div>
-                        </div>
-                        <a href="#approval-section"
-                            class="inline-flex items-center justify-center rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow transition hover:bg-amber-700 flex-shrink-0 mt-2 sm:mt-0">
-                            <i class="fas fa-check-double mr-2"></i> Setujui
-                        </a>
-                    </div>
-                </div>
-            @endif
-
-            <div class="mb-6 sm:mb-8">
-                <div class="logbook-hero px-5 sm:px-8 py-6 sm:py-8">
-                    <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                        <div class="max-w-2xl text-white">
-                            <p class="text-xs sm:text-sm uppercase tracking-[0.3em] text-blue-100/80">Mentor Dashboard</p>
-                            <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Detail Logbook</h1>
-                        </div>
-
-                        <div
-                            class="flex items-center gap-4 rounded-2xl bg-white/10 px-4 py-4 backdrop-blur-sm border border-white/10">
-                            @if ($logbook->intern->photo_path)
-                                <img src="{{ url('storage/' . $logbook->intern->photo_path) }}"
-                                    class="h-16 w-16 rounded-full object-cover object-center border-4 border-white shadow-lg flex-shrink-0"
-                                    alt="{{ $logbook->intern->name }}" loading="lazy" decoding="async" />
-                            @else
-                                <div
-                                    class="h-16 w-16 rounded-full bg-white flex items-center justify-center shadow-lg flex-shrink-0">
-                                    <i class="fas fa-user text-blue-600 text-2xl"></i>
-                                </div>
-                            @endif
-                            <div class="min-w-0 text-white">
-                                <h2 class="text-lg sm:text-xl font-bold truncate">{{ $logbook->intern->name }}</h2>
-                                <p class="mt-1 text-xs sm:text-sm text-blue-100 truncate">
-                                    {{ $logbook->intern->institution }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ url()->previous() }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="{{ route('mentor.logbook.index') }}" class="page-chip"><i class="fas fa-list"></i> Semua Logbook</a>
+                @if (!$logbook->approval_status || $logbook->approval_status === 'pending')
+                    <a href="#approval-section" class="page-btn page-btn--warn"><i class="fas fa-check-double"></i> Setujui</a>
+                @endif
             </div>
 
-            <div class="panel-shell">
-                <div class="border-b border-slate-100 bg-white px-5 sm:px-8 py-4 sm:py-5">
-                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                                <i class="fas fa-clipboard-list text-lg"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Logbook</p>
-                                <p class="text-base sm:text-lg font-bold text-slate-900">Detail catatan harian</p>
-                            </div>
-                        </div>
-
-                        <div
-                            class="soft-badge inline-flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700">
-                            <i class="fas fa-calendar-day text-blue-600"></i>
-                            <span>{{ \Carbon\Carbon::parse($logbook->date)->format('d M Y') }}</span>
-                        </div>
+            <div class="panel overflow-hidden">
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h2>Detail Logbook</h2>
+                    <div class="table-actions">
+                        <span class="page-chip"><i class="fas fa-calendar-day"></i> {{ \Carbon\Carbon::parse($logbook->date)->format('d M Y') }}</span>
                     </div>
                 </div>
 
@@ -312,27 +235,14 @@
                                     @enderror
 
                                     <div class="mt-4">
-                                        <button type="submit" name="status" value="approved"
-                                            class="action-button success">
-                                            <i class="fas fa-circle-check mr-2"></i> Approve</button>
+                                        <button type="submit" name="status" value="approved" class="page-btn page-btn--ok">
+                                            <i class="fas fa-circle-check"></i> Approve</button>
                                     </div>
                                 </form>
                             </div>
                         @endif
                     </div>
 
-                    <div
-                        class="lg:col-span-2 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                        <a href="{{ url()->previous() }}"
-                            class="inline-flex items-center justify-center rounded-2xl bg-slate-600 px-5 py-3 text-sm sm:text-base font-semibold text-white shadow-sm transition hover:bg-slate-700">
-                            <i class="fas fa-arrow-left mr-2"></i> Kembali
-                        </a>
-
-                        <a href="{{ route('mentor.logbook.index') }}"
-                            class="inline-flex items-center justify-center rounded-2xl bg-blue-600 px-5 py-3 text-sm sm:text-base font-semibold text-white shadow-sm transition hover:bg-blue-700">
-                            <i class="fas fa-list mr-2"></i> Lihat Semua Logbook
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>

@@ -10,65 +10,24 @@
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- ── HERO HEADER ── --}}
-            <div class="hero-strip shadow-xl a1">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5">
-
-                    {{-- Icon --}}
-                    <div style="background:rgba(255,255,255,0.15);border-radius:50%;padding:3px;flex-shrink:0;">
-                        <div
-                            style="width:72px;height:72px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                            <i class="fas fa-book-open text-white text-2xl"></i>
-                        </div>
-                    </div>
-
-                    {{-- Info --}}
-                    <div class="flex-1 text-center sm:text-left" style="min-width:0;">
-                        <h1 class="text-xl font-bold text-white mb-1 leading-snug" style="word-break:break-word;">
-                            {{ $micro->judul_micro }}
-                        </h1>
-                        <p class="text-blue-200 text-sm mb-2">
-                            Daftar peserta yang mengerjakan mikro skill ini
-                        </p>
-
-                        {{-- Link & breadcrumb --}}
-                        <div class="hero-actions">
-                            <a href="{{ route('mentor.microskill.index') }}"
-                                style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);color:#e0e7ff;font-size:12px;font-weight:600;padding:4px 14px;border-radius:999px;text-decoration:none;transition:background .2s;"
-                                onmouseover="this.style.background='rgba(255,255,255,0.25)'"
-                                onmouseout="this.style.background='rgba(255,255,255,0.15)'">
-                                <i class="fas fa-arrow-left" style="font-size:10px;"></i> Kembali
-                            </a>
-                            @if ($micro->link_micro)
-                                <a href="{{ $micro->link_micro }}" target="_blank"
-                                    style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);color:#e0e7ff;font-size:12px;font-weight:600;padding:4px 14px;border-radius:999px;text-decoration:none;transition:background .2s;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
-                                    onmouseover="this.style.background='rgba(255,255,255,0.25)'"
-                                    onmouseout="this.style.background='rgba(255,255,255,0.15)'">
-                                    <i class="fas fa-external-link-alt" style="font-size:10px;flex-shrink:0;"></i>
-                                    {{ $micro->link_micro }}
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Total count --}}
-                    <div class="text-center sm:text-right flex-shrink-0">
-                        <p class="text-blue-300 text-xs font-semibold uppercase tracking-widest mb-1">Total Peserta</p>
-                        <p class="text-5xl font-extrabold text-white mono">{{ $submissions->total() }}</p>
-                        <p class="text-blue-300 text-xs mt-0.5">pengerjaan tercatat</p>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('mentor.microskill.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                @if ($micro->link_micro)
+                    <a href="{{ $micro->link_micro }}" target="_blank" rel="noopener" class="page-chip"><i class="fas fa-external-link-alt"></i> Buka Kursus</a>
+                @endif
             </div>
 
             {{-- ── SUBMISSIONS TABLE ── --}}
             <div class="panel a2">
-                <div class="panel-header">
-                    <i class="fas fa-users text-blue-200 text-base"></i>
-                    <h2>Data Peserta</h2>
-                    <span
-                        style="margin-left:auto;background:rgba(255,255,255,0.15);color:#fff;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;">
-                        {{ $submissions->total() }} peserta
-                    </span>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-users"></i>
+                    <div class="min-w-0">
+                        <h2>Data Peserta</h2>
+                        <p class="text-xs text-slate-500 mt-0.5" style="word-break:break-word;">{{ $micro->judul_micro }}</p>
+                    </div>
+                    <div class="table-actions">
+                        <span class="page-chip"><i class="fas fa-user-check"></i> {{ $submissions->total() }} peserta</span>
+                    </div>
                 </div>
                 <div class="panel-body">
                     <p class="sec-label">Riwayat pengerjaan mikro skill</p>

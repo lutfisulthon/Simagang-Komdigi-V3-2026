@@ -11,30 +11,11 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         {{-- ── STAT TILES ────────────────────────────────── --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px;" class="a2">
-            <div class="stat-tile tile-green">
-                <span class="tile-ico"><i class="fas fa-circle-check"></i></span>
-                <p class="tile-value">{{ $reports->where('status', 'approved')->count() }}</p>
-                <p class="tile-label">Approved</p>
-            </div>
-
-            <div class="stat-tile tile-yellow">
-                <span class="tile-ico"><i class="fas fa-clock"></i></span>
-                <p class="tile-value">{{ $reports->where('status', 'pending')->count() }}</p>
-                <p class="tile-label">Pending</p>
-            </div>
-
-            <div class="stat-tile tile-red">
-                <span class="tile-ico"><i class="fas fa-circle-xmark"></i></span>
-                <p class="tile-value">{{ $reports->where('status', 'rejected')->count() }}</p>
-                <p class="tile-label">Rejected</p>
-            </div>
-
-            <div class="stat-tile tile-orange">
-                <span class="tile-ico"><i class="fas fa-file-pen"></i></span>
-                <p class="tile-value">{{ $reports->where('needs_revision', true)->count() }}</p>
-                <p class="tile-label">Perlu Revisi</p>
-            </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 a2">
+            <x-stat-card color="green" icon="fa-circle-check" :value="$reports->where('status', 'approved')->count()" label="Approved" />
+            <x-stat-card color="amber" icon="fa-clock" :value="$reports->where('status', 'pending')->count()" label="Pending" />
+            <x-stat-card color="red" icon="fa-circle-xmark" :value="$reports->where('status', 'rejected')->count()" label="Rejected" />
+            <x-stat-card color="orange" icon="fa-file-pen" :value="$reports->where('needs_revision', true)->count()" label="Perlu Revisi" />
         </div>
 
         {{-- ── FILTER PANEL ────────────────────────────── --}}

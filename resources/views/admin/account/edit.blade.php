@@ -10,35 +10,12 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl mx-auto">
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-4xl font-bold mb-1">Edit Akun Admin</h1>
-                        <p class="text-blue-100 text-sm">{{ $user->email }}</p>
-                        <div class="mt-2">
-                            @if ($user->isSuperAdmin())
-                                <span class="super-badge">
-                                    <i class="fas fa-shield-alt text-xs"></i> Super Admin
-                                </span>
-                            @else
-                                <span class="text-blue-200 text-sm">
-                                    <i class="fas fa-user-cog mr-1"></i>
-                                    {{ $user->getRoleNames()->first() ? str_replace('_', ' ', ucwords($user->getRoleNames()->first(), '_')) : 'Admin' }}
-                                </span>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             {{-- ── FORM PANEL ── --}}
             <div class="panel">
 
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-pen mr-3"></i>Informasi Akun
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-pen"></i>
+                    <h2>Informasi Akun</h2>
                 </div>
 
                 <form action="{{ route('admin.accounts.update', $user) }}" method="POST" class="p-6 space-y-5">

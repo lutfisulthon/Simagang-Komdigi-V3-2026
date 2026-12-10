@@ -8,23 +8,12 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <div>
-                        <h1 class="hero-title text-3xl sm:text-4xl font-bold leading-tight mb-2">
-                            Pengajuan Peserta Magang
-                        </h1>
-                        <p class="text-blue-100">Catat dan kelola pengajuan peserta magang Anda</p>
-                    </div>
-                </div>
-            </div>
-
             <!-- Statistics Cards (Optional - untuk informasi tambahan) -->
             {{-- @if ($pengajuans->count() > 0) --}}
             {{-- Stats Cards --}}
-            <div class="stats-shell mb-8">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
 
-                @php
+    @php
                     $stats = [
                         [
                             'label' => 'Total Pengajuan',
@@ -59,24 +48,12 @@
                     ];
                 @endphp
 
-                @foreach ($stats as $stat)
-                    <div
-                        class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden group">
-                        <div class="p-4 sm:p-6 flex items-center justify-between gap-3">
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1 truncate">{{ $stat['label'] }}</p>
-                                <p class="text-2xl font-black text-gray-800 truncate">{{ $stat['value'] }}</p>
-                            </div>
-                            <div
-                                class="flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 {{ $stat['bg'] }} rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300 shadow-sm">
-                                <i class="fas {{ $stat['icon'] }} text-white text-xl sm:text-2xl"></i>
-                            </div>
-                        </div>
-                        <div class="h-1 {{ $stat['bg'] }}"></div>
-                    </div>
-                @endforeach
+    @foreach ($stats as $stat)
+        <x-stat-card :color="['bg-blue-500' => 'blue', 'bg-emerald-500' => 'green', 'bg-amber-500' => 'amber', 'bg-orange-500' => 'orange', 'bg-red-500' => 'red'][$stat['bg']]"
+            :icon="$stat['icon']" :value="$stat['value']" :label="$stat['label']" />
+    @endforeach
 
-            </div>
+</div>
 
             <div class="panel mb-6 border-t-4 border-blue-500">
                 <div class="panel-content p-6">

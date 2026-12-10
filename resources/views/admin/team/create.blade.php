@@ -91,13 +91,6 @@
 @section('content')
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-3xl font-bold">Tambah Tim</h1>
-                    <p class="text-sm text-blue-100 mt-1">Tambahkan data tim baru.</p>
-                </div>
-            </div>
-
             <div class="panel">
                 <form method="POST" action="{{ route('admin.team.store') }}" class="space-y-6">
                     @csrf

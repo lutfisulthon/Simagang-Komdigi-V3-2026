@@ -9,58 +9,9 @@
 @section('content')
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div class="hero-strip px-6 py-7 sm:px-8 sm:py-8">
-                <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl text-white">
-                        <p class="text-xs sm:text-sm uppercase tracking-[0.3em] text-blue-100/80">Institusi Dashboard</p>
-                        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Mikro Skill Peserta Magang</h1>
-                        <p class="mt-3 text-sm sm:text-base text-blue-100/90">Pantau pencapaian dan pengembangan keterampilan
-                            peserta magang.</p>
-                    </div>
-
-                    <div
-                        class="bg-white/10 border border-white/10 rounded-2xl px-4 py-4 text-white shadow-sm backdrop-blur-sm">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
-                                <i class="fas fa-layer-group"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs uppercase tracking-[0.25em] text-blue-100/80">Data</p>
-                                <p class="text-base font-bold">{{ $submissions->total() }} Submission</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                <div class="stat-tile tile-blue">
-                    <div class="flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Total Submissions</p>
-                            <h3 class="mt-2 text-3xl font-extrabold text-slate-900">{{ $submissions->total() }}</h3>
-                        </div>
-                        <div class="tile-icon bg-gradient-to-br from-blue-500 to-indigo-600">
-                            <i class="fas fa-layer-group"></i>
-                        </div>
-                    </div>
-                    <p class="text-sm text-slate-500">Seluruh submission mikro skill.</p>
-                </div>
-
-                <div class="stat-tile tile-indigo">
-                    <div class="flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Unique Interns</p>
-                            <h3 class="mt-2 text-3xl font-extrabold text-slate-900">
-                                {{ $submissions->pluck('intern_id')->unique()->count() }}</h3>
-                        </div>
-                        <div class="tile-icon bg-gradient-to-br from-indigo-500 to-purple-600">
-                            <i class="fas fa-users"></i>
-                        </div>
-                    </div>
-                    <p class="text-sm text-slate-500">Jumlah peserta magang.</p>
-                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <x-stat-card color="blue" icon="fa-layer-group" :value="$submissions->total()" label="Total Submissions" hint="Seluruh submission mikro skill." />
+                <x-stat-card color="purple" icon="fa-users" :value="$submissions->pluck('intern_id')->unique()->count()" label="Unique Interns" hint="Jumlah peserta magang." />
             </div>
 
             <div class="panel">
@@ -104,6 +55,9 @@
                 <div class="panel-header">
                     <i class="fas fa-table text-blue-200 text-base"></i>
                     <h2>Data Mikro Skill</h2>
+                    <div class="table-actions">
+                        <span class="page-chip"><i class="fas fa-star"></i> {{ $submissions->total() }} Submission</span>
+                    </div>
                 </div>
                 <div class="panel-body">
                     <div class="table-wrap">

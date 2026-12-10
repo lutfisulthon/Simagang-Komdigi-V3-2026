@@ -223,6 +223,7 @@
 
             @include('layouts.partials.sidebar-footer')
         </aside>
+        @include('layouts.partials.sidebar-scroll')
 
         <!-- ===========================
             Main Content Area
@@ -391,6 +392,7 @@
                 mobileSidebar.classList.remove('hidden');
                 iconMenu.classList.add('hidden');
                 iconClose.classList.remove('hidden');
+                window.keepSidebarScroll(mobileSidebar.querySelector('nav'));
             }
 
             function closeMobileSidebar() {

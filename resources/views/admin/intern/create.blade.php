@@ -335,33 +335,8 @@
 <div class="dash-bg py-8">
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
-    {{-- ── PROFILE HEADER (mirrors dashboard profile-strip) ── --}}
-    <div class="profile-strip anim-1">
-        <div class="px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-            {{-- Avatar --}}
-            <div class="avatar-ring flex-shrink-0">
-                <div class="avatar-inner">
-                    <i class="fas fa-user-plus text-2xl text-white"></i>
-                </div>
-            </div>
-            {{-- Identity --}}
-            <div class="flex-1 text-center sm:text-left">
-                <h1 class="text-xl font-bold text-white mb-1">Tambah Peserta Magang</h1>
-                <p class="text-blue-300 text-sm mt-1">
-                    <i class="fas fa-info-circle mr-1"></i>
-                    Isi seluruh data berikut untuk mendaftarkan peserta magang baru
-                </p>
-            </div>
-            {{-- Back button in header --}}
-            <div class="flex-shrink-0">
-                <a href="{{ route('admin.intern.index') }}"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold
-                        bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all duration-200">
-                    <i class="fas fa-arrow-left text-xs"></i>
-                    Kembali
-                </a>
-            </div>
-        </div>
+    <div class="page-actions">
+        <a href="{{ route('admin.intern.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
     </div>
 
     {{-- ── FORM ── --}}

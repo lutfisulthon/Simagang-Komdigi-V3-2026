@@ -11,21 +11,9 @@
 <div class="dash-bg py-8">
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        <div class="hero-strip shadow-xl a1">
-            <div class="relative z-10 px-6 py-6 flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-white mb-1">Profile</h1>
-                    {{-- <p class="text-blue-200 text-sm">Informasi profil Anda</p> --}}
-                </div>
-                <div class="hero-actions">
-                    <a href="{{ route('intern.dashboard') }}" class="btn-nav btn-back">
-                        <i class="fas fa-arrow-left"></i> Kembali
-                    </a>
-                    <a href="{{ route('intern.profile.edit') }}" class="btn-nav btn-edit">
-                        <i class="fas fa-edit"></i> Edit Profile
-                    </a>
-                </div>
-            </div>
+        <div class="page-actions">
+            <a href="{{ route('intern.dashboard') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+            <a href="{{ route('intern.profile.edit') }}" class="page-btn"><i class="fas fa-edit"></i> Edit Profile</a>
         </div>
 
         <div class="panel a3">

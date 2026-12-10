@@ -87,27 +87,15 @@
 @section('content')
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-3xl sm:text-4xl font-bold leading-tight mb-2">Kelola Tim Kerja/Bagian</h1>
-                        <p class="text-blue-100">Kelola tim kerja/bagian untuk kebutuhan penempatan anak magang.</p>
-                    </div>
-
-                    <a href="{{ route('admin.team.create') }}"
-                        class="cta-mobile inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white font-semibold py-3 px-6 rounded-xl border border-white/25 transition-all duration-300">
-                        <i class="fas fa-plus"></i>
-                        <span>Tambah Tim</span>
-                    </a>
-                </div>
-            </div>
-
             <div class="panel">
                 <div class="panel-header px-6 py-4 flex items-center justify-between">
                     <h2 class="text-white text-xl font-bold flex items-center">
                         <i class="fas fa-users mr-3"></i>
                         Daftar Tim Kerja/Bagian
                     </h2>
+                    <div class="table-actions">
+                        <a href="{{ route('admin.team.create') }}" class="page-btn"><i class="fas fa-plus"></i> <span>Tambah Tim</span></a>
+                    </div>
                 </div>
 
                 <div class="p-6">

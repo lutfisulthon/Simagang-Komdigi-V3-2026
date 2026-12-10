@@ -108,11 +108,8 @@
     <div class="dash-bg py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-3xl sm:text-4xl font-bold leading-tight mb-2">Detail Laporan Akhir</h1>
-                    <p class="text-blue-100">Review penilaian untuk laporan akhir</p>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('industri.report.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             {{-- Main Content Card --}}
@@ -120,25 +117,17 @@
             <div class="panel mb-6">
 
                 {{-- Profile Header --}}
-                <div class="panel-header profile-strip px-6 py-6">
-                    <div class="flex items-center">
-                        @if ($report->intern->photo_path)
-                            <img src="{{ url('storage/' . $report->intern->photo_path) }}"
-                                class="avatar-lg w-16 h-16 rounded-full object-cover border-4 border-white shadow-lg mr-4"
-                                alt="{{ $report->intern->name }}" loading="lazy" decoding="async" />
-                        @else
-                            <div
-                                class="avatar-lg w-16 h-16 rounded-full bg-white flex items-center justify-center mr-4 shadow-lg">
-                                <i class="fas fa-user text-blue-600 text-2xl"></i>
-                            </div>
-                        @endif
-                        <div class="text-white">
-                            <h2 class="profile-name text-2xl font-bold">{{ $report->intern->name }}</h2>
-                            <p class="text-blue-100 flex items-center mt-1">
-                                <i class="fas fa-university mr-2"></i>
-                                {{ $report->intern->institution }}
-                            </p>
-                        </div>
+                <div class="panel-header flex items-center">
+                    @if ($report->intern->photo_path)
+                        <img src="{{ url('storage/' . $report->intern->photo_path) }}"
+                            class="w-11 h-11 rounded-full object-cover flex-shrink-0"
+                            alt="{{ $report->intern->name }}" loading="lazy" decoding="async" />
+                    @else
+                        <span class="w-11 h-11 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-user"></i></span>
+                    @endif
+                    <div class="min-w-0">
+                        <h2>{{ $report->intern->name }}</h2>
+                        <p class="text-xs text-slate-500 mt-0.5"><i class="fas fa-university mr-1"></i>{{ $report->intern->institution }}</p>
                     </div>
                 </div>
 

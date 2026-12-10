@@ -10,37 +10,8 @@
     <div class="dash-bg py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
-            {{-- ── PROFILE HEADER ── --}}
-            <div class="profile-strip anim-1">
-                <div class="px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-
-                    <div class="avatar-ring flex-shrink-0">
-                        <div class="avatar-inner">
-                            <i class="fas fa-graduation-cap text-2xl text-white"></i>
-                        </div>
-                    </div>
-
-                    <div class="flex-1 text-center sm:text-left">
-                        <p class="text-blue-300 text-xs font-semibold uppercase tracking-widest mb-1">Micro Skill</p>
-                        <h1 class="text-xl font-bold text-white mb-1">{{ $micro->judul_micro }}</h1>
-                        <p class="text-blue-300 text-sm mt-1">
-                            <i class="fas fa-users mr-1"></i>
-                            Daftar peserta yang telah menyelesaikan micro skill ini
-                        </p>
-                    </div>
-
-                    <div class="flex-shrink-0 flex flex-col sm:flex-row items-center gap-3">
-                        <div class="text-center sm:text-right">
-                            <p class="text-blue-200 text-xs font-semibold uppercase tracking-widest mb-1">Pengumpulan</p>
-                            <p class="text-4xl font-extrabold text-white mono">{{ $submissions->total() }}</p>
-                        </div>
-                        <a href="{{ route('admin.microskill.index') }}" class="btn-back">
-                            <i class="fas fa-arrow-left text-xs"></i>
-                            Kembali
-                        </a>
-                    </div>
-
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('admin.microskill.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             {{-- ── TABEL PESERTA ── --}}
@@ -50,7 +21,7 @@
                         <div class="table-icon"><i class="fas fa-list-check"></i></div>
                         <div>
                             <p class="table-title">Daftar Pengumpulan</p>
-                            <p class="table-subtitle">Peserta yang telah mengirim bukti pengerjaan</p>
+                            <p class="table-subtitle">{{ $micro->judul_micro }}</p>
                         </div>
                     </div>
                     <span class="count-badge">{{ $submissions->total() }} peserta</span>

@@ -83,20 +83,12 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-4xl font-bold mb-1">Monitoring Absensi</h1>
-                    <p class="text-blue-100">Pantau kehadiran dan aktivitas check in/out peserta magang</p>
-                </div>
-            </div>
-
             {{-- ── SANITASI FOTO ABSENSI ── --}}
 <div class="panel mb-6">
     <div class="px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <h2 class="text-lg font-semibold text-blue-900 flex items-center">
-                <i class="fas fa-broom mr-2 text-blue-600"></i>
+            <h2 class="flex items-center gap-3" style="font-size:15px;font-weight:800;color:#0f172a;">
+                <i class="fas fa-broom" style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eff6ff;color:#2563eb;font-size:14px;"></i>
                 Sanitasi Foto Absensi
             </h2>
 
@@ -173,10 +165,9 @@
 
             {{-- ── FILTER FORM ── --}}
             <div class="panel mb-6">
-                <div class="px-6 py-4 border-b">
-                    <h2 class="text-lg font-semibold text-blue-900 flex items-center">
-                        <i class="fas fa-filter mr-2 text-blue-600"></i>Filter & Pencarian
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-filter"></i>
+                    <h2>Filter & Pencarian</h2>
                 </div>
                 <form method="GET" action="{{ route('admin.attendance.index') }}"
                     class="grid grid-cols-1 md:grid-cols-5 gap-4 p-6">
@@ -236,11 +227,9 @@
             {{-- ── TABEL ABSENSI ── --}}
             <div class="panel overflow-hidden">
 
-                {{-- Header panel --}}
-                <div class="bg-blue-600 px-6 py-4 flex items-center justify-between">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-calendar-check mr-3"></i>Data Absensi
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-calendar-check"></i>
+                    <h2>Data Absensi</h2>
                 </div>
 
                 {{-- Scroll wrapper — HANYA tabel yang scroll, bukan pagination --}}

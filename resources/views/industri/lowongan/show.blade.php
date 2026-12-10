@@ -33,48 +33,10 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
             {{-- ── PROFILE STRIP ── --}}
-            <div class="profile-strip anim-1">
-                <div class="px-6 py-7 flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
-
-                    {{-- Logo Industri ── --}}
-                    <div style="background:linear-gradient(135deg,#60a5fa,#818cf8);padding:3px;border-radius:9999px;display:inline-flex;flex-shrink:0;">
-                        <img src="{{ $logo }}"
-                             alt="{{ optional($lowongan->industri)->nama_industri ?? 'Industri' }}"
-                             style="width:80px;height:80px;border-radius:9999px;object-fit:cover;" loading="lazy" decoding="async">
-                    </div>
-
-                    {{-- Identity ── --}}
-                    <div class="flex-1 text-center sm:text-left">
-                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
-                            <h1 class="text-xl font-bold text-white">{{ $lowongan->judul_lowongan ?? '-' }}</h1>
-                            <span class="badge {{ $badgeClass }}">
-                                <i class="fas {{ $badgeIcon }} text-xs"></i>
-                                {{ ucfirst($status) }}
-                            </span>
-                        </div>
-                        <p class="text-blue-200 font-semibold text-sm">
-                            {{ optional($lowongan->industri)->nama_industri ?? '-' }}
-                        </p>
-                        <p class="text-blue-300 text-xs mt-1">
-                            <i class="fas fa-briefcase mr-1"></i>{{ $lowongan->posisi_magang ?? '-' }}
-                            @if($lowongan->divisi)
-                                &nbsp;·&nbsp;
-                                <i class="fas fa-layer-group mr-1"></i>{{ $lowongan->divisi }}
-                            @endif
-                            &nbsp;·&nbsp;
-                            <i class="fas fa-calendar-alt mr-1"></i>
-                            Dibuat {{ optional($lowongan->created_at)->locale('id')->translatedFormat('d F Y') ?? '-' }}
-                        </p>
-                    </div>
-
-                    {{-- Actions ── --}}
-                   <div class="flex flex-wrap sm:flex-col gap-2 items-center sm:items-stretch justify-center sm:justify-center flex-shrink-0 sm:self-center" style="min-width:140px;">
-                        <a href="{{ route('industri.lowongan.edit', $lowongan->id) }}"
-                           class="action-strip-btn" style="justify-content:center; width:100%;">
-                            <i class="fas fa-edit text-xs"></i> Edit
-                        </a>
-                    </div>
-                </div>
+            <div class="page-actions">
+                <a href="{{ route('industri.lowongan.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <span class="badge {{ $badgeClass }}"><i class="fas {{ $badgeIcon }} text-xs"></i> {{ ucfirst($status) }}</span>
+                <a href="{{ route('industri.lowongan.edit', $lowongan->id) }}" class="page-btn"><i class="fas fa-edit"></i> Edit Lowongan</a>
             </div>
 
             {{-- ── INFORMASI LOWONGAN ── --}}

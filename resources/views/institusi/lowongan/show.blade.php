@@ -33,24 +33,9 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
 
             {{-- HERO --}}
-            <div class="hero-card">
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                    <div>
-                        <div class="hero-tag">
-                            <i class="fas fa-briefcase"></i> Detail Lowongan
-                        </div>
-                        <h1 class="mt-1 text-2xl lg:text-3xl font-bold text-white leading-snug">
-                            {{ $lowongan->judul_lowongan ?? '-' }}
-                        </h1>
-                        <p class="mt-2 text-blue-200 text-sm">
-                            {{ optional($lowongan->industri)->nama_industri ?? '-' }}
-                        </p>
-                    </div>
-                    <span class="status-badge {{ $badgeClass }} mt-1">
-                        <i class="fas {{ $badgeIcon }}"></i>
-                        {{ ucfirst($status) }}
-                    </span>
-                </div>
+            <div class="page-actions">
+                <a href="{{ url()->previous() }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <span class="status-badge {{ $badgeClass }}"><i class="fas {{ $badgeIcon }}"></i> {{ ucfirst($status) }}</span>
             </div>
 
             {{-- CONTENT CARD --}}

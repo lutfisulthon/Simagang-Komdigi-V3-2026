@@ -9,17 +9,9 @@
 @section('content')
     <div class="dash-bg min-h-screen py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Hero Strip -->
-            <div class="hero-strip">
-                <h1><i class="fas fa-user-edit mr-3" style="font-size: 2rem;"></i>Edit Profile Institusi</h1>
-                <p>Perbarui informasi profil institusi Anda</p>
-            </div>
-
             <!-- Back Button -->
-            <div class="mb-6">
-                <a href="{{ route('institusi.profile.show') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i>Kembali ke Profile
-                </a>
+            <div class="page-actions">
+                <a href="{{ route('institusi.profile.show') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             <form id="institusi-form" method="POST" action="{{ route('institusi.profile.update') }}">
@@ -28,8 +20,9 @@
 
                 <!-- Informasi Institusi Panel -->
                 <div class="panel">
-                    <div class="panel-header">
-                        <i class="fas fa-building"></i>Informasi Institusi
+                    <div class="panel-header flex items-center">
+                        <i class="fas fa-building"></i>
+                        <h2>Informasi Institusi</h2>
                     </div>
                     <div class="panel-body">
                         <div class="form-row full">
@@ -133,8 +126,9 @@
 
                 <!-- Password Change Panel -->
                 <div class="panel">
-                    <div class="panel-header">
-                        <i class="fas fa-lock"></i>Ubah Password
+                    <div class="panel-header flex items-center">
+                        <i class="fas fa-lock"></i>
+                        <h2>Ubah Password</h2>
                     </div>
                     <div class="panel-body">
                         <p class="help-text mb-6">Kosongkan field password jika tidak ingin mengubah password.</p>
@@ -176,8 +170,8 @@
 
                 <!-- Action Buttons -->
                 <div class="action-buttons">
-                    <button type="button" id="btn-submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i>Simpan Perubahan
+                    <button type="button" id="btn-submit" class="page-btn">
+                        <i class="fas fa-save"></i> Simpan Perubahan
                     </button>
                 </div>
             </form>

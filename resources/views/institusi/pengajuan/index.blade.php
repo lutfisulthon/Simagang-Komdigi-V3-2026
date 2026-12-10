@@ -10,16 +10,6 @@
     <div class="dash-bg py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- Hero Strip --}}
-            <div class="hero-strip px-5 sm:px-8 py-6 sm:py-8">
-                <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                    <div class="max-w-3xl text-white">
-                        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Pengajuan Magang</h1>
-                        <p class="mt-3 text-sm sm:text-base text-blue-100/90">Semua pengajuan magang bisa dipantau dan dikelola dengan lebih mudah.</p>
-                    </div>
-                </div>
-            </div>
-
             {{-- Stat Tiles --}}
             @php
                 $stats = [
@@ -31,17 +21,10 @@
                 ];
             @endphp
 
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
                 @foreach ($stats as $stat)
-                    <div class="stat-tile {{ $stat['tile'] }}">
-                        <div class="flex items-center justify-between gap-3">
-                            <p class="text-xs font-semibold text-gray-500 leading-tight">{{ $stat['label'] }}</p>
-                            <div class="tile-icon" style="background:{{ $stat['iconBg'] }};">
-                                <i class="fas {{ $stat['icon'] }}"></i>
-                            </div>
-                        </div>
-                        <p class="text-3xl font-extrabold text-gray-900">{{ $stat['value'] }}</p>
-                    </div>
+                    <x-stat-card :color="['tile-blue' => 'blue', 'tile-green' => 'green', 'tile-yellow' => 'amber', 'tile-orange' => 'orange', 'tile-red' => 'red'][$stat['tile']]"
+                        :icon="$stat['icon']" :value="$stat['value']" :label="$stat['label']" />
                 @endforeach
             </div>
 

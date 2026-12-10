@@ -10,20 +10,11 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
 
-            <!-- Hero -->
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7">
-                    <h1 class="hero-title text-4xl font-bold mb-1">Pantau Logbook Peserta Magang</h1>
-                    <p class="text-blue-100">Monitoring aktivitas harian peserta magang</p>
-                </div>
-            </div>
-
             <!-- Filter Form -->
             <div class="panel mb-6">
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-filter mr-3"></i>Filter Data
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-filter"></i>
+                    <h2>Filter Data</h2>
                 </div>
                 <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4 p-6">
                     <div>
@@ -56,10 +47,9 @@
 
             <!-- Logbook Table -->
             <div class="panel overflow-hidden">
-                <div class="bg-blue-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-book mr-3"></i>Data Logbook
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-book"></i>
+                    <h2>Data Logbook</h2>
                 </div>
                 <div class="p-6">
 

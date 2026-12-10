@@ -30,63 +30,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         {{-- HERO --}}
-        <div class="hero-card p-7 anim-1">
-            <div class="relative z-10 flex flex-col lg:flex-row gap-6 lg:items-center">
 
-                {{-- Logo --}}
-                <div class="company-logo">
-                    @if ($industri && $industri->logo_industri)
-                        <img src="{{ asset('storage/' . $industri->logo_industri) }}" alt="Logo Industri">
-                    @else
-                        <i class="fas fa-building text-3xl text-white"></i>
-                    @endif
-                </div>
-
-                {{-- Info --}}
-                <div class="flex-1 text-center lg:text-left">
-
-                    <div class="flex flex-col lg:flex-row lg:items-center gap-3">
-                        <h1 class="text-2xl lg:text-3xl font-extrabold text-white">
-                            {{ $industri->nama_industri ?? 'Industri Belum Diatur' }}
-                        </h1>
-                    </div>
-
-                    <p class="text-indigo-100 mt-2 font-medium">
-                        {{ $industri->bidang_industri ?? 'Bidang industri belum diisi' }}
-                    </p>
-
-                    <div class="flex flex-wrap gap-5 mt-5 text-sm text-indigo-100 justify-center lg:justify-start">
-
-                        <div>
-                            <i class="fas fa-map-marker-alt mr-1"></i>
-                            {{ $industri->kota_kabupaten ?? '-' }}
-                        </div>
-
-                        <div>
-                            <i class="fas fa-envelope mr-1"></i>
-                            {{ $industri->email_industri ?? auth()->user()->email }}
-                        </div>
-
-                    </div>
-                </div>
-
-                {{-- Statistik --}}
-                <div class="text-center lg:text-right">
-                    <p class="text-indigo-200 text-xs uppercase tracking-[0.2em] font-bold mb-2">
-                        Total Lowongan
-                    </p>
-
-                    <h2 class="text-5xl font-extrabold text-white mono">
-                        {{ $totalLowongan ?? '0' }}
-                    </h2>
-
-                    <p class="text-indigo-200 text-sm mt-1">
-                        Lowongan tersedia
-                    </p>
-                </div>
-
-            </div>
-        </div>
 
         {{-- ALERT --}}
         @if ($profileIncomplete)
@@ -142,104 +86,10 @@
         @endif
 
         {{-- STATS --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 anim-2">
-
-            <div class="stats-card stats-blue">
-                <div class="flex items-center justify-between">
-
-                    <div>
-                        <p class="text-sm font-semibold text-blue-700">
-                            Total Lowongan
-                        </p>
-
-                        <h2 class="text-3xl font-extrabold text-slate-800 mt-2 mono">
-                            {{ $totalLowongan ?? '0' }}
-                        </h2>
-
-                        <p class="text-xs text-slate-500 mt-1">
-                            Semua lowongan magang
-                        </p>
-                    </div>
-
-                    <div class="stats-icon bg-blue-100 text-blue-600">
-                        <i class="fas fa-briefcase"></i>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="stats-card stats-green">
-                <div class="flex items-center justify-between">
-
-                    <div>
-                        <p class="text-sm font-semibold text-green-700">
-                            Lowongan Terverifikasi
-                        </p>
-
-                        <h2 class="text-3xl font-extrabold text-slate-800 mt-2 mono">
-                            {{ $totalLowonganVerifikasi ?? '0' }}
-                        </h2>
-
-                        <p class="text-xs text-slate-500 mt-1">
-                            Semua lowongan yang sudah disetujui admin
-                        </p>
-                    </div>
-
-                    <div class="stats-icon bg-green-100 text-green-600">
-                        <i class="fas fa-bolt"></i>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="stats-card stats-orange">
-                <div class="flex items-center justify-between">
-
-                    <div>
-                        <p class="text-sm font-semibold text-orange-700">
-                            Pengajuan Masuk
-                        </p>
-
-                        <h2 class="text-3xl font-extrabold text-slate-800 mt-2 mono">
-                            {{ $totalPengajuan ?? '0' }}
-                        </h2>
-
-                        <p class="text-xs text-slate-500 mt-1">
-                            Total pengajuan
-                        </p>
-                    </div>
-
-                    <div class="stats-icon bg-orange-100 text-orange-600">
-                        <i class="fas fa-users"></i>
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- <div class="stats-card stats-red">
-                <div class="flex items-center justify-between">
-
-                    <div>
-                        <p class="text-sm font-semibold text-red-700">
-                            Magang Berjalan
-                        </p>
-
-                        <h2 class="text-3xl font-extrabold text-slate-800 mt-2 mono">
-                            {{ $magangBerjalan ?? '0' }}
-                        </h2>
-
-                        <p class="text-xs text-slate-500 mt-1">
-                            Peserta aktif
-                        </p>
-                    </div>
-
-                    <div class="stats-icon bg-red-100 text-red-600">
-                        <i class="fas fa-user-graduate"></i>
-                    </div>
-
-                </div>
-            </div> --}}
-
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 anim-2">
+            <x-stat-card color="blue" icon="fa-briefcase" :value="$totalLowongan ?? '0'" label="Total Lowongan" hint="Semua lowongan magang" />
+            <x-stat-card color="green" icon="fa-bolt" :value="$totalLowonganVerifikasi ?? '0'" label="Lowongan Terverifikasi" hint="Sudah disetujui admin" />
+            <x-stat-card color="orange" icon="fa-users" :value="$totalPengajuan ?? '0'" label="Pengajuan Masuk" hint="Total pengajuan" />
         </div>
 
         {{-- MAIN --}}

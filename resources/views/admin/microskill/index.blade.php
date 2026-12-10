@@ -10,28 +10,11 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-6xl mx-auto">
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-4xl font-bold mb-1">Mikro Skill Peserta Magang</h1>
-                        <p class="text-blue-100">Monitoring mikro skill peserta magang</p>
-                    </div>
-                    <div class="flex-shrink-0">
-                        <a href="{{ route('admin.microskill.create') }}" class="btn-add">
-                            <i class="fas fa-plus text-sm"></i>
-                            Tambah Mikroskill
-                        </a>
-                    </div>
-                </div>
-            </div>
-
             {{-- ── FILTER PANEL ── --}}
             <div class="panel mb-6">
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-filter mr-3"></i>Filter Data
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-filter"></i>
+                    <h2>Filter Data</h2>
                 </div>
                 <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4 p-6">
                     <div class="md:col-span-3">
@@ -54,11 +37,13 @@
 
             {{-- ── TABLE PANEL ── --}}
             <div class="panel overflow-hidden">
-                <div class="bg-blue-600 px-6 py-4 flex items-center justify-between">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-star mr-3"></i>Data Mikro Skill
-                    </h2>
-                    <span class="count-badge">{{ $microskills->total() }} mikro skill</span>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-star"></i>
+                    <h2>Data Mikro Skill</h2>
+                    <div class="table-actions">
+                        <span class="count-badge">{{ $microskills->total() }} mikro skill</span>
+                        <a href="{{ route('admin.microskill.create') }}" class="page-btn"><i class="fas fa-plus"></i> Tambah Mikroskill</a>
+                    </div>
                 </div>
                 <div class="p-6">
                     <div class="overflow-x-auto" style="max-height:560px;overflow-y:auto;">

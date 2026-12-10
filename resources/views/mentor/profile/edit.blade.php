@@ -10,17 +10,8 @@
 <div class="edit-bg py-8">
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {{-- ── HERO HEADER ──────────────────────────────── --}}
-        <div class="hero-header shadow-xl">
-            <div class="relative z-10 px-6 py-6 flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-white mb-1">Edit Profile</h1>
-                    <p class="text-blue-200 text-sm">Perbarui informasi profil Anda dengan data yang terbaru</p>
-                </div>
-                <a href="{{ route('mentor.profile.show') }}" class="btn-back">
-                    <i class="fas fa-arrow-left"></i> Kembali
-                </a>
-            </div>
+        <div class="page-actions">
+            <a href="{{ route('mentor.profile.show') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
         </div>
 
         {{-- ── SUCCESS MESSAGE ──────────────────────────── --}}

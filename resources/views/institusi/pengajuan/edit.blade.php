@@ -10,30 +10,6 @@
     <div class="dash-bg py-6 sm:py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <div class="hero-strip px-5 sm:px-8 py-6 sm:py-8">
-                <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl text-white">
-                        <p class="text-xs sm:text-sm uppercase tracking-[0.3em] text-blue-100/80">Institusi Dashboard</p>
-                        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight">Edit Pengajuan Magang</h1>
-                        <p class="mt-3 text-sm sm:text-base text-blue-100/90">Ubah informasi pengajuan magang Anda dengan
-                            tampilan yang konsisten dan rapi.</p>
-                    </div>
-
-                    <div class="soft-badge rounded-2xl px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
-                                <i class="fas fa-file-pen"></i>
-                            </div>
-                            <div>
-                                <p class="text-xs uppercase tracking-[0.25em] text-slate-400">Form</p>
-                                <p class="text-base font-bold text-slate-900">Edit Pengajuan</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <div class="panel">
                 <div class="panel-header">
                     <i class="fas fa-edit text-blue-200 text-base"></i>

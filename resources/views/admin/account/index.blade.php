@@ -10,59 +10,11 @@
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-6xl mx-auto">
 
-            {{-- ── HERO STRIP ── --}}
-            <div class="hero-strip mb-6">
-                <div class="relative z-10 px-6 py-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <h1 class="hero-title text-4xl font-bold mb-1">Kelola Akun Admin</h1>
-                        <p class="text-blue-100">Atur super admin dan admin lain sesuai akses yang dibutuhkan.</p>
-                    </div>
-                    <div class="flex-shrink-0 flex flex-col items-start sm:items-end gap-3">
-                        <div>
-                            <p class="text-blue-200 text-xs font-semibold uppercase tracking-widest mb-1">Total Admin</p>
-
-                        <!-- Delete Confirmation Modal -->
-                        <div x-data="{ showDeleteModal: false, deleteUrl: '' }" @open-delete-modal-account.window="showDeleteModal = true; deleteUrl = $event.detail.url">
-                            <!-- Modal Backdrop -->
-                            <div x-show="showDeleteModal" style="display: none;" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900 bg-opacity-50 backdrop-blur-sm" x-transition.opacity>
-                                <!-- Modal Content -->
-                                <div @click.away="showDeleteModal = false" class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 transform transition-all" x-show="showDeleteModal" x-transition.scale.origin.bottom>
-                                    <div class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
-                                        <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
-                                    </div>
-                                    <h3 class="text-xl font-bold text-center text-gray-900 mb-2">Konfirmasi Hapus</h3>
-                                    <p class="text-center text-gray-600 mb-6">Apakah Anda yakin ingin menghapus akun admin ini? Tindakan ini tidak dapat dibatalkan.</p>
-                                    <div class="flex justify-center gap-3">
-                                        <button type="button" @click="showDeleteModal = false" class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
-                                            Batal
-                                        </button>
-                                        <form :action="deleteUrl" method="POST" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors flex items-center gap-2">
-                                                <i class="fas fa-trash"></i> Ya, Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>                            <p class="font-extrabold text-white text-center text-4xl leading-none">{{ $accounts->total() }}</p>
-                        </div>
-                        <a href="{{ route('admin.accounts.create') }}"
-                            class="inline-flex items-center gap-2 bg-white text-blue-700 font-bold text-sm px-5 py-2.5 rounded-xl shadow hover:shadow-md hover:bg-blue-50 transition-all duration-200">
-                            <i class="fas fa-plus text-xs"></i>
-                            Tambah Admin
-                        </a>
-                    </div>
-                </div>
-            </div>
-
             {{-- ── SEARCH FILTER PANEL ── --}}
             <div class="panel mb-6">
-                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-search mr-3"></i>Cari Akun Admin
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-search"></i>
+                    <h2>Cari Akun Admin</h2>
                 </div>
                 <form method="GET" action="{{ route('admin.accounts.index') }}"
                     class="p-6 flex flex-col sm:flex-row gap-3">
@@ -91,10 +43,13 @@
 
             {{-- ── ACCOUNTS TABLE PANEL ── --}}
             <div class="panel overflow-hidden">
-                <div class="bg-blue-600 px-6 py-4">
-                    <h2 class="text-xl font-bold text-white flex items-center">
-                        <i class="fas fa-user-shield mr-3"></i>Daftar Akun Admin
-                    </h2>
+                <div class="panel-header flex items-center">
+                    <i class="fas fa-user-shield"></i>
+                    <h2>Daftar Akun Admin</h2>
+                    <div class="table-actions">
+                        <span class="page-chip"><i class="fas fa-users"></i> Total Admin: {{ $accounts->total() }}</span>
+                        <a href="{{ route('admin.accounts.create') }}" class="page-btn"><i class="fas fa-plus "></i> Tambah Admin</a>
+                    </div>
                 </div>
                 <div class="p-6">
                     <div class="table-responsive max-h-[560px]">
