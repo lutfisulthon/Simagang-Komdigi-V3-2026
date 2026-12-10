@@ -31,18 +31,19 @@ class AdminMicroSkillLeaderboardController extends Controller
     {
         $internIds = $this->adminInternIds();
 
-        $rows = Intern::leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
+        $rows = Intern::join('users', 'interns.user_id', '=', 'users.id')
+            ->leftJoin('micro_skill_submissions', 'interns.id', '=', 'micro_skill_submissions.intern_id')
             ->select(
                 'interns.id as intern_id',
-                'interns.name',
+                'users.name',
                 'interns.institution',
                 'interns.photo_path',
                 DB::raw('COUNT(micro_skill_submissions.id) as total')
             )
             ->whereIn('interns.id', $internIds)
-            ->groupBy('interns.id', 'interns.name', 'interns.institution', 'interns.photo_path')
+            ->groupBy('interns.id', 'users.name', 'interns.institution', 'interns.photo_path')
             ->orderByDesc('total')
-            ->orderBy('interns.name')
+            ->orderBy('users.name')
             ->paginate(20)
             ->withQueryString();
 

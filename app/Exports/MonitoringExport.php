@@ -107,7 +107,7 @@ class MonitoringExport implements
         }
 
         if (!empty($this->filters['search'])) {
-            $query->where('name', 'like', '%' . $this->filters['search'] . '%');
+            $query->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $this->filters['search'] . '%'));
         }
 
 
@@ -122,7 +122,7 @@ class MonitoringExport implements
                 END
             ")
             ->orderBy('end_date')
-            ->orderBy('name')
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
             ->get();
     }
 

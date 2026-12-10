@@ -56,7 +56,7 @@ class AdminReportController extends Controller
         // Dropdown hanya menampilkan intern aktif milik admin
         $interns = Intern::whereIn('id', $internIds)
             ->where('is_active', true)
-            ->orderBy('name')
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
             ->get();
 
         return view('admin.report.index', compact('reports', 'interns'));

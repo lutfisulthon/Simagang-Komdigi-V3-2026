@@ -189,8 +189,6 @@ class AuthController extends Controller
                 $mentor->save();
             }
         } elseif ($intern = $user->intern) {
-            // Nama peserta ikut diperbarui seperti di web (dipakai di sertifikat, leaderboard, daftar mentor).
-            $intern->name = $validated['name'];
             if (array_key_exists('phone', $validated)) {
                 $intern->phone = $validated['phone'];
             }

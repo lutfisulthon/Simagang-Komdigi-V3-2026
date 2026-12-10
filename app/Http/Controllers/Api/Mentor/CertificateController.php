@@ -48,7 +48,7 @@ class CertificateController extends MentorApiController
         $withoutCertificate = $mentor->interns()
             ->whereDoesntHave('certificate')
             ->orderByDesc('is_active')
-            ->orderBy('name')
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
             ->get()
             ->map(fn ($i) => $this->internBrief($i))
             ->values();

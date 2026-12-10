@@ -35,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
         // Kebijakan password untuk pendaftaran dan reset: minimal 8 karakter, memuat huruf dan angka.
         Password::defaults(fn () => Password::min(8)->letters()->numbers());
 
+        // Di belakang Cloudflare + nginx request terbaca http; paksa https agar redirect tidak diblokir CSP form-action.
+        if (app()->environment('production')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         Intern::observe(InternObserver::class);
         Mentor::observe(MentorObserver::class);
         Message::observe(MessageObserver::class);

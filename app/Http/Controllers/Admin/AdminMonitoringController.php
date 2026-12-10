@@ -100,7 +100,7 @@ class AdminMonitoringController extends Controller
             ->whereDate('start_date', '<=', $endOfMonth)
             ->with(['mentor', 'user'])
             ->orderBy('end_date', 'asc')
-            ->orderBy('name', 'asc')
+            ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc')
             ->get();
 
         // ── Akan pelepasan (aktif, end_date di bulan ini) ─────────────────
@@ -152,8 +152,8 @@ class AdminMonitoringController extends Controller
             if ($selectedSearch !== '') {
                 // Nama dicari terpisah di tabel Aktif dan tabel Alumni: hasilnya tidak pernah tercampur
                 // karena activeQuery dan alumniQuery sudah dipisah is_active sejak awal (lihat atas).
-                $activeQuery->where('name', 'like', '%' . $selectedSearch . '%');
-                $alumniQuery->where('name', 'like', '%' . $selectedSearch . '%');
+                $activeQuery->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $selectedSearch . '%'));
+                $alumniQuery->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $selectedSearch . '%'));
             }
 
             if ($selectedMentor !== null && $selectedMentor !== '') {
@@ -191,24 +191,24 @@ class AdminMonitoringController extends Controller
         // alumni = terbaru dilepas), tapi kalau admin pilih "Urutkan" dipakai sama untuk keduanya.
         switch ($selectedSort) {
             case 'name_asc':
-                $activeQuery->orderBy('name', 'asc');
-                $alumniQuery->orderBy('name', 'asc');
+                $activeQuery->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniQuery->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             case 'start_desc':
-                $activeQuery->orderBy('start_date', 'desc')->orderBy('name', 'asc');
-                $alumniQuery->orderBy('start_date', 'desc')->orderBy('name', 'asc');
+                $activeQuery->orderBy('start_date', 'desc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniQuery->orderBy('start_date', 'desc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             case 'start_asc':
-                $activeQuery->orderBy('start_date', 'asc')->orderBy('name', 'asc');
-                $alumniQuery->orderBy('start_date', 'asc')->orderBy('name', 'asc');
+                $activeQuery->orderBy('start_date', 'asc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniQuery->orderBy('start_date', 'asc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             case 'end_asc':
-                $activeQuery->orderByRaw('end_date IS NULL, end_date ASC')->orderBy('name', 'asc');
-                $alumniQuery->orderByRaw('end_date IS NULL, end_date ASC')->orderBy('name', 'asc');
+                $activeQuery->orderByRaw('end_date IS NULL, end_date ASC')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniQuery->orderByRaw('end_date IS NULL, end_date ASC')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
                 break;
             default:
-                $activeQuery->orderBy('end_date', 'asc')->orderBy('name', 'asc');
-                $alumniQuery->orderBy('updated_at', 'desc')->orderBy('name', 'asc');
+                $activeQuery->orderBy('end_date', 'asc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
+                $alumniQuery->orderBy('updated_at', 'desc')->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'), 'asc');
         }
 
         $activeInterns = $activeQuery->paginate(15, ['*'], 'active_page')->withQueryString();
@@ -322,7 +322,7 @@ class AdminMonitoringController extends Controller
             $compositionBase->where('institution', $request->institution);
         }
         if ($selectedSearch !== '') {
-            $compositionBase->where('name', 'like', '%' . $selectedSearch . '%');
+            $compositionBase->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $selectedSearch . '%'));
         }
 
         $compositionActive = (clone $compositionBase)->where('is_active', true)->count();
@@ -422,13 +422,13 @@ class AdminMonitoringController extends Controller
         }
 
         $komdigi = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->first();
-        $base = $this->adminInternScope(Intern::query(), $komdigi)->where('name', 'like', '%' . $q . '%');
+        $base = $this->adminInternScope(Intern::query(), $komdigi)->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $q . '%'));
 
         $map = fn ($rows) => $rows->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'institution' => $i->institution])->values();
 
         return response()->json([
-            'active' => $map((clone $base)->where('is_active', true)->orderBy('name')->limit(6)->get(['id', 'name', 'institution'])),
-            'alumni' => $map((clone $base)->where('is_active', false)->orderBy('name')->limit(6)->get(['id', 'name', 'institution'])),
+            'active' => $map((clone $base)->where('is_active', true)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->limit(6)->with('user')->get(['id', 'user_id', 'institution'])),
+            'alumni' => $map((clone $base)->where('is_active', false)->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))->limit(6)->with('user')->get(['id', 'user_id', 'institution'])),
         ]);
     }
 

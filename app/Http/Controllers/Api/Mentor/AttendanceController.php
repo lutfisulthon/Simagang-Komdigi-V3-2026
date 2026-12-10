@@ -63,7 +63,7 @@ class AttendanceController extends MentorApiController
                 ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today))
                 ->where(fn ($q) => $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today))
                 ->whereNotIn('id', $presentIds)
-                ->orderBy('name');
+                ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'));
 
             if (!empty($validated['intern_id'])) {
                 $absentQuery->whereKey($validated['intern_id']);
