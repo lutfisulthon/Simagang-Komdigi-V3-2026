@@ -88,8 +88,12 @@ class AdminAttendanceController extends Controller
                 ->pluck('intern_id')
                 ->toArray();
 
+            // Hanya peserta yang masih menjalani magang: aktif dan periode magangnya
+            // sedang berjalan. Alumni (dilepas atau lewat end_date) tidak perlu absen.
             $absentQuery = Intern::whereIn('id', $internIds)
                 ->where('is_active', true)
+                ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $todayWita))
+                ->where(fn ($q) => $q->whereNull('start_date')->orWhereDate('start_date', '<=', $todayWita))
                 ->whereNotIn('id', $presentIds)
                 ->orderBy('name');
 

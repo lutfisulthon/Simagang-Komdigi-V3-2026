@@ -52,7 +52,13 @@ class AttendanceController extends Controller
                 ->whereDate('date', $todayWita)
                 ->pluck('intern_id');
 
-            $todayAbsentInterns = $interns->whereNotIn('id', $presentIds->toArray());
+            // Hanya peserta yang masih menjalani magang: aktif dan periode magangnya
+            // belum berakhir. Alumni (sudah dilepas atau lewat end_date) tidak perlu absen.
+            $todayAbsentInterns = $interns
+                ->filter(fn ($intern) => $intern->is_active
+                    && (!$intern->end_date || $intern->end_date->toDateString() >= $todayWita)
+                    && (!$intern->start_date || $intern->start_date->toDateString() <= $todayWita))
+                ->whereNotIn('id', $presentIds->toArray());
 
             if ($request->filled('intern_id')) {
                 $todayAbsentInterns = $todayAbsentInterns->where('id', $request->integer('intern_id'));
