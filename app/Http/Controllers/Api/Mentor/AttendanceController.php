@@ -56,8 +56,12 @@ class AttendanceController extends MentorApiController
                 ->pluck('intern_id')
                 ->all();
 
+            // Hanya peserta yang masih menjalani magang: aktif dan periode magangnya
+            // sedang berjalan. Alumni (dilepas atau lewat end_date) tidak perlu absen.
             $absentQuery = $mentor->interns()
                 ->where('is_active', true)
+                ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today))
+                ->where(fn ($q) => $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today))
                 ->whereNotIn('id', $presentIds)
                 ->orderBy('name');
 
