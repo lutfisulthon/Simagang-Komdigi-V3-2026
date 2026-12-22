@@ -7,6 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Attendance extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
+    /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return ['intern'];
+    }
+
     use HasFactory;
 
     protected $fillable = [

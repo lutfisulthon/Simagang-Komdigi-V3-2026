@@ -13,6 +13,14 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
+    /** Tanpa induk: tenant_id diambil dari tenant user yang login (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return [];
+    }
+
     use HasApiTokens, HasRoles, HasPermissions, HasFactory, Notifiable;
 
     /**

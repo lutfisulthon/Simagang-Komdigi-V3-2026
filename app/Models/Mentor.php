@@ -8,6 +8,14 @@ use Illuminate\Notifications\Notifiable;
 
 class Mentor extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
+    /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return ['team', 'user'];
+    }
+
     use HasFactory, Notifiable;
 
     protected $fillable = [
