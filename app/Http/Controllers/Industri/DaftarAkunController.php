@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Institusi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
@@ -36,19 +37,22 @@ class DaftarAkunController extends Controller
         $validated = $request->validate([
             'nama_admin' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users'],
-            'password' => ['required', 'string', Password::defaults()],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
-        // 1. simpan user
-        $user = User::create([
-            'name' => $validated['nama_admin'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => 'industri',
-        ]);
+        // Role kini dari Spatie (kolom users.role tidak dipakai lagi), jadi role harus
+        // diberikan lewat assignRole; tanpa itu akun tersimpan tapi tidak bisa masuk.
+        DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => $validated['nama_admin'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+            ]);
+            $user->assignRole('industri');
+        });
 
         return redirect()->route('login')
-            ->with('success', 'Data industri berhasil ditambahkan');
+            ->with('success', 'Akun industri berhasil dibuat. Silakan masuk, lalu lengkapi profil perusahaan.');
     }
 
     /**

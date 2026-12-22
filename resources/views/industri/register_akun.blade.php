@@ -41,7 +41,6 @@
 
                 <form method="POST" action="{{ route('industri.store') }}" id="mainForm" class="rg-form" novalidate>
                     @csrf
-                    <input type="hidden" name="role" value="Admin Industri">
 
                     <ol class="rg-stepper" aria-label="Langkah pendaftaran">
                         <li><b>1</b><span>Akun</span></li>
@@ -105,7 +104,7 @@
                         <label for="f_password2">Ulangi password <span class="req">*</span></label>
                         <div class="rg-wrap">
                             <i class="fas fa-lock rg-ico"></i>
-                            <input type="password" id="f_password2" placeholder="Ketik ulang password" class="rg-input has-eye"
+                            <input type="password" id="f_password2" name="password_confirmation" placeholder="Ketik ulang password" class="rg-input has-eye"
                                    autocomplete="new-password" data-req>
                             <button type="button" class="rg-eye" data-eye="f_password2" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye"></i></button>
                         </div>

@@ -153,6 +153,8 @@ class RoleAndPermissionSeeder extends Seeder
         // Role institusi belum diberi permission khusus
 
         // INDUSTRI ROLE
+        Role::firstOrCreate(['name' => 'industri', 'guard_name' => 'web']);
+
         $this->command->info('✅ Roles dan Permissions berhasil dibuat!');
     }
 }
