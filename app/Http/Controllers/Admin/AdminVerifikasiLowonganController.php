@@ -97,7 +97,7 @@ class AdminVerifikasiLowonganController extends Controller
         // data lowongan
         $lowongans = $query
             ->latest()
-            ->paginate(10)
+            ->paginate(9) // 9 = grid 3 kolom penuh
             ->appends(request()->query());
 
         return view('admin.verifikasi.index', compact(

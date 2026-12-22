@@ -72,7 +72,15 @@
         </div>
 
         {{-- ── CARD LIST (3 kolom) ── --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div class="panel overflow-hidden">
+        <div class="panel-header flex items-center">
+            <i class="fas fa-clipboard-check"></i>
+            <h2>Daftar Lowongan</h2>
+            <div class="table-actions">
+                <span class="page-chip"><i class="fas fa-briefcase"></i> {{ $lowongans->total() }} lowongan</span>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 p-5">
 
             @forelse($lowongans as $lowongan)
                 @php
@@ -155,7 +163,7 @@
 
             @empty
                 <div class="col-span-full">
-                    <div class="empty-card text-center">
+                    <div class="text-center py-8">
                         <div class="w-24 h-24 mx-auto rounded-full bg-slate-100 flex items-center justify-center">
                             <i class="fas fa-briefcase text-4xl text-slate-300"></i>
                         </div>
@@ -168,11 +176,10 @@
             @endforelse
 
         </div>
-
-        {{-- ── PAGINATION ── --}}
-        @if($lowongans->hasPages())
-            <div class="pt-2">{{ $lowongans->links() }}</div>
-        @endif
+        <div class="px-5 pb-5">
+            <x-pager :paginator="$lowongans" label="lowongan" style="margin-top:0" />
+        </div>
+        </div>
 
     </div>
 </div>

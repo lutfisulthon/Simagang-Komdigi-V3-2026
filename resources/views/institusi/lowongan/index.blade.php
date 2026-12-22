@@ -61,7 +61,7 @@
             <i class="fas fa-briefcase"></i>
             <h2>Daftar Lowongan</h2>
             <div class="table-actions">
-                <span class="page-chip"><i class="fas fa-briefcase"></i> {{ $totalLowongan }} lowongan</span>
+                <span class="page-chip"><i class="fas fa-briefcase"></i> {{ $lowongans->total() }} lowongan</span>
             </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 p-5">
@@ -168,12 +168,10 @@
             @endforelse
 
         </div>
+        <div class="px-5 pb-5">
+            <x-pager :paginator="$lowongans" label="lowongan" style="margin-top:0" />
         </div>
-
-        {{-- ── PAGINATION ── --}}
-        @if($lowongans->hasPages())
-            <div class="pt-2">{{ $lowongans->links() }}</div>
-        @endif
+        </div>
 
     </div>
 </div>

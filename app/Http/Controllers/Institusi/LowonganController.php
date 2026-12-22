@@ -75,7 +75,7 @@ class LowonganController extends Controller
         // data lowongan
         $lowongans = $query
             ->latest()
-            ->paginate(10)
+            ->paginate(9) // 9 = grid 3 kolom penuh
             ->appends(request()->query());
 
         return view('institusi.lowongan.index', compact(
