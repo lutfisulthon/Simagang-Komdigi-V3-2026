@@ -23,6 +23,10 @@
         sprint_to_divide:      { icon: 'fa-people-arrows',       color: '#0e7490', bg: '#ecfeff' },
         deadline_extended:     { icon: 'fa-calendar-plus',       color: '#b45309', bg: '#fffbeb' },
         intern_without_mentor: { icon: 'fa-user-clock',          color: '#d97706', bg: '#fffbeb' },
+        // Approval mitra (docs/approval-mitra/kontrak-frontend.md §4)
+        mitra_submitted:       { icon: 'fa-user-check',          color: '#d97706', bg: '#fffbeb' },
+        mitra_approved:        { icon: 'fa-circle-check',        color: '#059669', bg: '#ecfdf5' },
+        mitra_rejected:        { icon: 'fa-circle-xmark',        color: '#dc2626', bg: '#fef2f2' },
     };
     const FALLBACK_META = { icon: 'fa-bell', color: '#475569', bg: '#f1f5f9' };
 
@@ -43,6 +47,9 @@
         sprint_to_divide: 'Bagi tugas',
         deadline_extended: 'Deadline diperpanjang',
         intern_without_mentor: 'Belum ada mentor',
+        mitra_submitted: 'Verifikasi mitra',
+        mitra_approved: 'Akun disetujui',
+        mitra_rejected: 'Akun ditolak',
     };
     const FALLBACK_LABEL = 'Pembaruan';
 
@@ -426,6 +433,7 @@
                 if (type.startsWith('task_')) return 'Tugas';
                 if (type.startsWith('intern_')) return 'Intern';
                 if (type.startsWith('sprint_')) return 'Sprint';
+                if (type.startsWith('mitra_')) return 'Mitra';
                 return { mentioned: 'Mention', announcement: 'Pengumuman', group_joined: 'Kelompok', deadline_extended: 'Tugas' }[type] || 'Lainnya';
             },
             relative: (iso) => WS.time.relative(iso),

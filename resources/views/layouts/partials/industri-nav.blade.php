@@ -15,7 +15,8 @@
         ],
         'Akun' => [
             ['route' => 'industri.profile.create', 'match' => ['industri.profile.*'], 'icon' => 'fa-building', 'label' => 'Profil Perusahaan', 'tone' => 'violet'],
+            ['route' => 'mitra.verifikasi.show', 'match' => ['mitra.verifikasi.*'], 'icon' => 'fa-shield-halved', 'label' => 'Status Verifikasi', 'tone' => 'teal'],
         ],
     ];
 @endphp
-@include('layouts.partials.nav-list')
+@include('layouts.partials.nav-lock-mitra')

@@ -729,3 +729,9 @@ Route::post('/chatbot', [\App\Http\Controllers\ChatbotController::class, 'ask'])
 
 require __DIR__.'/workspace.php';
 require __DIR__.'/public-chat.php';
+
+// PREVIEW LOKAL (frontend saja): alur approval mitra dengan data contoh. Tidak dimuat di produksi.
+// Kontrak untuk backend: docs/approval-mitra/kontrak-frontend.md
+if (app()->environment('local') && is_file(__DIR__.'/approval-preview.php')) {
+    require __DIR__.'/approval-preview.php';
+}

@@ -13,6 +13,10 @@
             ['route' => 'institusi.microskill.index', 'match' => ['institusi.microskill.*'], 'icon' => 'fa-award', 'label' => 'Mikro Skill', 'tone' => 'orange'],
             ['route' => 'institusi.certificate.index', 'match' => ['institusi.certificate.*'], 'icon' => 'fa-certificate', 'label' => 'Nilai', 'tone' => 'rose'],
         ],
+        'Akun' => [
+            ['route' => 'institusi.profile.edit', 'match' => ['institusi.profile.*'], 'icon' => 'fa-school', 'label' => 'Profil Institusi', 'tone' => 'violet'],
+            ['route' => 'mitra.verifikasi.show', 'match' => ['mitra.verifikasi.*'], 'icon' => 'fa-shield-halved', 'label' => 'Status Verifikasi', 'tone' => 'teal'],
+        ],
     ];
 @endphp
-@include('layouts.partials.nav-list')
+@include('layouts.partials.nav-lock-mitra')

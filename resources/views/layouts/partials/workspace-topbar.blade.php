@@ -42,6 +42,8 @@
                 <span x-text="s === 'connected' ? 'Realtime' : s === 'connecting' ? 'Menghubungkan…' : 'Polling'"></span>
             </span>
             <x-workspace.notification-bell />
+        @elseif ($wsBellOnly ?? false)
+            <x-workspace.notification-bell />
         @endif
         <x-theme-toggle />
         <x-theme-menu />

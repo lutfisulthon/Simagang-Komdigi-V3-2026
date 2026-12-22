@@ -12,6 +12,7 @@ return [
     'workspace.*' => ['violet', 'Utama', null],
     'notifications.*' => ['blue', 'Utama', null],
     'public-chat.*' => ['teal', 'Utama', null],
+    'mitra.verifikasi.*' => ['teal', 'Akun', null],
 
     // Mentor
     'mentor.dashboard' => ['blue', 'Utama', null],
@@ -37,6 +38,7 @@ return [
     'admin.accounts.*' => ['rose', 'Pengguna', '\f505'],
     'admin.mentor.*' => ['teal', 'Pengguna', '\f51c'],
     'admin.mitra.*' => ['amber', 'Pengguna', '\f2b5'],
+    'admin.verifikasi-mitra.*' => ['teal', 'Pengguna', '\f4fc'],
     'admin.intern.*' => ['green', 'Pengguna', '\f501'],
     'admin.team.*' => ['violet', 'Pengguna', '\e533'],
     'admin.lowongan.*' => ['blue', 'Operasional', '\f0b1'],

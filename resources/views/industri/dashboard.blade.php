@@ -6,10 +6,16 @@
 {{-- Kartu, tabel, dan palet gelap/terang dipakai bersama dashboard mentor supaya tampilannya seragam. --}}
 <link rel="stylesheet" href="{{ asset('css/pages/mentor-dashboard.css') }}?v={{ @filemtime(public_path('css/pages/mentor-dashboard.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/pages/industri-dashboard.css') }}?v={{ @filemtime(public_path('css/pages/industri-dashboard.css')) }}">
+@isset($mitraApproval)
+<link rel="stylesheet" href="{{ asset('css/pages/mitra-approval.css') }}?v={{ @filemtime(public_path('css/pages/mitra-approval.css')) }}">
+@endisset
 @endpush
 
 @section('content')
 @php
+    // Approval mitra (preview frontend): terisi bila backend/preview mengirim $mitraApproval; kosong = perilaku lama.
+    $apv = $mitraApproval ?? null;
+    $locked = $apv && $apv['locked'] && Route::has('mitra.verifikasi.show');
     $pct = $completion['percent'];
     $missing = $completion['missing'];
     $menunggu = (int) ($pengajuanCounts['pending'] ?? 0);
@@ -38,22 +44,27 @@
                 @if ($pct < 100)
                     <a href="{{ route('industri.profile.create') }}" class="page-back"><i class="fas fa-user-edit"></i> Lengkapi Profil ({{ $pct }}%)</a>
                 @endif
-                <a href="{{ route('industri.lowongan.create') }}" class="page-btn"><i class="fas fa-plus"></i> Buat Lowongan</a>
+                @if ($locked)
+                    <a href="{{ route('mitra.verifikasi.show') }}" class="page-back"><i class="fas fa-shield-halved"></i> Status Verifikasi</a>
+                    <span class="page-btn" aria-disabled="true" title="Tersedia setelah akun disetujui admin" style="opacity:.5;cursor:not-allowed;"><i class="fas fa-lock"></i> Buat Lowongan</span>
+                @else
+                    <a href="{{ route('industri.lowongan.create') }}" class="page-btn"><i class="fas fa-plus"></i> Buat Lowongan</a>
+                @endif
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 a2">
                 <x-stat-card color="teal" icon="fa-user-graduate" :value="$interns->count()" label="Peserta Aktif"
-                    hint="Sedang magang" :href="route('industri.intern.index')" />
+                    hint="Sedang magang" :href="$locked ? null : route('industri.intern.index')" />
                 <x-stat-card color="green" icon="fa-calendar-check" :value="$hadirHariIni" label="Hadir Hari Ini"
-                    :hint="$interns->count() ? 'dari ' . $interns->count() . ' peserta' : 'Belum ada peserta'" :href="route('industri.attendance.index')" />
+                    :hint="$interns->count() ? 'dari ' . $interns->count() . ' peserta' : 'Belum ada peserta'" :href="$locked ? null : route('industri.attendance.index')" />
                 <x-stat-card color="amber" icon="fa-hourglass-half" :value="$menunggu" label="Pengajuan Menunggu"
-                    hint="Perlu diterima/ditolak" :href="route('industri.pengajuan.index', ['status' => 'pending'])" />
+                    hint="Perlu diterima/ditolak" :href="$locked ? null : route('industri.pengajuan.index', ['status' => 'pending'])" />
                 <x-stat-card color="blue" icon="fa-briefcase" :value="$lowonganDibuka" label="Lowongan Dibuka"
-                    :hint="'dari ' . $lowonganTotal . ' lowongan'" :href="route('industri.lowongan.index')" />
+                    :hint="'dari ' . $lowonganTotal . ' lowongan'" :href="$locked ? null : route('industri.lowongan.index')" />
                 <x-stat-card color="purple" icon="fa-clipboard-check" :value="$lowonganPending" label="Menunggu Verifikasi"
-                    hint="Lowongan diperiksa admin" :href="route('industri.lowongan.index')" />
+                    hint="Lowongan diperiksa admin" :href="$locked ? null : route('industri.lowongan.index')" />
                 <x-stat-card color="red" icon="fa-file-signature" :value="$laporanPending" label="Laporan Perlu Dinilai"
-                    hint="Laporan akhir peserta" :href="route('industri.report.index', ['status' => 'pending'])" />
+                    hint="Laporan akhir peserta" :href="$locked ? null : route('industri.report.index', ['status' => 'pending'])" />
             </div>
         </div>
 
@@ -120,6 +131,10 @@
 
                 {{-- KANAN: profil + lowongan --}}
                 <div class="m-stack a4">
+
+                    @if ($locked)
+                        @include('mitra.verifikasi._card', ['approval' => $apv])
+                    @endif
 
                     <div class="m-card">
                         <div class="m-card__head">

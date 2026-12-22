@@ -1,0 +1,173 @@
+/* Alur approval mitra: halaman status (mitra), kartu dashboard, antrean & tinjau (admin).
+   Memakai palet .mdash-sec dari mentor-dashboard.css (terang/gelap diatur di sana). */
+
+.apv { --ok: #16a34a; --ok-s: #e8f8ee; --bad: #e11d48; --bad-s: #fff1f3; --wait: #d97706; --wait-s: #fff7e6; }
+html[data-theme="dark"] .apv { --ok: #4ade80; --ok-s: rgba(34, 197, 94, .13); --bad: #fb7185; --bad-s: rgba(244, 63, 94, .12); --wait: #fbbf24; --wait-s: rgba(245, 158, 11, .13); }
+
+.apv-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 1024px) { .apv-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+
+/* ── Stepper ── */
+.apv-steps { display: flex; gap: 0; margin: 0; padding: 4px 0 0; list-style: none; counter-reset: apv; }
+.apv-steps li { position: relative; flex: 1; min-width: 0; text-align: center; font-size: 12px; font-weight: 600; color: var(--mut); }
+.apv-steps li::before {
+    counter-increment: apv; content: counter(apv);
+    position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 8px;
+    border-radius: 50%; background: var(--card); border: 2px solid var(--track); color: var(--mut); font-size: 13px; font-weight: 800;
+    font-family: 'Font Awesome 6 Free', 'Plus Jakarta Sans', sans-serif;
+}
+.apv-steps li::after { content: ''; position: absolute; top: 16px; left: calc(50% + 17px); right: calc(-50% + 17px); height: 2px; background: var(--track); }
+.apv-steps li:last-child::after { display: none; }
+.apv-steps li.is-done { color: var(--txt); }
+.apv-steps li.is-done::before { content: '\f00c'; font-weight: 900; background: var(--ok); border-color: var(--ok); color: #fff; }
+.apv-steps li.is-done::after { background: var(--ok); }
+.apv-steps li.is-now { color: var(--txt); font-weight: 800; }
+.apv-steps li.is-now::before { border-color: var(--prim); color: var(--prim); box-shadow: 0 0 0 5px var(--prim-s); }
+.apv-steps li.is-wait::before { content: '\f252'; font-weight: 900; border-color: var(--wait); color: var(--wait); box-shadow: 0 0 0 5px var(--wait-s); }
+.apv-steps li.is-fail { color: var(--bad); font-weight: 800; }
+.apv-steps li.is-fail::before { content: '\f00d'; font-weight: 900; background: var(--bad); border-color: var(--bad); color: #fff; }
+.apv-steps small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--mut); }
+@media (max-width: 640px) {
+    .apv-steps li { font-size: 10.5px; }
+    .apv-steps li::before { width: 28px; height: 28px; font-size: 11px; }
+    .apv-steps li::after { top: 13px; left: calc(50% + 14px); right: calc(-50% + 14px); }
+    .apv-steps small { display: none; }
+}
+
+/* ── Kotak keadaan ── */
+.apv-state { display: flex; gap: 14px; align-items: flex-start; margin-top: 20px; padding: 16px; border-radius: 14px; background: var(--row); border: 1px solid var(--row-b); }
+.apv-state__ico { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px; font-size: 17px; background: var(--tb); color: var(--ti); }
+.apv-state h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--txt); }
+.apv-state p { margin: 4px 0 0; font-size: 13px; line-height: 1.55; color: var(--mut); }
+.apv-state p b { color: var(--txt); }
+
+.apv-reason { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bad-s); border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); }
+.apv-reason__lbl { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--bad); }
+.apv-reason p { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--txt); }
+.apv-reason small { display: block; margin-top: 6px; font-size: 11.5px; color: var(--mut); }
+
+/* ── Daftar periksa kelengkapan ── */
+.apv-sec-lbl { margin: 20px 0 10px; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--mut); }
+.apv-check { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.apv-check li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: var(--txt); background: var(--row); border: 1px solid var(--row-b); }
+.apv-check li i { width: 16px; text-align: center; color: var(--ok); }
+.apv-check li.is-miss { color: var(--mut); border-style: dashed; }
+.apv-check li.is-miss i { color: var(--wait); }
+
+/* ── Form ajukan ── */
+.apv-form { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.apv-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: var(--txt); cursor: pointer; }
+.apv-agree input { width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; accent-color: #2563eb; }
+.apv-err { margin: 8px 0 0; font-size: 12.5px; font-weight: 600; color: var(--bad); }
+.apv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.apv-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 11px;
+    font-size: 13px; font-weight: 700; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: opacity .15s, background .15s, transform .15s;
+    background: var(--prim); color: #fff;
+}
+html[data-theme="dark"] .apv-btn { background: #2f6fe0; }
+.apv-btn:hover { transform: translateY(-1px); opacity: .92; }
+.apv-btn:disabled, .apv-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+.apv-btn--soft { background: var(--btn-soft) !important; color: var(--btn-soft-fg); }
+.apv-btn--soft:hover { background: var(--btn-soft-h) !important; opacity: 1; }
+.apv-btn--ok { background: var(--ok) !important; color: #fff; }
+html[data-theme="dark"] .apv-btn--ok { background: #15803d !important; }
+.apv-btn--bad { background: transparent !important; color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.apv-btn--bad:hover { background: var(--bad-s) !important; opacity: 1; }
+.apv-btn--block { width: 100%; }
+
+/* ── Akses menu (kanan) ── */
+.apv-access { margin: 0; padding: 0; list-style: none; }
+.apv-access li { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 13px; color: var(--txt); border-bottom: 1px solid var(--line); }
+.apv-access li:last-child { border-bottom: 0; }
+.apv-access li > i:first-child { width: 18px; text-align: center; color: var(--mut); }
+.apv-access li span { flex: 1; }
+.apv-access .is-open { color: var(--ok); font-size: 12px; font-weight: 700; }
+.apv-access .is-lock { color: var(--mut); font-size: 12px; font-weight: 700; }
+
+/* ── Riwayat ── */
+.apv-tl { position: relative; margin: 0; padding: 0 0 0 22px; list-style: none; }
+.apv-tl::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: 2px; background: var(--track); }
+.apv-tl li { position: relative; padding: 0 0 16px; }
+.apv-tl li:last-child { padding-bottom: 0; }
+.apv-tl li::before { content: ''; position: absolute; top: 4px; left: -21px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 3px solid var(--ti, var(--prim)); }
+.apv-tl b { display: block; font-size: 13px; color: var(--txt); }
+.apv-tl span { display: block; margin-top: 1px; font-size: 11.5px; color: var(--mut); }
+.apv-tl p { margin: 6px 0 0; padding: 8px 10px; border-radius: 9px; font-size: 12.5px; color: var(--txt); background: var(--row); }
+
+/* ── Panel simulasi (lokal) ── */
+.apv-sim { padding: 14px 16px; border-radius: 14px; border: 1.5px dashed var(--card-b); background: transparent; }
+.apv-sim p { margin: 0 0 10px; font-size: 12px; color: var(--mut); }
+.apv-sim p b { color: var(--txt); }
+.apv-sim form { display: flex; flex-wrap: wrap; gap: 6px; }
+.apv-sim button { padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid var(--row-b); background: var(--row); color: var(--txt); cursor: pointer; }
+.apv-sim button:hover { background: var(--row-h); }
+.apv-sim button.is-on { background: var(--prim); border-color: var(--prim); color: #fff; }
+
+/* ── Kartu ringkas di dashboard mitra ── */
+.apv-card .apv-mini { display: flex; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.apv-card .apv-mini li { flex: 1; height: 6px; border-radius: 99px; background: var(--track); }
+.apv-card .apv-mini li.is-done { background: var(--ok); }
+.apv-card .apv-mini li.is-now { background: var(--prim); }
+.apv-card .apv-mini li.is-wait { background: var(--wait); }
+.apv-card .apv-mini li.is-fail { background: var(--bad); }
+.apv-card__txt { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--mut); }
+.apv-card__txt b { color: var(--txt); }
+
+/* ── Admin: antrean ── */
+.apv-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--seg); }
+.apv-tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--mut); text-decoration: none; }
+.apv-tabs a b { min-width: 20px; padding: 1px 6px; border-radius: 99px; font-size: 11px; text-align: center; background: var(--card); color: var(--txt); }
+.apv-tabs a.is-on { background: var(--card); color: var(--txt); box-shadow: var(--shadow); }
+.apv-tabs a.is-on b { background: var(--prim); color: #fff; }
+.apv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.apv-tools form { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.apv-input { height: 38px; padding: 0 12px; border-radius: 10px; font-size: 13px; color: var(--txt); background: var(--card); border: 1px solid var(--card-b); }
+.apv-input:focus { outline: 0; border-color: var(--prim); box-shadow: 0 0 0 3px var(--prim-s); }
+.apv-input--search { width: 230px; padding-left: 34px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center; }
+@media (max-width: 640px) { .apv-tools form { margin-left: 0; width: 100%; } .apv-input--search { flex: 1; width: auto; } }
+
+.apv-org { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.apv-logo { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px; overflow: hidden; font-size: 15px; background: var(--tb); color: var(--ti); }
+.apv-logo img { width: 100%; height: 100%; object-fit: cover; }
+.apv-logo--lg { width: 56px; height: 56px; border-radius: 15px; font-size: 22px; }
+.apv-wait { font-size: 12px; font-weight: 700; color: var(--wait); }
+.apv-live { margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 800; letter-spacing: .04em; background: var(--prim-s); color: var(--prim); vertical-align: 1px; }
+.apv-pct { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--txt); }
+.apv-pct i { display: block; width: 54px; height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.apv-pct i::after { content: ''; display: block; height: 100%; width: var(--p); background: var(--ok); border-radius: inherit; }
+.apv-review { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; text-decoration: none; background: var(--btn-soft); color: var(--btn-soft-fg); white-space: nowrap; }
+.apv-review:hover { background: var(--btn-soft-h); }
+.apv-review--go { background: var(--prim); color: #fff; }
+html[data-theme="dark"] .apv-review--go { background: #2f6fe0; }
+.apv-review--go:hover { background: var(--prim); opacity: .9; }
+@media (max-width: 640px) { .apv-review { padding: 7px 10px; } .apv-review i { display: none; } }
+
+/* ── Admin: detail ── */
+.apv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 20px 22px; }
+.apv-head h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--txt); }
+.apv-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--mut); }
+.apv-head .s-badge { margin-left: auto; }
+.apv-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1px; margin: 0; background: var(--line); border-top: 1px solid var(--line); }
+.apv-dl > div { padding: 13px 22px; background: var(--card); }
+.apv-dl dt { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
+.apv-dl dd { margin: 4px 0 0; font-size: 13.5px; font-weight: 600; color: var(--txt); overflow-wrap: anywhere; }
+.apv-dl dd.is-empty { color: var(--bad); font-weight: 600; font-style: italic; }
+.apv-dl > div.is-wide { grid-column: 1 / -1; }
+@media (min-width: 640px) { .apv-dl--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.apv-dl dd.is-text { font-weight: 500; line-height: 1.55; }
+.apv-tips { margin: 0; padding: 0 0 0 18px; list-style: disc; font-size: 12.5px; line-height: 1.7; color: var(--mut); }
+.apv-decided { display: flex; gap: 12px; align-items: flex-start; }
+
+/* ── Modal tolak ── */
+.apv-modal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, .5); backdrop-filter: blur(3px); }
+.apv-modal__box { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px; border-radius: 18px; background: var(--card); border: 1px solid var(--card-b); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .45); }
+.apv-modal__box h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--txt); }
+.apv-modal__box > p { margin: 6px 0 0; font-size: 13px; color: var(--mut); line-height: 1.5; }
+.apv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+.apv-chips button { padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; text-align: left; border: 1px solid var(--row-b); background: var(--row); color: var(--txt); cursor: pointer; }
+.apv-chips button:hover { background: var(--row-h); border-color: var(--prim); }
+.apv-textarea { width: 100%; min-height: 110px; padding: 11px 13px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; resize: vertical; color: var(--txt); background: var(--card); border: 1px solid var(--card-b); }
+.apv-textarea:focus { outline: 0; border-color: var(--prim); box-shadow: 0 0 0 3px var(--prim-s); }
+.apv-count { margin: 4px 0 0; font-size: 11.5px; text-align: right; color: var(--mut); }
+.apv-modal .apv-actions { justify-content: flex-end; }

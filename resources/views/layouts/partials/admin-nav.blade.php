@@ -10,6 +10,7 @@
             ['route' => 'admin.accounts.index', 'match' => ['admin.accounts.*'], 'icon' => 'fa-user-shield', 'label' => 'Admin', 'tone' => 'rose', 'super' => true],
             ['route' => 'admin.mentor.index', 'match' => ['admin.mentor.*'], 'icon' => 'fa-chalkboard-user', 'label' => 'Mentor', 'tone' => 'teal', 'can' => 'manage_mentors'],
             ['route' => 'admin.mitra.index', 'match' => ['admin.mitra.*'], 'icon' => 'fa-handshake', 'label' => 'Mitra', 'tone' => 'amber'],
+            ['route' => 'admin.verifikasi-mitra.index', 'match' => ['admin.verifikasi-mitra.*'], 'icon' => 'fa-user-check', 'label' => 'Verifikasi Mitra', 'tone' => 'teal', 'count' => $mitraPendingCount ?? 0],
             ['route' => 'admin.intern.index', 'match' => ['admin.intern.*'], 'icon' => 'fa-user-graduate', 'label' => 'Peserta Magang', 'tone' => 'green'],
             ['route' => 'admin.team.index', 'match' => ['admin.team.*'], 'icon' => 'fa-people-group', 'label' => 'Tim Kerja/Bagian', 'tone' => 'violet', 'can' => 'manage_teams'],
         ],

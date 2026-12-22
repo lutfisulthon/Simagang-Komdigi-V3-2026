@@ -16,6 +16,9 @@
             default => null,
         };
         $wsEnabled = $wsRole !== null && Route::has('workspace.index');
+        // Lonceng untuk role tanpa Workspace (mitra, admin terbatas): sementara hanya saat preview approval
+        // mitra aktif ($approvalNotifs dari routes/approval-preview.php), supaya produksi tidak berubah.
+        $wsBellOnly = ! $wsEnabled && $wsUser && isset($approvalNotifs) && Route::has('notifications.index');
 
         // Warna & identitas halaman (selaras warna menu sidebar): lihat layouts/partials/page-meta.php
         $pageMeta = null;
@@ -242,7 +245,7 @@
                     <div class="flex items-center gap-1">
                         <x-theme-toggle />
                         <x-theme-menu />
-                        @if ($wsEnabled)
+                        @if ($wsEnabled || $wsBellOnly)
                             <x-workspace.notification-bell />
                         @endif
                         <button type="button" id="mobile-menu-button" class="p-2 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500" aria-label="Buka menu">
@@ -365,6 +368,9 @@
     @if ($wsEnabled)
         <x-workspace.toasts />
         <x-workspace.guide :role="$wsRole" />
+    @endif
+    @if ($wsBellOnly)
+        <x-workspace.toasts />
     @endif
     @auth
         @include('public-chat')

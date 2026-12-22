@@ -4,6 +4,10 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/pages/institusi-dashboard.css') }}?v={{ @filemtime(public_path('css/pages/institusi-dashboard.css')) }}">
+@if (($mitraApproval ?? null) && $mitraApproval['locked'] && Route::has('mitra.verifikasi.show'))
+<link rel="stylesheet" href="{{ asset('css/pages/mentor-dashboard.css') }}?v={{ @filemtime(public_path('css/pages/mentor-dashboard.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/pages/mitra-approval.css') }}?v={{ @filemtime(public_path('css/pages/mitra-approval.css')) }}">
+@endif
 @endpush
 
 @section('content')
@@ -169,6 +173,13 @@
 
         {{-- RIGHT: Donut + Info ─── --}}
         <div class="space-y-5">
+
+            {{-- Approval mitra (preview frontend): kartu status selama akun belum disetujui --}}
+            @if (($mitraApproval ?? null) && $mitraApproval['locked'] && Route::has('mitra.verifikasi.show'))
+                <div class="mdash-sec anim-2" data-dm-native>
+                    @include('mitra.verifikasi._card', ['approval' => $mitraApproval])
+                </div>
+            @endif
 
             {{-- Donut Chart --}}
             <div class="panel anim-2 flex flex-col items-center">

@@ -73,6 +73,12 @@
     box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 0 0 4px rgba(239, 68, 68, .25);
 }
 @media (prefers-reduced-motion: reduce) { .sb-badge { animation: none; } }
+.sb-badge--calm { animation: none; background: #f59e0b; box-shadow: none; }
+/* Menu terkunci (akun mitra belum disetujui): tetap bisa diklik, mengarah ke halaman status verifikasi. */
+.sb-link.is-locked { color: #94a3b8; }
+.sb-link.is-locked .sb-ico { opacity: .55; filter: grayscale(.6); }
+.sb-link.is-locked:hover { background: #f8fafc; color: #64748b; }
+.sb-lock { margin-left: auto; font-size: 11px; color: #94a3b8; }
 
 .sb-ico {
     display: inline-grid;
