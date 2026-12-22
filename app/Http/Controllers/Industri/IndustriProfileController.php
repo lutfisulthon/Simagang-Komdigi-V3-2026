@@ -16,34 +16,8 @@ class IndustriProfileController extends Controller
     {
         $industri = auth()->user()->industri;
 
-        $fields = [
-            'nama_industri',
-            'bidang_industri',
-            'logo_industri',
-            'deskripsi_industri',
-            'alamat_industri',
-            'kota_kabupaten',
-            'email_industri',
-            'nomor_telepon_industri',
-            'nib',
-            'jenis_lembaga',
-        ];
-
-        $filledFields = 0;
-
-        if ($industri) {
-            foreach ($fields as $field) {
-                if (!empty($industri->$field)) {
-                    $filledFields++;
-                }
-            }
-        }
-
-        $totalFields = count($fields);
-
-        $progress = $totalFields > 0
-            ? round(($filledFields / $totalFields) * 100)
-            : 0;
+        // Kelengkapan dihitung di model supaya sama dengan angka di dashboard
+        $progress = $industri ? $industri->profileCompletion()['percent'] : 0;
 
         return view('industri.profile.create', compact(
             'industri',

@@ -329,12 +329,12 @@
                                     const noteBlock = document.getElementById('admin-note-block');
 
                                     function updateUI(value) {
-                                        if (value === 'rejected' || value === 'revised') {
-                                            noSuratBlock.style.display = 'none';
-                                        } else {
-                                            noSuratBlock.style.display = 'block';
+                                        // Blok nomor surat sedang dinonaktifkan; lewati bila tidak ada
+                                        if (noSuratBlock) {
+                                            noSuratBlock.style.display = (value === 'rejected' || value === 'revised') ? 'none' : 'block';
                                         }
 
+                                        if (!noteBlock) return;
                                         if (value === 'revised') {
                                             noteBlock.style.display = 'block';
                                         } else {

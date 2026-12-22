@@ -13,6 +13,9 @@
             ['route' => 'industri.microskill.index', 'match' => ['industri.microskill.*'], 'icon' => 'fa-award', 'label' => 'Mikro Skill', 'tone' => 'orange'],
             ['route' => 'industri.report.index', 'match' => ['industri.report.*'], 'icon' => 'fa-file-signature', 'label' => 'Laporan Akhir', 'tone' => 'rose'],
         ],
+        'Akun' => [
+            ['route' => 'industri.profile.create', 'match' => ['industri.profile.*'], 'icon' => 'fa-building', 'label' => 'Profil Perusahaan', 'tone' => 'violet'],
+        ],
     ];
 @endphp
 @include('layouts.partials.nav-list')

@@ -33,12 +33,14 @@ html[data-theme="dark"] .mdash-sec {
 .tone-slate  { --tb: #f4f6f9; --tf: #475569; --ti: #64748b; --tl: #e0e5ec; }
 .tone-violet { --tb: #f6f2ff; --tf: #6d28d9; --ti: #8b5cf6; --tl: #e3d8fc; }
 .tone-rose   { --tb: #fff1f3; --tf: #be123c; --ti: #f43f5e; --tl: #fbd0d8; }
+.tone-orange { --tb: #fff4ec; --tf: #c2410c; --ti: #f97316; --tl: #fdd9bf; }
 html[data-theme="dark"] .tone-blue   { --tb: rgba(59, 130, 246, .15);  --tf: #93c5fd; --tl: rgba(59, 130, 246, .28); }
 html[data-theme="dark"] .tone-green  { --tb: rgba(34, 197, 94, .14);   --tf: #86efac; --tl: rgba(34, 197, 94, .26); }
 html[data-theme="dark"] .tone-amber  { --tb: rgba(245, 158, 11, .14);  --tf: #fcd34d; --tl: rgba(245, 158, 11, .26); }
 html[data-theme="dark"] .tone-slate  { --tb: rgba(148, 163, 184, .14); --tf: #cbd5e1; --tl: rgba(148, 163, 184, .24); }
 html[data-theme="dark"] .tone-violet { --tb: rgba(139, 92, 246, .16);  --tf: #c4b5fd; --tl: rgba(139, 92, 246, .28); }
 html[data-theme="dark"] .tone-rose   { --tb: rgba(244, 63, 94, .14);   --tf: #fda4af; --tl: rgba(244, 63, 94, .26); }
+html[data-theme="dark"] .tone-orange { --tb: rgba(249, 115, 22, .15);  --tf: #fdba74; --tl: rgba(249, 115, 22, .27); }
 
 /* ── Pemberitahuan logbook yang perlu direview (di atas deretan kartu) ── */
 .m-alert {
@@ -142,6 +144,9 @@ html[data-theme="dark"] .m-btn { background: #2f6fe0; }
 
 /* ── Tabel absensi ── */
 .m-table { width: 100%; border-collapse: collapse; }
+/* Tabel global (page-ui.css) memaksa header abu terang; di section native gelap ikuti palet sendiri */
+html[data-theme="dark"] main .mdash-sec .m-table thead th { background: var(--row) !important; color: var(--mut) !important; border-bottom-color: var(--row-b) !important; }
+html[data-theme="dark"] main .mdash-sec .m-table tbody td:not([colspan]) { border-bottom-color: var(--line) !important; }
 .m-table th { padding: 11px 22px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--mut); background: var(--row); white-space: nowrap; }
 .m-table td { padding: 11px 22px; border-top: 1px solid var(--line); font-size: 13px; color: var(--txt); vertical-align: middle; }
 .att-tr { transition: background .15s ease; }

@@ -1,4 +1,6 @@
- @extends('layouts.app')
+@extends('layouts.app')
+
+@section('title', 'Pengajuan Magang')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages/industri-pengajuan-index.css') }}?v={{ @filemtime(public_path('css/pages/industri-pengajuan-index.css')) }}">

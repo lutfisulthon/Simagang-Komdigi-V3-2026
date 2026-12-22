@@ -708,8 +708,11 @@ document.addEventListener('DOMContentLoaded', function () {
         teamPill.style.display   = 'inline-flex';
     }
 
-    mentorSelect.addEventListener('change', updateTeam);
-    updateTeam();
+    // Bagian Penempatan sedang dinonaktifkan; lewati bila elemennya tidak ada
+    if (mentorSelect && teamDisplay && teamPill && teamPillText) {
+        mentorSelect.addEventListener('change', updateTeam);
+        updateTeam();
+    }
 
     // Photo dropzone
     const photoInput    = document.getElementById('photoInput');

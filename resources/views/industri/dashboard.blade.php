@@ -3,280 +3,259 @@
 @section('title', 'Dashboard Industri')
 
 @push('styles')
+{{-- Kartu, tabel, dan palet gelap/terang dipakai bersama dashboard mentor supaya tampilannya seragam. --}}
+<link rel="stylesheet" href="{{ asset('css/pages/mentor-dashboard.css') }}?v={{ @filemtime(public_path('css/pages/mentor-dashboard.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/pages/industri-dashboard.css') }}?v={{ @filemtime(public_path('css/pages/industri-dashboard.css')) }}">
 @endpush
 
 @section('content')
-
 @php
-    
-    $pelamarMasuk   = 47;
-    $magangBerjalan = 19;
-
-
-    $industri = $industri ?? null;
-
-
-    $profileIncomplete =
-        !$industri ||
-        empty($industri->deskripsi_industri) ||
-        empty($industri->alamat_industri) ||
-        empty($industri->logo_industri) ||
-        empty($industri->nomor_telepon_industri) ||
-        empty($industri->nib);
+    $pct = $completion['percent'];
+    $missing = $completion['missing'];
+    $menunggu = (int) ($pengajuanCounts['pending'] ?? 0);
+    $pengajuanTotal = (int) $pengajuanCounts->sum();
+    $statusPengajuan = [
+        'pending' => ['Menunggu', 'tone-amber', 'fa-hourglass-half'],
+        'approved' => ['Diterima', 'tone-green', 'fa-circle-check'],
+        'revised' => ['Revisi', 'tone-orange', 'fa-pen'],
+        'rejected' => ['Ditolak', 'tone-rose', 'fa-ban'],
+    ];
+    $statusAbsen = [
+        'hadir' => ['Hadir', 'tone-green'],
+        'izin' => ['Izin', 'tone-amber'],
+        'sakit' => ['Sakit', 'tone-violet'],
+        'alfa' => ['Alfa', 'tone-rose'],
+    ];
 @endphp
 
-<div class="dash-bg py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<div class="mdash idash py-7">
+    <div class="mdash-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {{-- HERO --}}
+        {{-- ── AKSI + STATISTIK ── --}}
+        <div class="mdash-sec" style="display:flex;flex-direction:column;gap:20px;">
 
+            <div class="page-actions a1" style="margin:0;">
+                @if ($pct < 100)
+                    <a href="{{ route('industri.profile.create') }}" class="page-back"><i class="fas fa-user-edit"></i> Lengkapi Profil ({{ $pct }}%)</a>
+                @endif
+                <a href="{{ route('industri.lowongan.create') }}" class="page-btn"><i class="fas fa-plus"></i> Buat Lowongan</a>
+            </div>
 
-        {{-- ALERT --}}
-        @if ($profileIncomplete)
-            <div class="profile-alert anim-2">
+            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 a2">
+                <x-stat-card color="teal" icon="fa-user-graduate" :value="$interns->count()" label="Peserta Aktif"
+                    hint="Sedang magang" :href="route('industri.intern.index')" />
+                <x-stat-card color="green" icon="fa-calendar-check" :value="$hadirHariIni" label="Hadir Hari Ini"
+                    :hint="$interns->count() ? 'dari ' . $interns->count() . ' peserta' : 'Belum ada peserta'" :href="route('industri.attendance.index')" />
+                <x-stat-card color="amber" icon="fa-hourglass-half" :value="$menunggu" label="Pengajuan Menunggu"
+                    hint="Perlu diterima/ditolak" :href="route('industri.pengajuan.index', ['status' => 'pending'])" />
+                <x-stat-card color="blue" icon="fa-briefcase" :value="$lowonganDibuka" label="Lowongan Dibuka"
+                    :hint="'dari ' . $lowonganTotal . ' lowongan'" :href="route('industri.lowongan.index')" />
+                <x-stat-card color="purple" icon="fa-clipboard-check" :value="$lowonganPending" label="Menunggu Verifikasi"
+                    hint="Lowongan diperiksa admin" :href="route('industri.lowongan.index')" />
+                <x-stat-card color="red" icon="fa-file-signature" :value="$laporanPending" label="Laporan Perlu Dinilai"
+                    hint="Laporan akhir peserta" :href="route('industri.report.index', ['status' => 'pending'])" />
+            </div>
+        </div>
 
-                <div class="flex flex-col lg:flex-row gap-5 lg:items-center">
+        {{-- ── PENGAJUAN, PROFIL, LOWONGAN, ABSENSI ── --}}
+        <div class="mdash-sec" data-dm-native style="display:flex;flex-direction:column;gap:20px;">
 
-                    <div class="flex gap-4 flex-1">
+            <div class="m-cols">
 
-                        <div class="w-14 h-14 rounded-2xl bg-orange-100 flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-exclamation-triangle text-orange-500 text-xl"></i>
+                {{-- KIRI: pengajuan terbaru --}}
+                <div class="m-card a3">
+                    <div class="m-card__head">
+                        <div class="m-ico tone-orange"><i class="fas fa-file-lines"></i></div>
+                        <div>
+                            <h2 class="m-title">Pengajuan Terbaru</h2>
+                            <p class="m-sub">Pengajuan magang dari institusi ke lowongan Anda</p>
                         </div>
+                        <span class="m-badge">{{ $pengajuanTotal }} pengajuan</span>
+                    </div>
+                    <div class="m-card__body" style="padding-left:0;padding-right:0;padding-bottom:0;">
+                        @if ($pengajuanTerbaru->isEmpty())
+                            <div class="m-empty">
+                                <i class="fas fa-inbox"></i>
+                                <p>Belum ada pengajuan.</p>
+                                <p>Pengajuan muncul setelah institusi memilih lowongan Anda.</p>
+                            </div>
+                        @else
+                            <div style="overflow-x:auto;">
+                                <table class="m-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Institusi</th>
+                                            <th class="idash-sm-hide">Lowongan</th>
+                                            <th class="idash-sm-hide">Peserta</th>
+                                            <th>Status</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($pengajuanTerbaru as $p)
+                                            @php [$sl, $st, $si] = $statusPengajuan[$p->status] ?? [ucfirst($p->status), 'tone-slate', 'fa-circle']; @endphp
+                                            <tr class="att-tr">
+                                                <td>
+                                                    <p class="m-name">{{ $p->institusi->nama_institusi ?? '-' }}</p>
+                                                    <p class="m-meta">{{ $p->created_at?->locale('id')->translatedFormat('d M Y') }}</p>
+                                                    <p class="m-meta idash-sm-only">{{ $p->lowongan->judul_lowongan ?? '-' }} · {{ $p->details_count }} peserta</p>
+                                                </td>
+                                                <td class="idash-sm-hide"><span class="idash-clip">{{ $p->lowongan->judul_lowongan ?? '-' }}</span></td>
+                                                <td class="idash-sm-hide"><span class="mini-pill tone-blue"><i class="fas fa-users"></i> {{ $p->details_count }}</span></td>
+                                                <td><span class="s-badge {{ $st }}"><i class="fas {{ $si }}"></i> {{ $sl }}</span></td>
+                                                <td class="text-right">
+                                                    <a href="{{ route('industri.pengajuan.show', $p->id) }}" class="idash-go" title="Lihat pengajuan" aria-label="Lihat pengajuan"><i class="fas fa-chevron-right"></i></a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                        <div class="idash-foot">
+                            <a href="{{ route('industri.pengajuan.index') }}">Semua pengajuan <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
 
-                        <div class="flex-1">
+                {{-- KANAN: profil + lowongan --}}
+                <div class="m-stack a4">
 
-                            <h3 class="font-bold text-orange-900 text-lg mb-1">
-                                Profil Industri Belum Lengkap
-                            </h3>
-
-                            <p class="text-orange-800 text-sm leading-relaxed">
-                                Lengkapi profil industri terlebih dahulu agar perusahaan Anda terlihat lebih profesional
-                                dan dapat membuka lowongan magang dengan optimal.
-                            </p>
-
-                            <div class="mt-4">
-
-                                <div class="flex justify-between text-xs font-semibold text-orange-700 mb-2">
-                                    <span>Kelengkapan Profil</span>
-                                    <span>{{ $progress }}%</span>
+                    <div class="m-card">
+                        <div class="m-card__head">
+                            <div class="idash-logo">
+                                @if (! empty($industri?->logo_industri))
+                                    <img src="{{ asset('storage/' . $industri->logo_industri) }}" alt="">
+                                @else
+                                    <i class="fas fa-building"></i>
+                                @endif
+                            </div>
+                            <div style="min-width:0;">
+                                <h2 class="m-title idash-clip">{{ $industri->nama_industri ?? 'Profil perusahaan' }}</h2>
+                                <p class="m-sub">{{ $industri->bidang_industri ?? 'Bidang usaha belum diisi' }}{{ ! empty($industri?->kota_kabupaten) ? ' · ' . $industri->kota_kabupaten : '' }}</p>
+                            </div>
+                        </div>
+                        <div class="m-card__body">
+                            <div class="idash-prog">
+                                <div class="idash-prog__row">
+                                    <span>Kelengkapan profil</span>
+                                    <b>{{ $pct }}%</b>
                                 </div>
-
-                                <div class="progress-track">
-                                    <div class="progress-fill" style="width: {{ $progress }}%"></div>
-                                </div>
-
+                                <div class="idash-prog__track"><i style="width: {{ $pct }}%"></i></div>
                             </div>
 
+                            @if ($missing)
+                                <p class="idash-miss__lbl">Belum diisi</p>
+                                <div class="idash-miss">
+                                    @foreach ($missing as $m)
+                                        <span>{{ $m }}</span>
+                                    @endforeach
+                                </div>
+                                <a href="{{ route('industri.profile.create') }}" class="m-btn"><i class="fas fa-user-edit"></i> Lengkapi Profil</a>
+                            @else
+                                <dl class="idash-info">
+                                    <div><dt>Email</dt><dd>{{ $industri->email_industri }}</dd></div>
+                                    <div><dt>Telepon</dt><dd>{{ $industri->nomor_telepon_industri }}</dd></div>
+                                    <div><dt>NIB</dt><dd>{{ $industri->nib }}</dd></div>
+                                </dl>
+                                <a href="{{ route('industri.profile.create') }}" class="m-btn idash-btn-soft"><i class="fas fa-pen"></i> Ubah Profil</a>
+                            @endif
                         </div>
-
                     </div>
 
+                    <div class="m-card">
+                        <div class="m-card__head">
+                            <div class="m-ico tone-violet"><i class="fas fa-briefcase"></i></div>
+                            <div>
+                                <h2 class="m-title">Lowongan Terbaru</h2>
+                                <p class="m-sub">Status dan verifikasi admin</p>
+                            </div>
+                            <span class="m-badge">{{ $lowonganTotal }}</span>
+                        </div>
+                        <div class="m-card__body">
+                            @forelse ($lowongans as $l)
+                                @php
+                                    $ver = ['disetujui' => ['Disetujui', 'tone-green'], 'pending' => ['Diperiksa', 'tone-amber'], 'ditolak' => ['Ditolak', 'tone-rose']][$l->status_verifikasi] ?? [ucfirst($l->status_verifikasi), 'tone-slate'];
+                                @endphp
+                                <a href="{{ route('industri.lowongan.show', $l->id) }}" class="idash-low">
+                                    <div style="min-width:0;flex:1;">
+                                        <p class="m-name">{{ $l->judul_lowongan }}</p>
+                                        <p class="m-meta">
+                                            {{ $l->status === 'dibuka' ? 'Dibuka' : 'Ditutup' }} · kuota {{ $l->kuota_peserta ?? '-' }} · {{ $l->pengajuans_count }} pengajuan
+                                        </p>
+                                    </div>
+                                    <span class="s-badge {{ $ver[1] }}">{{ $ver[0] }}</span>
+                                </a>
+                            @empty
+                                <div class="m-empty" style="padding:20px 10px;">
+                                    <i class="fas fa-briefcase"></i>
+                                    <p>Belum ada lowongan.</p>
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ── ABSENSI HARI INI ── --}}
+            <div class="m-card a5">
+                <div class="m-card__head" style="padding-bottom:14px;">
+                    <div class="m-ico tone-green"><i class="fas fa-calendar-check"></i></div>
                     <div>
-                        <a href="{{ route('industri.profile.create') }}"
-                           class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-5 py-3 rounded-2xl transition">
-                            <i class="fas fa-user-edit"></i>
-                            Lengkapi Profil
-                        </a>
+                        <h2 class="m-title">Absensi Hari Ini</h2>
+                        <p class="m-sub">Kehadiran peserta magang aktif di perusahaan Anda</p>
                     </div>
-
+                    <span class="m-badge">{{ $hadirHariIni }} / {{ $interns->count() }} hadir</span>
                 </div>
-
-            </div>
-        @endif
-
-        {{-- STATS --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 anim-2">
-            <x-stat-card color="blue" icon="fa-briefcase" :value="$totalLowongan ?? '0'" label="Total Lowongan" hint="Semua lowongan magang" />
-            <x-stat-card color="green" icon="fa-bolt" :value="$totalLowonganVerifikasi ?? '0'" label="Lowongan Terverifikasi" hint="Sudah disetujui admin" />
-            <x-stat-card color="orange" icon="fa-users" :value="$totalPengajuan ?? '0'" label="Pengajuan Masuk" hint="Total pengajuan" />
-        </div>
-
-        {{-- MAIN --}}
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-            {{-- LEFT --}}
-            <div class="lg:col-span-2 space-y-6">
-
-                {{-- QUICK ACTION --}}
-                <div class="panel anim-3">
-
-                    <p class="section-label">
-                        Aksi Cepat
-                    </p>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                        <a href="{{ route('industri.lowongan.create') }}" class="quick-action">
-                            <div class="quick-icon">
-                                <i class="fas fa-plus-circle"></i>
-                            </div>
-
-                            <div>
-                                <h4 class="font-bold text-slate-800">
-                                    Buat Lowongan
-                                </h4>
-
-                                <p class="text-sm text-slate-500">
-                                    Tambahkan lowongan magang baru
-                                </p>
-                            </div>
-                        </a>
-
-                        <a href="{{ route('industri.lowongan.index') }}" class="quick-action">
-                            <div class="quick-icon">
-                                <i class="fas fa-briefcase"></i>
-                            </div>
-
-                            <div>
-                                <h4 class="font-bold text-slate-800">
-                                    Kelola Lowongan
-                                </h4>
-
-                                <p class="text-sm text-slate-500">
-                                    Lihat semua lowongan magang
-                                </p>
-                            </div>
-                        </a>
-
-                        <a href="#" class="quick-action">
-                            <div class="quick-icon">
-                                <i class="fas fa-user-check"></i>
-                            </div>
-
-                            <div>
-                                <h4 class="font-bold text-slate-800">
-                                    Data Pelamar
-                                </h4>
-
-                                <p class="text-sm text-slate-500">
-                                    Kelola pendaftar magang
-                                </p>
-                            </div>
-                        </a>
-
-                        <a href="{{ route('industri.profile.create') }}" class="quick-action">
-                            <div class="quick-icon">
-                                <i class="fas fa-building"></i>
-                            </div>
-
-                            <div>
-                                <h4 class="font-bold text-slate-800">
-                                    Edit Profil
-                                </h4>
-
-                                <p class="text-sm text-slate-500">
-                                    Perbarui informasi industri
-                                </p>
-                            </div>
-                        </a>
-
+                @if ($interns->isEmpty())
+                    <div class="m-empty">
+                        <i class="fas fa-user-graduate"></i>
+                        <p>Belum ada peserta magang aktif.</p>
+                        <p>Peserta muncul setelah pengajuan institusi Anda terima.</p>
                     </div>
-
-                </div>
-
-                
-            </div>
-
-            {{-- RIGHT --}}
-            <div class="space-y-6">
-
-                {{-- PROFILE --}}
-                <div class="panel anim-3">
-
-                    <p class="section-label">
-                        Informasi Industri
-                    </p>
-
-                    <div class="space-y-4">
-
-                        <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">
-                                Nama Industri
-                            </p>
-
-                            <p class="text-sm font-semibold text-slate-700">
-                                {{ $industri->nama_industri ?? '-' }}
-                            </p>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">
-                                Bidang Industri
-                            </p>
-
-                            <p class="text-sm font-semibold text-slate-700">
-                                {{ $industri->bidang_industri ?? '-' }}
-                            </p>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">
-                                Kota / Kabupaten
-                            </p>
-
-                            <p class="text-sm font-semibold text-slate-700">
-                                {{ $industri->kota_kabupaten ?? '-' }}
-                            </p>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">
-                                Email
-                            </p>
-
-                            <p class="text-sm font-semibold text-slate-700 break-all">
-                                {{ $industri->email_industri ?? '-' }}
-                            </p>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">
-                                Nomor Telepon
-                            </p>
-
-                            <p class="text-sm font-semibold text-slate-700">
-                                {{ $industri->nomor_telepon_industri ?? '-' }}
-                            </p>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">
-                                NIB
-                            </p>
-
-                            <p class="text-sm font-semibold text-slate-700">
-                                {{ $industri->nib ?? 'Belum diisi' }}
-                            </p>
-                        </div>
-                        
-                        <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">
-                                NIB
-                            </p>
-
-                            <p class="text-sm font-semibold text-slate-700">
-                                {{ $industri->nib ?? 'Belum diisi' }}
-                            </p>
-                        </div>
+                @else
+                    <div style="overflow-x:auto;">
+                        <table class="m-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th class="idash-sm-hide">Institusi</th>
+                                    <th>Status</th>
+                                    <th>Check In</th>
+                                    <th class="idash-sm-hide">Check Out</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($interns as $intern)
+                                    @php
+                                        $att = $attendancesToday->get($intern->id);
+                                        [$al, $at] = $att ? ($statusAbsen[$att->status] ?? [ucfirst($att->status), 'tone-slate']) : ['Belum absen', 'tone-slate'];
+                                        $nama = $intern->user->name ?? $intern->name;
+                                    @endphp
+                                    <tr class="att-tr {{ $att ? '' : 'idash-absent' }}">
+                                        <td>
+                                            <div class="m-who">
+                                                <div class="avatar-sm">{{ strtoupper(mb_substr($nama, 0, 1)) }}</div>
+                                                <span>{{ $nama }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="idash-sm-hide"><span class="idash-clip" style="color:var(--mut);">{{ $intern->institution }}</span></td>
+                                        <td><span class="s-badge {{ $at }}">{{ $al }}</span></td>
+                                        <td>@if ($att?->check_in)<span class="m-time">{{ \Carbon\Carbon::parse($att->check_in)->format('H:i') }}</span>@else<span class="m-dash">—</span>@endif</td>
+                                        <td class="idash-sm-hide">@if ($att?->check_out)<span class="m-time">{{ \Carbon\Carbon::parse($att->check_out)->format('H:i') }}</span>@else<span class="m-dash">—</span>@endif</td>
+                                        <td class="text-right">
+                                            <a href="{{ route('industri.attendance.show', $intern->id) }}" class="idash-go" title="Riwayat absensi" aria-label="Riwayat absensi {{ $nama }}"><i class="fas fa-chevron-right"></i></a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
-                </div>
-
+                @endif
             </div>
 
         </div>
-
     </div>
 </div>
-
 @endsection
