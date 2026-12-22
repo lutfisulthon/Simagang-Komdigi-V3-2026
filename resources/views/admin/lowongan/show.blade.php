@@ -40,9 +40,18 @@
                 <a href="{{ route('admin.lowongan.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
                 <span class="badge {{ $badgeClass }}"><i class="fas {{ $badgeIcon }} text-xs"></i> {{ ucfirst($status) }}</span>
                 @if ($status !== 'disetujui')
-                    <form action="{{ route('admin.lowongan.approve', $lowongan->id) }}" method="POST" style="display:contents;">
+                    <form action="{{ route('admin.lowongan.approve', $lowongan->id) }}" method="POST" style="display:contents;"
+                        data-confirm-title="Setujui lowongan ini?"
+                        data-confirm-message="Lowongan akan ditandai Disetujui dan langsung tampil di halaman Lowongan untuk calon peserta magang."
+                        data-confirm-subject="{{ $lowongan->judul_lowongan }}"
+                        data-confirm-note="{{ $lowongan->industri->nama_industri ?? '' }}{{ $lowongan->posisi_magang ? ' · ' . $lowongan->posisi_magang : '' }}"
+                        data-confirm-ok="Ya, setujui"
+                        data-confirm-busy="Menyetujui…"
+                        data-confirm-cancel="Batal"
+                        data-confirm-tone="success"
+                        data-confirm-icon="fa-circle-check">
                         @csrf @method('PATCH')
-                        <button type="submit" onclick="return confirm('Setujui lowongan ini?')" class="page-btn page-btn--ok">
+                        <button type="submit" class="page-btn page-btn--ok">
                             <i class="fas fa-check"></i> Setujui
                         </button>
                     </form>

@@ -347,7 +347,14 @@
 
                                         <form action="{{ route('industri.lowongan.destroy', $lowongan->id) }}"
                                               method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus lowongan ini?')">
+                                              data-confirm-title="Hapus lowongan ini?"
+                                              data-confirm-message="Lowongan akan dihapus permanen dan tidak bisa dikembalikan."
+                                              data-confirm-subject="{{ $lowongan->judul_lowongan }}"
+                                              data-confirm-ok="Ya, hapus"
+                                              data-confirm-busy="Menghapus…"
+                                              data-confirm-cancel="Batal"
+                                              data-confirm-tone="danger"
+                                              data-confirm-icon="fa-trash">
 
                                             @csrf
                                             @method('DELETE')
