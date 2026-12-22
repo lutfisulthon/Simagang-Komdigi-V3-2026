@@ -191,7 +191,7 @@ $totalYoutubeActivities = ActivityPost::published()
     'totalYoutubeActivities',
 ));
 
-})->name('landing');
+})->middleware('tanpa-penyaring-tenant')->name('landing');
 Route::get('/sharing-session/{sharingSession}', function (\App\Models\SharingSession $sharingSession) {
     $sharingSession->load(['speakerUser', 'moderatorUser']);
 
@@ -270,7 +270,7 @@ Route::get('/daftar-lowongan', function () {
 
     return view('daftarlowongan', compact('lowongans', 'totalLowongan', 'perusahaans', 'divisis'));
 
-})->name('daftar_lowongan');
+})->middleware('tanpa-penyaring-tenant')->name('daftar_lowongan');
 
 
 
@@ -420,6 +420,16 @@ Route::middleware(['auth', 'industri'])->prefix('industri')->name('industri.')->
     Route::put('/pengajuan/{pengajuan}/update-status', [IndustriPengajuanController::class, 'updateStatus'])
     ->name('pengajuan.update-status');
     Route::get('/pengajuan/surat-balasan/{pengajuan}', [IndustriPengajuanController::class, 'generateSuratBalasan'])->name('pengajuan.surat-balasan');
+
+    // Tim/Bagian kantor
+    Route::resource('team', \App\Http\Controllers\Industri\IndustriTeamController::class)->except(['show']);
+    Route::resource('mentor', \App\Http\Controllers\Industri\IndustriMentorController::class)->except(['show']);
+    Route::resource('sharing-session', \App\Http\Controllers\Industri\IndustriSharingSessionController::class)->except(['show']);
+    Route::get('/monitoring', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'index'])->name('monitoring.index');
+    Route::get('/monitoring/search-suggest', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'searchSuggest'])->name('monitoring.search-suggest');
+    Route::get('/monitoring/export', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'export'])->name('monitoring.export');
+    Route::post('/monitoring/{intern}/mark-released', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'markAsReleased'])->name('monitoring.mark-released');
+    Route::post('/monitoring/{intern}/mark-active', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'markAsActive'])->name('monitoring.mark-active');
 
     // Kelola Intern Routes
     Route::get('/intern', [IndustriInternController::class, 'index'])->name('intern.index');

@@ -66,6 +66,7 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+        'tanpa-penyaring-tenant' => \App\Http\Middleware\TanpaPenyaringTenant::class,
         'intern' => \App\Http\Middleware\EnsureUserIsIntern::class,
         'mentor' => \App\Http\Middleware\EnsureUserIsMentor::class,
         'institusi' => \App\Http\Middleware\EnsureUserIsInstitusi::class,

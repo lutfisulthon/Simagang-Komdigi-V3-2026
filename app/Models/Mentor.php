@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notifiable;
 
 class Mentor extends Model
 {
-    use \App\Models\Concerns\BelongsToTenant;
+    use \App\Models\Concerns\BelongsToTenant, \App\Models\Concerns\TenantScoped;
 
     /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
     public function tenantParents(): array

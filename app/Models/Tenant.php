@@ -54,6 +54,9 @@ class Tenant extends Model
         'is_active' => 'boolean',
     ];
 
+    /** Sedang di halaman publik: penyaring tenant dimatikan (lihat tanpaPenyaring()). */
+    protected static bool $tanpaPenyaring = false;
+
     /** Tenant yang dipaksa sementara lewat runAs() (seeder, perintah terjadwal). */
     protected static ?int $forcedId = null;
 
@@ -77,6 +80,10 @@ class Tenant extends Model
      */
     public static function scopeId(): ?int
     {
+        if (static::$tanpaPenyaring) {
+            return null;
+        }
+
         if (static::$forcedId !== null) {
             return static::$forcedId;
         }
@@ -145,6 +152,19 @@ class Tenant extends Model
         $id = static::currentId();
 
         return $id === null ? null : static::find($id);
+    }
+
+    /** Jalankan $callback tanpa penyaring tenant (halaman publik), lalu kembalikan seperti semula. */
+    public static function tanpaPenyaring(callable $callback): mixed
+    {
+        $previous = static::$tanpaPenyaring;
+        static::$tanpaPenyaring = true;
+
+        try {
+            return $callback();
+        } finally {
+            static::$tanpaPenyaring = $previous;
+        }
     }
 
     /** Jalankan $callback seolah-olah berada di tenant $tenantId, lalu kembalikan seperti semula. */
