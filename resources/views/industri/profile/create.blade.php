@@ -423,13 +423,29 @@
 
                                 <div>
                                     <label class="form-label">
+                                        Provinsi <span class="text-red-500">*</span>
+                                    </label>
+                                    <select name="provinsi" id="f_provinsi" required class="form-input"
+                                            data-old="{{ old('provinsi') }}">
+                                        <option value="">Memuat daftar provinsi…</option>
+                                    </select>
+                                    @error('provinsi')
+                                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label class="form-label">
                                         Kota / Kabupaten <span class="text-red-500">*</span>
                                     </label>
-
-                                    <input type="text"
-                                           name="kota_kabupaten" required
-                                           value="{{ old('kota_kabupaten', $industri->kota_kabupaten ?? '') }}"
-                                           class="form-input">
+                                    <select name="kota_kabupaten" id="f_kota_kabupaten" required disabled class="form-input"
+                                            data-old="{{ old('kota_kabupaten', $industri->kota_kabupaten ?? '') }}">
+                                        <option value="">Pilih provinsi dulu</option>
+                                    </select>
+                                    <p id="kotaLama" class="text-xs text-amber-600 mt-1" style="display:none;"></p>
+                                    @error('kota_kabupaten')
+                                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <div>
@@ -437,12 +453,12 @@
                                         Zona Waktu Kantor <span class="text-red-500">*</span>
                                     </label>
                                     @php($zonaKantor = old('zona_waktu', \App\Models\Tenant::where('industri_id', $industri->id ?? 0)->value('zona_waktu') ?? 'Asia/Makassar'))
-                                    <select name="zona_waktu" required class="form-input">
+                                    <select name="zona_waktu" id="f_zona_waktu" required class="form-input">
                                         @foreach(\App\Models\Tenant::ZONA_WAKTU as $tz => $label)
                                             <option value="{{ $tz }}" @selected($zonaKantor === $tz)>{{ $label }} ({{ $tz }})</option>
                                         @endforeach
                                     </select>
-                                    <p class="text-xs text-slate-500 mt-1">Dipakai untuk jam absensi peserta di kantor Anda.</p>
+                                    <p class="text-xs text-slate-500 mt-1">Dipakai untuk jam absensi peserta di kantor Anda. <span id="zonaOtomatis" class="text-green-600" style="display:none;">Diisi otomatis dari provinsi.</span></p>
                                 </div>
 
                             </div>
@@ -678,3 +694,54 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+    // Provinsi → kota/kabupaten & zona waktu. Data: public/data/wilayah-indonesia.json (Kepmendagri 2025).
+    (function () {
+        const provSel = document.getElementById('f_provinsi');
+        const kotaSel = document.getElementById('f_kota_kabupaten');
+        const zonaSel = document.getElementById('f_zona_waktu');
+        const kotaAwal = kotaSel.dataset.old;
+        let wilayah = [];
+
+        function isiKota(prov, pilih) {
+            kotaSel.innerHTML = prov
+                ? '<option value="">Pilih kota/kabupaten</option>' + prov.kota.map(k => `<option value="${k}">${k}</option>`).join('')
+                : '<option value="">Pilih provinsi dulu</option>';
+            kotaSel.disabled = !prov;
+            if (pilih) kotaSel.value = pilih;
+        }
+
+        provSel.addEventListener('change', () => {
+            const prov = wilayah.find(p => p.nama === provSel.value);
+            isiKota(prov, null);
+            if (prov) {
+                zonaSel.value = prov.zona;
+                document.getElementById('zonaOtomatis').style.display = 'inline';
+            }
+        });
+
+        fetch('{{ asset('data/wilayah-indonesia.json') }}')
+            .then(r => r.json())
+            .then(data => {
+                wilayah = data.provinsi;
+                provSel.innerHTML = '<option value="">Pilih provinsi</option>' +
+                    wilayah.map(p => `<option value="${p.nama}">${p.nama}</option>`).join('');
+
+                // Provinsi diambil dari isian sebelumnya, atau dicari dari kota yang sudah tersimpan.
+                const prov = wilayah.find(p => p.nama === provSel.dataset.old)
+                    || wilayah.find(p => p.kota.includes(kotaAwal));
+                if (prov) {
+                    provSel.value = prov.nama;
+                    isiKota(prov, prov.kota.includes(kotaAwal) ? kotaAwal : null);
+                } else if (kotaAwal) {
+                    const info = document.getElementById('kotaLama');
+                    info.textContent = `Kota tersimpan sebelumnya "${kotaAwal}" tidak ada di daftar resmi. Silakan pilih ulang provinsi dan kota/kabupaten.`;
+                    info.style.display = 'block';
+                }
+            })
+            .catch(() => { provSel.innerHTML = '<option value="">Gagal memuat, muat ulang halaman</option>'; });
+    })();
+</script>
+@endpush

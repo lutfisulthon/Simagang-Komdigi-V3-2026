@@ -154,7 +154,7 @@ public function store(Request $request)
     DB::transaction(function () use ($request) {
         $role = $request->jenis_mitra === 'institusi' ? 'institusi' : 'industri';
 
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => $request->nama_admin,
             'email' => $request->email,
             'password' => Hash::make($request->password),

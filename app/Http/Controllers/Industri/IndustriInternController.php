@@ -124,7 +124,7 @@ class IndustriInternController extends Controller
             $q->where('industri_id', $industri->id);
         })->findOrFail($validated['pengajuan_detail_id']);
 
-        $user = User::create([
+        $user = User::forceCreate([
             'name'     => $validated['name'],
             'email'    => $validated['email'],
             'password' => Hash::make($validated['password']),

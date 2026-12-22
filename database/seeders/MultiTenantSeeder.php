@@ -44,7 +44,7 @@ class MultiTenantSeeder extends Seeder
         [
             'slug' => 'jakarta',
             'nama' => 'Kantor Uji Jakarta',
-            'kota_kabupaten' => 'Kota Jakarta Pusat',
+            'kota_kabupaten' => 'Kota Administrasi Jakarta Pusat',
             'alamat' => 'Jl. Uji Coba No. 1, Jakarta Pusat (data uji)',
             'zona_waktu' => 'Asia/Jakarta',
             'peserta' => [['Andi Pratama', 'L'], ['Bella Kusuma', 'P']],

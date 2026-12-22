@@ -163,7 +163,7 @@
                         <div class="field">
                             <label class="field-label">Jenis Lembaga <span class="req">*</span></label>
                             <div class="input-wrap has-icon">
-                                <i class="fas fa-landmark input-icon"></i>
+                                <i class="fas fa-sitemap input-icon"></i>
                                 <select name="jenis_lembaga" id="f_jenis_lembaga" class="field-input" required onchange="liveProgress()">
                                     <option value="">Pilih jenis lembaga</option>
                                     <option value="pemerintah" @selected(old('jenis_lembaga') === 'pemerintah')>Lembaga Pemerintah</option>
@@ -201,18 +201,31 @@
 
                     <div class="grid-2">
                         <div class="field">
+                            <label class="field-label">Provinsi <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-map input-icon"></i>
+                                <select name="provinsi" id="f_provinsi" class="field-input" required
+                                    data-old="{{ old('provinsi') }}" onchange="pilihProvinsi(); liveProgress()">
+                                    <option value="">Memuat daftar provinsi…</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
                             <label class="field-label">Kota/Kabupaten <span class="req">*</span></label>
                             <div class="input-wrap has-icon">
-                                <i class="fas fa-city input-icon"></i>
-                                <input type="text" name="kota_kabupaten" id="f_kota_kabupaten" value="{{ old('kota_kabupaten') }}"
-                                    placeholder="cth. Kota Makassar" class="field-input" required oninput="liveProgress()">
+                                <i class="fas fa-flag input-icon"></i>
+                                <select name="kota_kabupaten" id="f_kota_kabupaten" class="field-input" required disabled
+                                    data-old="{{ old('kota_kabupaten') }}" onchange="liveProgress()">
+                                    <option value="">Pilih provinsi dulu</option>
+                                </select>
                             </div>
                             @error('kota_kabupaten')
                                 <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="field">
-                            <label class="field-label">Zona Waktu <span class="req">*</span></label>
+                            <label class="field-label">Zona Waktu <span class="req">*</span> <span id="zonaOtomatis" style="font-weight:500;color:#16a34a;display:none;">· otomatis dari provinsi</span></label>
                             <div class="input-wrap has-icon">
                                 <i class="fas fa-clock input-icon"></i>
                                 <select name="zona_waktu" id="f_zona_waktu" class="field-input" required onchange="liveProgress()">
@@ -341,6 +354,36 @@
 </div>
 
 <script>
+    // ── Provinsi → kota/kabupaten & zona waktu ────────────────────
+    // Data: public/data/wilayah-indonesia.json (Kepmendagri 2025). Zona waktu di Indonesia mengikuti provinsi.
+    let WILAYAH = [];
+    fetch('{{ asset('data/wilayah-indonesia.json') }}')
+        .then(r => r.json())
+        .then(data => {
+            WILAYAH = data.provinsi;
+            const sel = document.getElementById('f_provinsi');
+            sel.innerHTML = '<option value="">Pilih provinsi</option>' +
+                WILAYAH.map(p => `<option value="${p.nama}">${p.nama}</option>`).join('');
+            if (sel.dataset.old) { sel.value = sel.dataset.old; pilihProvinsi(true); }
+        })
+        .catch(() => {
+            document.getElementById('f_provinsi').innerHTML = '<option value="">Gagal memuat, muat ulang halaman</option>';
+        });
+
+    function pilihProvinsi(pulihkan = false) {
+        const prov = WILAYAH.find(p => p.nama === document.getElementById('f_provinsi').value);
+        const kota = document.getElementById('f_kota_kabupaten');
+        kota.innerHTML = prov
+            ? '<option value="">Pilih kota/kabupaten</option>' + prov.kota.map(k => `<option value="${k}">${k}</option>`).join('')
+            : '<option value="">Pilih provinsi dulu</option>';
+        kota.disabled = !prov;
+        if (pulihkan && kota.dataset.old) kota.value = kota.dataset.old;
+        if (prov) {
+            document.getElementById('f_zona_waktu').value = prov.zona;
+            document.getElementById('zonaOtomatis').style.display = 'inline';
+        }
+    }
+
     // ── Toggle section collapse ────────────────────────────────────
     function toggleSection(id) {
         const body = document.getElementById(id + '-body');
@@ -390,7 +433,7 @@
     function liveProgress() {
         const s1ok = document.getElementById('f_nama').value.trim()
                   && document.getElementById('f_email').value.trim();
-        const s2ok = ['nama_industri', 'jenis_lembaga', 'bidang_industri', 'alamat_industri', 'kota_kabupaten', 'email_industri', 'nomor_telepon_industri']
+        const s2ok = ['nama_industri', 'jenis_lembaga', 'bidang_industri', 'alamat_industri', 'provinsi', 'kota_kabupaten', 'email_industri', 'nomor_telepon_industri']
             .every(id => document.getElementById('f_' + id).value.trim());
         const s3ok = document.getElementById('f_password').value.length >= 8;
         setStep(1, !!s1ok);

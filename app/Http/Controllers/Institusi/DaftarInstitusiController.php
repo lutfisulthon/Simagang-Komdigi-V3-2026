@@ -38,10 +38,11 @@ class DaftarInstitusiController extends Controller
         ]);
 
         // 1. simpan user
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => $validated['nama_admin'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => 'institusi', // akun kampus/sekolah bersifat global: tidak pernah diberi tenant
         ]);
         $user->assignRole('institusi');
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Industri;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\Wilayah;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
@@ -48,7 +49,8 @@ class DaftarAkunController extends Controller
             'jenis_lembaga' => ['required', Rule::in(['pemerintah', 'swasta'])],
             'bidang_industri' => ['required', 'string', 'max:255'],
             'alamat_industri' => ['required', 'string', 'max:1000'],
-            'kota_kabupaten' => ['required', 'string', 'max:255'],
+            'provinsi' => Wilayah::aturanProvinsi(),
+            'kota_kabupaten' => Wilayah::aturanKota($request->input('provinsi')),
             'email_industri' => ['required', 'email', 'max:255'],
             'nomor_telepon_industri' => ['required', 'string', 'max:20'],
             'nib' => ['nullable', 'string', 'max:255'],
@@ -66,6 +68,7 @@ class DaftarAkunController extends Controller
             'nama_industri' => 'nama kantor/industri',
             'bidang_industri' => 'bidang',
             'alamat_industri' => 'alamat kantor',
+            'provinsi' => 'provinsi',
             'kota_kabupaten' => 'kota/kabupaten',
             'email_industri' => 'email kantor',
             'nomor_telepon_industri' => 'nomor telepon kantor',
@@ -73,7 +76,7 @@ class DaftarAkunController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-            $user = User::create([
+            $user = User::forceCreate([
                 'name' => $validated['nama_admin'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),

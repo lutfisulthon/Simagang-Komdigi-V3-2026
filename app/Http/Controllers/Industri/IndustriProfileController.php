@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Industri;
 use App\Models\Tenant;
+use App\Support\Wilayah;
 use Illuminate\Support\Facades\Storage;
 
 class IndustriProfileController extends Controller
@@ -97,11 +98,8 @@ class IndustriProfileController extends Controller
                 'string'
             ],
 
-            'kota_kabupaten' => [
-                'required',
-                'string',
-                'max:255'
-            ],
+            'provinsi' => Wilayah::aturanProvinsi(),
+            'kota_kabupaten' => Wilayah::aturanKota($request->input('provinsi')),
 
             'email_industri' => [
                 'required',
@@ -120,6 +118,14 @@ class IndustriProfileController extends Controller
                 'string',
                 'max:255'
             ],
+        ], [
+            'required' => ':Attribute wajib diisi.',
+            'in' => ':Attribute yang dipilih tidak valid.',
+            'max' => ':Attribute maksimal :max karakter.',
+        ], [
+            'provinsi' => 'provinsi',
+            'kota_kabupaten' => 'kota/kabupaten',
+            'alamat_industri' => 'alamat kantor',
         ]);
 
         /**

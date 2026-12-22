@@ -44,7 +44,7 @@ class AdminMentorController extends Controller
         $userId = null;
         if (!empty($validated['email'])) {
             // Create linked user account if email provided
-            $user = User::create([
+            $user = User::forceCreate([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password'] ?? str()->random(12)),
@@ -96,7 +96,7 @@ class AdminMentorController extends Controller
                     $mentor->user->update(['password' => Hash::make($validated['password'])]);
                 }
             } else {
-                $user = User::create([
+                $user = User::forceCreate([
                     'name' => $validated['name'],
                     'email' => $validated['email'],
                     'password' => Hash::make($validated['password'] ?? str()->random(12)),
