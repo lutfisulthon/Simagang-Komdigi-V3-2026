@@ -63,10 +63,8 @@ class DashboardController extends Controller
             Auth::logout();
 
             return redirect()
-                ->route('register')
-                ->withErrors([
-                    'error' => 'Data profil Anda tidak lengkap. Silakan daftar ulang.',
-                ]);
+                ->route('login')
+                ->with('error', 'Data profil Anda tidak lengkap. Hubungi pihak kampus atau sekolah Anda.');
         }
 
         // Today's attendance status

@@ -13,6 +13,13 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         $institusi = $user->institusi;
+
+        // Akun institusi tanpa data institusi: keluar dan kembali ke halaman masuk
+        if (!$institusi) {
+            Auth::logout();
+            return redirect()->route('login')->with('error', 'Data profil institusi Anda tidak lengkap. Hubungi admin Simagang.');
+        }
+
         $lowongan = DB::table('lowongans')
             ->join('pengajuans', 'lowongans.id', '=', 'pengajuans.lowongan_id')
             ->where('pengajuans.institusi_id', $institusi->id)
@@ -24,12 +31,6 @@ class DashboardController extends Controller
         $pengajuanApproved = $institusi->pengajuans()->where('status', 'approved')->count();
         $pengajuanRejected = $institusi->pengajuans()->where('status', 'rejected')->count();
 
-
-        if (!$institusi) {
-            // If user doesn't have institusi record, logout and redirect to register
-            Auth::logout();
-            return redirect()->route('register')->withErrors(['error' => 'Data profil Anda tidak lengkap. Silakan daftar ulang.']);
-        }
 
         return view('institusi.dashboard', compact(
             'institusi',

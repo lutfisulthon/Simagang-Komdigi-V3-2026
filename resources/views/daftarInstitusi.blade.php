@@ -4,303 +4,233 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('layouts.partials.theme-head')
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Pendaftaran Institusi - Simagang</title>
+    <title>Pendaftaran Mitra Pendidikan - Simagang</title>
     <link rel="shortcut icon" href="{{ url('storage/vendor/icon-komdigi.png') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/fa-subset.css') }}?v={{ @filemtime(public_path('vendor/fontawesome/fa-subset.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ @filemtime(public_path('css/fonts.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/pages/daftarinstitusi.css') }}?v={{ @filemtime(public_path('css/pages/daftarinstitusi.css')) }}">
+    {{-- tailwind dimuat lebih dulu (dipakai modal panduan); gaya halaman menimpanya --}}
     <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v={{ @filemtime(public_path('css/tailwind.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/mitra-register.css') }}?v={{ @filemtime(public_path('css/pages/mitra-register.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/daftarinstitusi.css') }}?v={{ @filemtime(public_path('css/pages/daftarinstitusi.css')) }}">
 </head>
 <body>
-<div class="page-wrap">
-    <div style="max-width:780px; margin:0 auto;">
+<div class="rg">
 
-        {{-- ── Alerts ── --}}
-        @if(session('success'))
-        <div class="alert-success">
-            <i class="fas fa-circle-check"></i>
-            {{ session('success') }}
+    <x-auth-brand lead="Daftarkan sekolah atau kampus Anda di Simagang untuk mengajukan magang ke industri mitra dan memantau perkembangan peserta.">Hubungkan siswa dan mahasiswa <span>dengan dunia kerja.</span></x-auth-brand>
+
+    {{-- ───────── Formulir ───────── --}}
+    <main class="rg-main">
+        <div class="rg-top">
+            <a href="{{ route('landing') }}" class="rg-home" data-leave><i class="fas fa-arrow-left"></i> Kembali ke beranda</a>
+            <x-theme-toggle />
         </div>
-        @endif
 
-        @if(session('error') || $errors->any())
-        <div class="alert-error">
-            @if(session('error'))
-                <div style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:4px;">
-                    <i class="fas fa-circle-exclamation"></i>{{ session('error') }}
-                </div>
-            @endif
-            @if($errors->any())
-                <ul style="list-style:disc;padding-left:22px;margin-top:4px;font-size:13px;">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-        @endif
-
-        {{-- ── Hero ── --}}
-        <div class="hero">
-            <div class="hero-inner">
-                <div class="hero-left">
-                    <div class="hero-avatar">
-                        <i class="fas fa-building"></i>
-                    </div>
+        <div class="rg-center">
+            <div class="rg-card rg-card--wide">
+                <div class="rg-head">
+                    <div class="rg-card__ico rg-card__ico--edu"><i class="fas fa-graduation-cap"></i></div>
                     <div>
-                        <div class="hero-eyebrow">Institusi Dashboard</div>
-                        <div class="hero-title">Daftar Institusi</div>
-                        <div class="hero-sub">Tambahkan institusi baru untuk keperluan magang dan kerjasama dengan Komdigi.</div>
+                        <h2>Buat akun mitra pendidikan</h2>
+                        <p class="rg-card__sub">Untuk sekolah dan kampus. Gratis dan tanpa biaya.</p>
                     </div>
                 </div>
-                <a href="{{ route('login') }}" class="btn-login-hero">
-                    <i class="fas fa-right-to-bracket"></i> Sudah punya akun? Login
-                </a>
-            </div>
-        </div>
 
-        {{-- ── Step Progress ── --}}
-        <div class="progress-card">
-            <div class="steps">
-                <div class="step-item">
-                    <div class="step-dot active" id="sd1">1</div>
-                    <div class="step-text">
-                        <div class="step-num">Langkah 1</div>
-                        <div class="step-label active" id="sl1">Informasi institusi</div>
-                    </div>
-                    <div class="step-line" id="line1"></div>
+                <div class="rg-alert rg-alert--warn" role="note">
+                    <i class="fas fa-university"></i>
+                    <span>Diisi oleh <b>pihak kampus atau sekolah</b>, bukan siswa atau mahasiswa.</span>
                 </div>
-                <div class="step-item">
-                    <div class="step-dot" id="sd2">2</div>
-                    <div class="step-text">
-                        <div class="step-num">Langkah 2</div>
-                        <div class="step-label" id="sl2">Informasi admin</div>
-                    </div>
-                    <div class="step-line" id="line2"></div>
-                </div>
-                <div class="step-item">
-                    <div class="step-dot" id="sd3">3</div>
-                    <div class="step-text">
-                        <div class="step-num">Langkah 3</div>
-                        <div class="step-label" id="sl3">Keamanan</div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        {{-- ── Form ── --}}
-        <form method="POST" action="{{ route('institusi.store') }}" enctype="multipart/form-data" id="mainForm">
-            @csrf
+                @if(session('success'))
+                    <div class="rg-alert rg-alert--ok" role="status"><i class="fas fa-circle-check"></i> <span>{{ session('success') }}</span></div>
+                @endif
+                @if(session('error'))
+                    <div class="rg-alert rg-alert--err" role="alert"><i class="fas fa-circle-exclamation"></i> <span>{{ session('error') }}</span></div>
+                @endif
 
-            {{-- ── Section 1: Informasi Institusi ── --}}
-            <div class="section-card">
-                <div class="section-header" onclick="toggleSection('s1')">
-                    <div class="section-icon blue"><i class="fas fa-building"></i></div>
-                    <div>
-                        <h2>Informasi Institusi</h2>
-                        <p>Data resmi sekolah atau kampus Anda</p>
-                    </div>
-                    <i class="fas fa-chevron-down chevron open" id="s1-chev"></i>
-                </div>
-                <div class="section-body" id="s1-body">
+                <form method="POST" action="{{ route('institusi.store') }}" id="mainForm" class="rg-form" novalidate>
+                    @csrf
 
-                    <div class="field">
-                        <label class="field-label">Nama Institusi <span class="req">*</span></label>
-                        <div class="input-wrap has-icon">
-                            <i class="fas fa-school input-icon"></i>
-                            <input type="text" name="nama_institusi" id="f_nama_institusi"
-                                value="{{ old('nama_institusi') }}"
-                                placeholder="cth. SMK Negeri 1 Jakarta"
-                                class="field-input" oninput="liveProgress()">
-                        </div>
-                        @error('nama_institusi')
-                            <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
-                        @enderror
-                    </div>
+                    <ol class="rg-stepper" aria-label="Langkah pendaftaran">
+                        <li><b>1</b><span>Data institusi</span></li>
+                        <li><b>2</b><span>Penanggung jawab</span></li>
+                        <li><b>3</b><span>Keamanan</span></li>
+                    </ol>
 
-                    <div class="field">
-                        <label class="field-label">Nomor Identitas (NPSN / Kode PT) <span class="req">*</span></label>
-                        <div class="input-wrap has-icon">
-                            <i class="fas fa-hashtag input-icon"></i>
-                            <input type="text" name="nomor_identitas" id="f_nomor_identitas"
-                                value="{{ old('nomor_identitas') }}"
-                                placeholder="cth. 20101234"
-                                class="field-input" required oninput="liveProgress()">
-                        </div>
-                        @error('nomor_identitas')
-                            <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
-                        @enderror
-                    </div>
+                    {{-- 1. Data institusi --}}
+                    <div class="rg-pane" data-step="1">
+                        <div class="rg-grid2 rg-grid2--wide-left">
 
-                    <div class="field">
-                        <label class="field-label">Jenis Institusi <span class="req">*</span></label>
-                        <input type="hidden" name="jenis_institusi" id="f_jenis_institusi" value="{{ old('jenis_institusi') }}">
-                        <div class="pill-group">
-                            <div class="jenis-pill {{ old('jenis_institusi')=='sekolah'?'selected':'' }}" id="pill-sekolah"
-                                 onclick="selectJenis('sekolah')">
-                                <i class="fas fa-school"></i>
-                                Sekolah
+                        <div class="rg-field">
+                            <label for="f_nama_institusi">Nama institusi <span class="req">*</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-school rg-ico"></i>
+                                <input type="text" name="nama_institusi" id="f_nama_institusi" value="{{ old('nama_institusi') }}" placeholder="cth. SMK Negeri 1 Jakarta"
+                                       class="rg-input @error('nama_institusi') is-invalid @enderror" autocomplete="organization" data-req>
                             </div>
-                            <div class="jenis-pill {{ old('jenis_institusi')=='kampus'?'selected':'' }}" id="pill-kampus"
-                                 onclick="selectJenis('kampus')">
-                                <i class="fas fa-university"></i>
-                                Kampus / Universitas
-                            </div>
+                            @error('nama_institusi')
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
                         </div>
-                        @error('jenis_institusi')
-                            <div class="field-error" style="margin-top:8px;"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
-                        @enderror
-                    </div>
 
-                    {{-- Kampus extra fields (shown conditionally) --}}
-                    <div class="kampus-fields {{ old('jenis_institusi')=='kampus'?'show':'' }}" id="kampus-fields">
-                        <div class="field" style="margin-bottom:0;">
-                            <label class="field-label">Fakultas</label>
-                            <div class="input-wrap has-icon">
-                                <i class="fas fa-book input-icon"></i>
-                                <input type="text" name="fakultas" value="{{ old('fakultas') }}"
-                                    placeholder="cth. Fakultas Teknik"
-                                    class="field-input">
+                        <div class="rg-field">
+                            <label for="f_nomor_identitas">NPSN / Kode PT <span class="req">*</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-hashtag rg-ico"></i>
+                                <input type="text" name="nomor_identitas" id="f_nomor_identitas" value="{{ old('nomor_identitas') }}" placeholder="cth. 20101234"
+                                       class="rg-input @error('nomor_identitas') is-invalid @enderror" autocomplete="off" data-req>
                             </div>
+                            @error('nomor_identitas')
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
                         </div>
-                        <div class="field" style="margin-bottom:0;">
-                            <label class="field-label">Departemen</label>
-                            <div class="input-wrap has-icon">
-                                <i class="fas fa-sitemap input-icon"></i>
-                                <input type="text" name="departemen" value="{{ old('departemen') }}"
-                                    placeholder="cth. Teknik Informatika"
-                                    class="field-input">
+                        </div>
+
+                        <div class="rg-field">
+                            <label id="jenisLabel">Jenis institusi <span class="req">*</span></label>
+                            <div class="rg-pills @error('jenis_institusi') is-invalid @enderror" role="radiogroup" aria-labelledby="jenisLabel" data-req-group>
+                                <label class="rg-pill">
+                                    <input type="radio" name="jenis_institusi" value="sekolah" {{ old('jenis_institusi')=='sekolah'?'checked':'' }}>
+                                    <span><i class="fas fa-school"></i> Sekolah</span>
+                                </label>
+                                <label class="rg-pill">
+                                    <input type="radio" name="jenis_institusi" value="kampus" {{ old('jenis_institusi')=='kampus'?'checked':'' }}>
+                                    <span><i class="fas fa-university"></i> Kampus / Universitas</span>
+                                </label>
+                            </div>
+                            @error('jenis_institusi')
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="rg-collapse {{ old('jenis_institusi')=='kampus'?'show':'' }}" id="kampusFields">
+                            <div>
+                                <div class="rg-grid2">
+
+                        <div class="rg-field">
+                            <label for="f_fakultas">Fakultas <span class="rg-opt">(opsional)</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-building rg-ico"></i>
+                                <input type="text" name="fakultas" id="f_fakultas" value="{{ old('fakultas') }}" placeholder="cth. Teknik"
+                                       class="rg-input @error('fakultas') is-invalid @enderror" autocomplete="off">
+                            </div>
+                            @error('fakultas')
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="rg-field">
+                            <label for="f_departemen">Departemen / Prodi <span class="rg-opt">(opsional)</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-book-open rg-ico"></i>
+                                <input type="text" name="departemen" id="f_departemen" value="{{ old('departemen') }}" placeholder="cth. Informatika"
+                                       class="rg-input @error('departemen') is-invalid @enderror" autocomplete="off">
+                            </div>
+                            @error('departemen')
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                </div>
-            </div>
+                    {{-- 2. Penanggung jawab --}}
+                    <div class="rg-pane" data-step="2">
 
-            {{-- ── Section 2: Informasi Admin ── --}}
-            <div class="section-card">
-                <div class="section-header" onclick="toggleSection('s2')">
-                    <div class="section-icon indigo"><i class="fas fa-user-tie"></i></div>
-                    <div>
-                        <h2>Informasi Pribadi Admin</h2>
-                        <p>Penanggung jawab institusi</p>
-                    </div>
-                    <i class="fas fa-chevron-down chevron open" id="s2-chev"></i>
-                </div>
-                <div class="section-body" id="s2-body">
-
-                    <div class="field">
-                        <label class="field-label">Nama Lengkap <span class="req">*</span></label>
-                        <div class="input-wrap has-icon">
-                            <i class="fas fa-user input-icon"></i>
-                            <input type="text" name="nama_admin" id="f_nama_admin"
-                                value="{{ old('nama_admin') }}"
-                                placeholder="cth. Budi Santoso"
-                                class="field-input" required oninput="liveProgress()">
+                        <div class="rg-field">
+                            <label for="f_nama">Nama penanggung jawab <span class="req">*</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-user rg-ico"></i>
+                                <input type="text" name="nama_admin" id="f_nama" value="{{ old('nama_admin') }}" placeholder="cth. Dr. Siti Rahma"
+                                       class="rg-input @error('nama_admin') is-invalid @enderror" autocomplete="name" data-req>
+                            </div>
+                            @error('nama_admin')
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
                         </div>
-                        @error('nama_admin')
-                            <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
-                        @enderror
-                    </div>
+                        <div class="rg-grid2">
 
-                    <div class="grid-2">
-                        <div class="field">
-                            <label class="field-label">Email <span class="req">*</span></label>
-                            <div class="input-wrap has-icon">
-                                <i class="fas fa-envelope input-icon"></i>
-                                <input type="email" name="email" id="f_email"
-                                    value="{{ old('email') }}"
-                                    placeholder="admin@institusi.sch.id"
-                                    class="field-input" required oninput="liveProgress()">
+                        <div class="rg-field">
+                            <label for="f_email">Email resmi <span class="req">*</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-envelope rg-ico"></i>
+                                <input type="email" name="email" id="f_email" value="{{ old('email') }}" placeholder="admin@institusi.ac.id"
+                                       class="rg-input @error('email') is-invalid @enderror" autocomplete="email" data-req>
                             </div>
                             @error('email')
-                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="field">
-                            <label class="field-label">Nomor Telepon <span class="req">*</span></label>
-                            <div class="input-wrap has-icon">
-                                <i class="fas fa-phone input-icon"></i>
-                                <input type="text" name="no_hp" id="f_no_hp"
-                                    value="{{ old('no_hp') }}"
-                                    placeholder="08xx-xxxx-xxxx"
-                                    class="field-input" required oninput="liveProgress()">
+
+                        <div class="rg-field">
+                            <label for="f_no_hp">No. HP / WhatsApp <span class="req">*</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-phone rg-ico"></i>
+                                <input type="tel" name="no_hp" id="f_no_hp" value="{{ old('no_hp') }}" placeholder="08xxxxxxxxxx"
+                                       class="rg-input @error('no_hp') is-invalid @enderror" autocomplete="tel" data-req>
                             </div>
                             @error('no_hp')
-                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
                             @enderror
+                        </div>
                         </div>
                     </div>
 
-                </div>
-            </div>
+                    {{-- 3. Keamanan --}}
+                    <div class="rg-pane" data-step="3">
 
-            {{-- ── Section 3: Keamanan ── --}}
-            <div class="section-card">
-                <div class="section-header" onclick="toggleSection('s3')">
-                    <div class="section-icon teal"><i class="fas fa-shield-halved"></i></div>
-                    <div>
-                        <h2>Keamanan & Status Akun</h2>
-                        <p>Pengaturan password dan peran pengguna</p>
-                    </div>
-                    <i class="fas fa-chevron-down chevron open" id="s3-chev"></i>
-                </div>
-                <div class="section-body" id="s3-body">
-
-                    <div class="info-hint">
-                        <i class="fas fa-circle-info"></i>
-                        Gunakan kombinasi huruf besar, angka, dan simbol untuk password yang lebih aman. Minimal 8 karakter.
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="field">
-                            <label class="field-label">Password <span class="req">*</span></label>
-                            <div class="input-wrap pw-wrap">
-                                <input type="password" name="password" id="f_password"
-                                    placeholder="Minimal 8 karakter"
-                                    class="field-input" required
-                                    oninput="checkStrength(this.value); liveProgress()">
-                                <button type="button" class="eye-toggle" id="eyeBtn" onclick="togglePw()" aria-label="Tampilkan/sembunyikan password">
-                                    <i class="fas fa-eye" id="eyeIcon"></i>
-                                </button>
+                        <div class="rg-field">
+                            <label for="f_password">Password <span class="req">*</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-lock rg-ico"></i>
+                                <input type="password" name="password" id="f_password" placeholder="Minimal 8 karakter"
+                                       class="rg-input has-eye @error('password') is-invalid @enderror" autocomplete="new-password" data-req>
+                                <button type="button" class="rg-eye" data-eye="f_password" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye"></i></button>
                             </div>
-                            <div class="strength-bar">
-                                <div class="strength-fill" id="strengthFill"></div>
+                            <div class="rg-meterrow">
+                                <div class="rg-meter" aria-hidden="true"><i id="strengthFill"></i></div>
+                                <span class="rg-strength" id="strengthHint" aria-live="polite"></span>
                             </div>
-                            <div class="strength-hint" id="strengthHint" style="color:#94a3b8;"></div>
+                            <ul class="rg-rules">
+                                <li id="r-len"><i class="fas fa-circle-dot"></i> Min. 8 karakter</li>
+                                <li id="r-letter"><i class="fas fa-circle-dot"></i> Huruf</li>
+                                <li id="r-num"><i class="fas fa-circle-dot"></i> Angka</li>
+                                <li id="r-upper" class="opt"><i class="fas fa-circle-dot"></i> Huruf besar (disarankan)</li>
+                                <li id="r-sym" class="opt"><i class="fas fa-circle-dot"></i> Simbol (disarankan)</li>
+                            </ul>
                             @error('password')
-                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                                <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
                             @enderror
                         </div>
 
-                        <div class="field">
-                            <label class="field-label">Role</label>
-                            <div class="role-display">
-                                <i class="fas fa-shield-check" style="font-size:18px;color:#4f46e5;"></i>
-                                <span style="font-size:14px;color:#374151;font-weight:600;">Admin Institusi</span>
-                                <span class="role-badge" style="margin-left:auto;">Default</span>
+                        <div class="rg-field">
+                            <label for="f_password2">Ulangi password <span class="req">*</span></label>
+                            <div class="rg-wrap">
+                                <i class="fas fa-lock rg-ico"></i>
+                                <input type="password" id="f_password2" placeholder="Ketik ulang password" class="rg-input has-eye"
+                                       autocomplete="new-password" data-req>
+                                <button type="button" class="rg-eye" data-eye="f_password2" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye"></i></button>
                             </div>
-                            <input type="hidden" name="role" value="Admin Institusi">
+                            <div class="rg-help" id="matchHint" aria-live="polite"></div>
+                        </div>
+
+                        <div class="rg-role">
+                            <i class="fas fa-shield-halved"></i>
+                            <span>Anda akan terdaftar sebagai <b>Admin Institusi</b> dan dapat mengajukan magang serta memantau peserta dari institusi Anda.</span>
                         </div>
                     </div>
 
-                </div>
+                    <div class="rg-actions">
+                        <button type="button" class="rg-back" id="prevBtn" hidden><i class="fas fa-arrow-left"></i> Kembali</button>
+                        <button type="button" class="rg-submit" id="nextBtn">Lanjut <i class="fas fa-arrow-right"></i></button>
+                        <button type="submit" class="rg-submit" id="submitBtn" hidden><i class="fas fa-user-plus"></i> <span>Buat Akun Mitra</span></button>
+                    </div>
+                </form>
 
-                {{-- ── Footer Actions ── --}}
-                <div class="form-footer">
-                    <a href="{{ route('landing') }}" class="btn-back">
-                        <i class="fas fa-arrow-left"></i> Kembali
-                    </a>
-                    <button type="submit" class="btn-submit">
-                        <i class="fas fa-floppy-disk"></i> Simpan Data
-                    </button>
-                </div>
-
+                <p class="rg-login">Sudah punya akun? <a href="{{ route('login') }}" data-leave>Masuk di sini</a></p>
             </div>
-
-        </form>
-    </div>
+        </div>
+    </main>
 </div>
 
 <!-- ── WELCOME VIDEO MODAL ── -->
@@ -343,146 +273,38 @@
     </div>
 </div>
 
+<script src="{{ asset('js/mitra-register.js') }}?v={{ @filemtime(public_path('js/mitra-register.js')) }}" defer></script>
 <script>
-    // ── Welcome Video Modal Logic ──────────────────────────────────
-    document.addEventListener('DOMContentLoaded', function() {
-        const modal = document.getElementById('videoWelcomeModal');
-        if (modal) {
-            setTimeout(() => {
-                modal.classList.add('open');
-            }, 300);
-        }
+    // ── Modal panduan ──────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function () {
+        var modal = document.getElementById('videoWelcomeModal');
+        if (modal) setTimeout(function () { modal.classList.add('open'); }, 300);
+
+        // Fakultas & departemen hanya untuk kampus; dikosongkan saat beralih ke sekolah
+        var box = document.getElementById('kampusFields');
+        document.querySelectorAll('input[name="jenis_institusi"]').forEach(function (r) {
+            r.addEventListener('change', function () {
+                var kampus = r.value === 'kampus' && r.checked;
+                box.classList.toggle('show', kampus);
+                box.querySelectorAll('input').forEach(function (i) {
+                    i.tabIndex = kampus ? 0 : -1;
+                    if (!kampus) i.value = '';
+                });
+                document.querySelector('.rg-pills').classList.remove('is-invalid');
+            });
+        });
+        var cur = document.querySelector('input[name="jenis_institusi"]:checked');
+        box.querySelectorAll('input').forEach(function (i) { i.tabIndex = cur && cur.value === 'kampus' ? 0 : -1; });
     });
 
     function closeWelcomeModal() {
-        const modal = document.getElementById('videoWelcomeModal');
-        const videoFrame = document.getElementById('tutorialVideoFrame');
-        
-        if (modal) {
-            modal.classList.remove('open');
-        }
-        
-        // Menghentikan pemutaran video secara instan saat modal ditutup
-        if (videoFrame) {
-            const currentSrc = videoFrame.src;
-            videoFrame.src = currentSrc;
-        }
+        var modal = document.getElementById('videoWelcomeModal');
+        var frame = document.getElementById('tutorialVideoFrame');
+        if (modal) modal.classList.remove('open');
+        // Hentikan video seketika saat modal ditutup
+        if (frame) frame.src = frame.src;
     }
-
-    // ── Jenis institusi pill selector ──────────────────────────────
-    let selectedJenis = '{{ old('jenis_institusi') }}';
-
-    function selectJenis(val) {
-        selectedJenis = val;
-        document.getElementById('f_jenis_institusi').value = val;
-        document.querySelectorAll('.jenis-pill').forEach(p => p.classList.remove('selected'));
-        document.getElementById('pill-' + val).classList.add('selected');
-        const kampus = document.getElementById('kampus-fields');
-        if (val === 'kampus') {
-            kampus.classList.add('show');
-        } else {
-            kampus.classList.remove('show');
-        }
-        liveProgress();
-    }
-
-    if (selectedJenis) selectJenis(selectedJenis);
-
-
-    // ── Toggle section collapse ────────────────────────────────────
-    function toggleSection(id) {
-        const body = document.getElementById(id + '-body');
-        const chev = document.getElementById(id + '-chev');
-        const isOpen = !body.classList.contains('collapsed');
-        body.classList.toggle('collapsed', isOpen);
-        chev.classList.toggle('open', !isOpen);
-    }
-
-
-    // ── Password visibility toggle ─────────────────────────────────
-    function togglePw() {
-        const pw = document.getElementById('f_password');
-        const icon = document.getElementById('eyeIcon');
-        if (pw.type === 'password') {
-            pw.type = 'text';
-            icon.className = 'fas fa-eye-slash';
-        } else {
-            pw.type = 'password';
-            icon.className = 'fas fa-eye';
-        }
-    }
-
-
-    // ── Password strength meter ────────────────────────────────────
-    function checkStrength(val) {
-        let score = 0;
-        if (val.length >= 8) score++;
-        if (/[A-Z]/.test(val)) score++;
-        if (/[0-9]/.test(val)) score++;
-        if (/[^A-Za-z0-9]/.test(val)) score++;
-
-        const configs = [
-            { pct: '0%',   color: 'transparent', label: '',               textColor: '#94a3b8' },
-            { pct: '25%',  color: '#ef4444',      label: 'Lemah',        textColor: '#dc2626' },
-            { pct: '50%',  color: '#f59e0b',      label: 'Cukup',        textColor: '#b45309' },
-            { pct: '75%',  color: '#3b82f6',      label: 'Kuat',         textColor: '#1d4ed8' },
-            { pct: '100%', color: '#16a34a',      label: 'Sangat kuat',  textColor: '#15803d' },
-        ];
-        const cfg = configs[score];
-        const fill = document.getElementById('strengthFill');
-        const hint = document.getElementById('strengthHint');
-        fill.style.width = cfg.pct;
-        fill.style.background = cfg.color;
-        hint.textContent = val.length ? cfg.label : '';
-        hint.style.color = cfg.textColor;
-    }
-
-
-    // ── Live step progress indicator ──────────────────────────────
-    function liveProgress() {
-        const s1ok = document.getElementById('f_nama_institusi').value.trim()
-                  && document.getElementById('f_nomor_identitas').value.trim()
-                  && selectedJenis;
-        const s2ok = document.getElementById('f_nama_admin').value.trim()
-                  && document.getElementById('f_email').value.trim()
-                  && document.getElementById('f_no_hp').value.trim();
-        const s3ok = document.getElementById('f_password').value.length >= 8;
-
-        setStep(1, !!s1ok);
-        setStep(2, !!s2ok);
-        setStep(3, !!s3ok);
-
-        if (!s1ok) activate(1);
-        else if (!s2ok) activate(2);
-        else if (!s3ok) activate(3);
-    }
-
-    function setStep(n, done) {
-        const dot = document.getElementById('sd' + n);
-        const lbl = document.getElementById('sl' + n);
-        dot.classList.remove('active', 'done');
-        lbl.classList.remove('active', 'done');
-        if (done) {
-            dot.classList.add('done');
-            dot.innerHTML = '<i class="fas fa-check" style="font-size:12px;"></i>';
-            lbl.classList.add('done');
-        } else {
-            dot.textContent = n;
-        }
-        if (n < 3) {
-            const line = document.getElementById('line' + n);
-            line.classList.toggle('done', done);
-        }
-    }
-
-    function activate(n) {
-        const dot = document.getElementById('sd' + n);
-        const lbl = document.getElementById('sl' + n);
-        if (!dot.classList.contains('done')) {
-            dot.classList.add('active');
-            lbl.classList.add('active');
-        }
-    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWelcomeModal(); });
 </script>
 </body>
 </html>

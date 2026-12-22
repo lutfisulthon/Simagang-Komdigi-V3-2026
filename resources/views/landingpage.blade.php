@@ -21,6 +21,9 @@
 
         *, *::before, *::after { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
+        /* transisi halus saat berpindah ke halaman pendaftaran dan kembali (peramban yang mendukung) */
+        @view-transition { navigation: auto; }
+        ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; animation-timing-function: ease; }
 
         body {
             font-family: 'Poppins', sans-serif;
@@ -139,6 +142,26 @@
             text-align: center;
             color: #1d6fca;
         }
+
+        /* ── Daftar Mitra (navbar): pintu masuk pendaftaran industri & institusi ── */
+        .nav-register { position: relative; }
+        .nav-register::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 12px; } /* jembatan hover */
+        .nav-register .nav-dropdown-btn {
+            padding: 9px 16px; background: #fff7e6; color: #b45309; border: 1.5px solid #fcd9a0; font-weight: 700; font-size: 13.5px;
+        }
+        .nav-register .nav-dropdown-btn:hover, .nav-register:focus-within .nav-dropdown-btn { background: #ffedc7; color: #92400e; border-color: #f5b95a; }
+        .nav-register .nav-dropdown-menu { top: calc(100% + 10px); left: auto; right: 0; min-width: 290px; }
+        .nav-register:hover .nav-dropdown-menu, .nav-register:focus-within .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+        .nav-register .nav-dropdown-menu a { align-items: center; white-space: normal; padding: 11px 13px; }
+        .nav-register .nav-reg__ico { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; color: #fff; font-size: 15px; }
+        .nav-register .nav-reg__ico i { width: auto; color: #fff; }
+        .nav-register .nav-reg__ico--edu { background: linear-gradient(135deg, #0ea5e9, #22d3ee); }
+        .nav-register .nav-reg__ico--ind { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+        .nav-register .nav-reg__name { display: block; font-size: 13.5px; font-weight: 800; color: #0f2a52; }
+        .nav-register .nav-reg__sub { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 500; color: #5b7189; }
+        .nav-register .nav-dropdown-menu a:hover .nav-reg__name { color: #1d6fca; }
+        .nav-register-head { padding: 4px 13px 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #94a3b8; }
+        .mobile-register-btn { color: #b45309 !important; }
 
         /* ── NAVBAR ACTIONS ── */
         .navbar-actions {
@@ -292,7 +315,7 @@
         }
         .hero-inner {
             position: relative;
-            z-index: 2;
+            z-index: 4; /* di atas bar statistik, supaya pop-out tombol Daftar tidak tertutup */
             max-width: 1240px;
             margin: 0 auto;
             padding: 5.5rem 1.5rem 3rem;
@@ -403,6 +426,62 @@
         }
         .btn-outline:hover { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.6); }
 
+        /* ── Tombol Daftar + pop-out pilihan mitra: dua tombol naik ke atas (hover / fokus / ketuk) ── */
+        .hero-cta { position: relative; display: inline-flex; }
+        .hero-cta .btn-primary .hero-cta__chev { font-size: 11px; margin-left: 2px; transform: rotate(180deg); transition: transform .25s ease; }
+        .hero-cta:hover .hero-cta__chev, .hero-cta:focus-within .hero-cta__chev, .hero-cta.is-open .hero-cta__chev { transform: rotate(0deg); }
+        .hero-cta__pop {
+            position: absolute; bottom: 100%; left: 0; z-index: 30;
+            padding-bottom: 12px; /* jembatan tak terlihat agar hover tidak putus saat kursor naik */
+            display: flex; flex-direction: column; gap: 10px; width: max-content; min-width: 100%;
+            visibility: hidden; pointer-events: none; transition: visibility 0s linear .3s;
+        }
+        .hero-cta:hover .hero-cta__pop, .hero-cta:focus-within .hero-cta__pop, .hero-cta.is-open .hero-cta__pop {
+            visibility: visible; pointer-events: auto; transition-delay: 0s;
+        }
+        /* tombol pilihan: warna sama dengan tombol "Daftar sebagai Mitra ..." di bagian pendaftaran */
+        .hero-cta__item {
+            --bg: #0284c7; --fg: #fff; --splash: #22d3ee; --splash-fg: #052033; --glow: rgba(2, 132, 199, .6);
+            position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 12px;
+            padding: 13px 22px; border-radius: 999px; background: var(--bg); color: var(--fg); text-decoration: none;
+            font-size: 14.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; text-shadow: none;
+            box-shadow: 0 12px 26px -12px var(--glow);
+            opacity: 0; transform: translateY(14px) scale(.9);
+            transition: opacity .2s ease, transform .32s cubic-bezier(.2, .9, .3, 1.3), color .25s ease, box-shadow .25s ease;
+        }
+        .hero-cta__item--ind { --bg: #f59e0b; --fg: #2a1700; --splash: #fde047; --splash-fg: #2a1700; --glow: rgba(245, 158, 11, .65); }
+        .hero-cta:hover .hero-cta__item, .hero-cta:focus-within .hero-cta__item, .hero-cta.is-open .hero-cta__item { opacity: 1; transform: none; }
+        /* muncul berurutan dari tombol: yang terdekat dengan tombol lebih dulu */
+        .hero-cta:hover .hero-cta__item--ind, .hero-cta:focus-within .hero-cta__item--ind, .hero-cta.is-open .hero-cta__item--ind { transition-delay: .03s, .03s, 0s, 0s; }
+        .hero-cta:hover .hero-cta__item--edu, .hero-cta:focus-within .hero-cta__item--edu, .hero-cta.is-open .hero-cta__item--edu { transition-delay: .1s, .1s, 0s, 0s; }
+        /* efek "splash": warna memercik dari titik kursor lalu memenuhi tombol */
+        .hero-cta__item::before {
+            content: ''; position: absolute; z-index: -1; left: var(--sx, 50%); top: var(--sy, 50%);
+            width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%;
+            background: radial-gradient(circle, var(--splash) 0%, var(--splash) 62%, transparent 72%);
+            transform: scale(0); transition: transform .6s cubic-bezier(.16, .84, .3, 1);
+        }
+        .hero-cta__item:hover::before, .hero-cta__item:focus-visible::before { transform: scale(1); }
+        .hero-cta__item:hover, .hero-cta__item:focus-visible {
+            color: var(--splash-fg); outline: none; box-shadow: 0 16px 34px -10px var(--glow), 0 0 0 4px rgba(255, 255, 255, .22);
+            transform: translateY(-2px) scale(1.03);
+        }
+        .hero-cta__item i { font-size: 15px; }
+        /* fokus ke dua tombol: sisa hero (foto, teks, statistik) meredup dan buram selama pop-out terbuka */
+        .hero-bg-image, .hero-chip, .hero-title, .hero-desc, .hero-points, .hero-btns > .btn-outline, .hero-statbar {
+            transition: filter .38s ease, opacity .38s ease, transform .5s ease;
+        }
+        .hero:has(.hero-cta:hover, .hero-cta:focus-within, .hero-cta.is-open) :is(.hero-chip, .hero-title, .hero-desc, .hero-points, .hero-btns > .btn-outline, .hero-statbar) {
+            filter: blur(5px); opacity: .4;
+        }
+        .hero:has(.hero-cta:hover, .hero-cta:focus-within, .hero-cta.is-open) .hero-bg-image { filter: blur(9px) brightness(.55); transform: scale(1.06); }
+        .hero-cta__item .hero-cta__go { margin-left: auto; font-size: 13px; transition: transform .25s ease; }
+        .hero-cta__item:hover .hero-cta__go { transform: translateX(4px); }
+        /* mode gelap: tombol lebih bercahaya (hero sendiri tidak ikut difilter) */
+        html[data-theme="dark"] .hero-cta__item { box-shadow: 0 0 26px -6px var(--glow); }
+        html[data-theme="dark"] .hero-cta__item:hover, html[data-theme="dark"] .hero-cta__item:focus-visible { box-shadow: 0 0 38px -4px var(--glow), 0 0 0 4px rgba(255, 255, 255, .14); }
+        @media (prefers-reduced-motion: reduce) { .hero-cta__item, .hero-cta__item::before, .hero-cta__chev { transition: none !important; } }
+
         .section-header { text-align: center; max-width: 640px; margin: 0 auto 3.5rem; }
         .section-eyebrow {
             display: inline-block;
@@ -502,58 +581,6 @@
         }
         .dot.active { background: #1d6fca; width: 24px; border-radius: 4px; }
 
-        /* ── USAGE / TUTORIAL ── */
-        .section-usage { background: #f0f7ff; padding: 6rem 0; }
-        .step-block {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-            padding: 3.5rem 0;
-        }
-        .step-block + .step-block { border-top: 1px solid #bfdbfe; }
-        .step-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #eff6ff;
-            color: #1d6fca;
-            font-size: 11px; font-weight: 700; letter-spacing: 0.15em;
-            text-transform: uppercase;
-            padding: 5px 12px; border-radius: 50px; margin-bottom: 1rem;
-        }
-        .step-icon-wrap {
-            width: 56px; height: 56px;
-            background: linear-gradient(135deg, #1d6fca, #0ea5e9);
-            border-radius: 16px;
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 20px;
-            box-shadow: 0 6px 20px rgba(29,111,202,0.28);
-            margin-bottom: 1.25rem;
-        }
-        .step-title { font-size: 1.75rem; font-weight: 800; color: #0f2d4a; margin: 0 0 1rem; }
-        .step-desc { font-size: 1.05rem; color: #4b6580; line-height: 1.75; margin: 0; }
-        .step-list { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-direction: column; gap: 10px; }
-        .step-list li {
-            display: flex; align-items: center; gap: 10px;
-            font-size: 0.95rem; color: #4b6580;
-        }
-        .step-list li::before {
-            content: '';
-            width: 22px; height: 22px; min-width: 22px;
-            background: #eff6ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%231d6fca'%3E%3Cpath fill-rule='evenodd' d='M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.121-4.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z' clip-rule='evenodd'/%3E%3C/svg%3E") center/13px no-repeat;
-            border: 1.5px solid #93c5fd;
-            border-radius: 50%;
-        }
-        .step-image {
-            width: 100%;
-            border-radius: 20px;
-            box-shadow: 0 16px 50px rgba(14,99,201,0.12);
-            border: 2px solid #bfdbfe;
-            transition: transform 0.35s;
-        }
-        .step-image:hover { transform: scale(1.025); }
-
         /* ── TESTIMONIALS ── */
         .section-testimonials { background: white; padding: 6rem 0; }
         .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
@@ -604,9 +631,12 @@
             border: 1.5px dashed #bfdbfe;
         }
 
-        /* ── CTA ── */
-        .section-cta { background: linear-gradient(135deg, #0c2d5e 0%, #1251a3 50%, #0891b2 100%); padding: 6rem 0; }
-        .cta-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        /* ── CTA: pendaftaran mitra ── */
+        .section-cta { position: relative; background: linear-gradient(135deg, #0c2d5e 0%, #1251a3 50%, #0891b2 100%); padding: 6rem 0; overflow: hidden; }
+        .section-cta::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(520px 320px at 88% 12%, rgba(34,211,238,.22), transparent 70%), radial-gradient(460px 300px at 6% 96%, rgba(245,158,11,.14), transparent 70%); }
+        .section-cta > .container { position: relative; }
+        .cta-inner { display: grid; grid-template-columns: 1fr 1.05fr; gap: 4rem; align-items: center; }
         .cta-tag {
             display: inline-block;
             background: rgba(34,211,238,0.18);
@@ -617,26 +647,57 @@
             padding: 5px 14px; border-radius: 50px; margin-bottom: 1rem;
         }
         .cta-title { font-size: 2.25rem; font-weight: 800; color: white; margin: 0 0 1rem; line-height: 1.2; }
-        .cta-desc { font-size: 1.05rem; color: rgba(255,255,255,0.65); line-height: 1.7; margin: 0; }
-        .cta-cards { display: flex; flex-direction: column; gap: 1rem; }
+        .cta-desc { font-size: 1.05rem; color: rgba(255,255,255,0.72); line-height: 1.7; margin: 0; }
+        .cta-checks { margin-top: 2rem; display: flex; gap: .9rem 1.4rem; flex-wrap: wrap; }
+        .cta-check { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.78); font-size: 14px; }
+        .cta-check i { color: #22d3ee; font-size: 16px; }
+        .cta-login { display: inline-flex; align-items: center; gap: 8px; margin-top: 1.75rem; font-size: 14px; color: rgba(255,255,255,.72); text-decoration: none; }
+        .cta-login b { color: #67e8f9; border-bottom: 1.5px solid rgba(103,232,249,.45); font-weight: 700; transition: border-color .2s; }
+        .cta-login:hover b { border-color: #67e8f9; }
+        .cta-cards { display: flex; flex-direction: column; gap: 1.1rem; }
         .cta-card {
-            display: flex; align-items: center; justify-content: space-between;
-            background: rgba(255,255,255,0.07);
-            border: 1.5px solid rgba(255,255,255,0.12);
-            border-radius: 20px; padding: 1.25rem 1.5rem;
-            text-decoration: none; color: white;
-            transition: all 0.25s; cursor: pointer;
+            --cc: #0369a1; --cc-bg: #0284c7; --cc-fg: #fff; --cc-soft: #e0f2fe;
+            position: relative; display: flex; align-items: flex-start; gap: 16px;
+            background: #fff; border: 1.5px solid rgba(255,255,255,.9); border-radius: 22px; padding: 1.35rem 1.5rem;
+            text-decoration: none; color: #0f2a52; cursor: pointer;
+            box-shadow: 0 22px 44px -22px rgba(2,20,60,.65);
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
         }
-        .cta-card:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.25); transform: translateX(4px); }
-        .cta-card-left { display: flex; align-items: center; gap: 14px; }
+        .cta-card--ind { --cc: #b45309; --cc-bg: #f59e0b; --cc-fg: #2a1700; --cc-soft: #fff4dc; }
+        .cta-card:hover, .cta-card:focus-visible { transform: translateY(-4px); box-shadow: 0 30px 54px -22px rgba(2,20,60,.8); border-color: #fff; outline: none; }
         .cta-card-icon {
-            width: 46px; height: 46px; border-radius: 14px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px; color: white; flex-shrink: 0;
+            width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 21px; color: white;
+            box-shadow: 0 10px 20px -10px var(--cc-bg);
         }
-        .cta-card-name { font-weight: 700; font-size: 15px; }
-        .cta-card-sub { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 2px; }
-        .cta-arrow { font-size: 20px; opacity: 0.6; }
+        .cta-card-body { min-width: 0; flex: 1; }
+        .cta-card-name { font-weight: 800; font-size: 17px; color: #0f2a52; }
+        .cta-card-sub { font-size: 13px; line-height: 1.5; color: #5b7189; margin-top: 3px; }
+        .cta-card-points { list-style: none; margin: .8rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+        .cta-card-points li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: #3d5470; }
+        .cta-card-points i { color: var(--cc); font-size: 12px; }
+        .cta-card-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 9px; margin-top: 1rem;
+            padding: 11px 20px; border-radius: 999px; background: var(--cc-bg); color: var(--cc-fg);
+            font-size: 13.5px; font-weight: 800; box-shadow: 0 10px 22px -12px var(--cc-bg); transition: gap .2s ease, filter .2s ease;
+        }
+        .cta-card:hover .cta-card-btn { gap: 13px; filter: brightness(1.06); }
+        .cta-card--edu .cta-card-btn { color: #fff; }
+
+        /* mode gelap: bagian ini ikut gelap, kartu kaca dengan tombol bercahaya */
+        html[data-theme="dark"] .section-cta { background: linear-gradient(135deg, #050d1d 0%, #0a1f45 52%, #0b3a58 100%); }
+        html[data-theme="dark"] .section-cta::before { background: radial-gradient(520px 320px at 88% 12%, rgba(34,211,238,.16), transparent 70%), radial-gradient(460px 300px at 6% 96%, rgba(245,158,11,.10), transparent 70%); }
+        html[data-theme="dark"] .cta-desc, html[data-theme="dark"] .cta-check { color: rgba(226,238,255,.74); }
+        html[data-theme="dark"] .cta-card {
+            background: linear-gradient(160deg, rgba(255,255,255,.085), rgba(255,255,255,.035)); border-color: rgba(255,255,255,.14); color: #f1f7ff;
+            box-shadow: 0 22px 44px -24px rgba(0,0,0,.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+        }
+        html[data-theme="dark"] .cta-card:hover, html[data-theme="dark"] .cta-card:focus-visible { border-color: var(--cc-bg); box-shadow: 0 28px 54px -24px rgba(0,0,0,.95), 0 0 0 1px var(--cc-bg); }
+        html[data-theme="dark"] .cta-card-name { color: #fff; }
+        html[data-theme="dark"] .cta-card-sub { color: rgba(226,238,255,.66); }
+        html[data-theme="dark"] .cta-card-points li { color: rgba(226,238,255,.8); }
+        html[data-theme="dark"] .cta-card-points i { color: var(--cc-bg); }
+        html[data-theme="dark"] .cta-card-btn { box-shadow: 0 0 24px -4px var(--cc-bg); }
 
         /* ── FOOTER ── */
         .main-footer {
@@ -651,7 +712,23 @@
             border-top: 1px solid rgba(34, 211, 238, 0.3);
             backdrop-filter: blur(10px);
             box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.3);
+            /* tersembunyi di bawah layar; muncul saat kursor didekatkan ke tepi bawah atau saat halaman mentok di dasar */
+            transform: translateY(100%);
+            transition: transform .38s cubic-bezier(.22, .9, .3, 1);
         }
+        .main-footer.is-visible { transform: translateY(0); }
+        /* penanda kecil di tepi bawah layar (juga bisa diketuk di layar sentuh) */
+        .main-footer::before {
+            content: ''; position: absolute; left: 50%; bottom: 100%; width: 64px; height: 18px; margin-left: -32px;
+            background: #10499e; box-shadow: 0 -4px 14px rgba(0, 0, 0, .25);
+            border-radius: 10px 10px 0 0; cursor: pointer; opacity: .9; transition: opacity .25s ease;
+        }
+        .main-footer::after {
+            content: ''; position: absolute; left: 50%; bottom: 100%; width: 28px; height: 4px; margin: 0 0 7px -14px;
+            border-radius: 4px; background: rgba(255, 255, 255, .75); pointer-events: none; transition: opacity .25s ease;
+        }
+        .main-footer.is-visible::before, .main-footer.is-visible::after { opacity: 0; pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) { .main-footer { transition: none; } }
         .footer-simple-inner {
             max-width: 1280px;
             height: 64px;
@@ -853,14 +930,12 @@
             .navbar-actions { margin-left: auto; gap: 10px; }
             .nav-toggle { display: inline-flex; }
             .btn-login { display: none; }
+            .nav-register { display: none; }
             .hero-inner { min-height: 0; padding: 4rem 1.5rem 2rem; }
             .hero-stats { grid-template-columns: repeat(2, 1fr); }
             .hero-stat:nth-child(2) { border-right: 0; }
             .hero-stat:nth-child(-n+2) { border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
             .process-grid { grid-template-columns: 1fr; }
-            .step-block { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 0; }
-            .step-block .order-swap { order: 0; }
-            .step-block .step-image-wrap { order: -1; }
             .testi-grid { grid-template-columns: 1fr; }
             .partners-grid { grid-template-columns: repeat(2, 1fr); }
             .cta-inner { grid-template-columns: 1fr; }
@@ -871,7 +946,12 @@
             .hero-title { font-size: 2.15rem; }
             .hero-desc { font-size: 1rem; }
             .hero-btns { width: 100%; }
-            .hero-btns a { flex: 1 1 100%; justify-content: center; }
+            .hero-btns > a, .hero-btns > .hero-cta { flex: 1 1 100%; justify-content: center; }
+            .hero-cta > .btn-primary { width: 100%; justify-content: center; }
+            .hero-cta__pop { width: 100%; }
+            .cta-card { padding: 1.1rem 1.1rem; gap: 13px; }
+            .cta-card-icon { width: 46px; height: 46px; font-size: 18px; }
+            .cta-card-btn { width: 100%; }
             .hero-statbar { padding: 0 1rem 2rem; }
             .hero-stat { padding: 14px 14px; gap: 10px; }
             .hero-stat__ico { width: 34px; height: 34px; font-size: 13px; border-radius: 10px; }
@@ -1298,7 +1378,6 @@
                 </button>
                 <div class="nav-dropdown-menu">
                     <a href="{{ route('landing') }}#process"><i class="fas fa-route"></i> Alur</a>
-                    <a href="{{ route('landing') }}#usage"><i class="fas fa-layer-group"></i> Fitur</a>
                 </div>
             </div>
 
@@ -1342,7 +1421,6 @@
                     </button>
                     <div class="mobile-dropdown-content">
                         <a href="{{ route('landing') }}#process"><i class="fas fa-route" style="margin-right:8px"></i> Alur</a>
-                        <a href="{{ route('landing') }}#usage"><i class="fas fa-layer-group" style="margin-right:8px"></i> Fitur</a>
                     </div>
                 </div>
 
@@ -1369,7 +1447,35 @@
                     </div>
                 </div>
 
+                <div class="mobile-dropdown" id="mobileDaftarDropdown">
+                    <button type="button" class="mobile-dropdown-btn mobile-register-btn" onclick="toggleMobileDropdown('mobileDaftarDropdown')">
+                        <span class="mobile-dropdown-btn-left"><i class="fas fa-handshake" style="margin-right:8px"></i> Daftar Mitra</span>
+                        <i class="fas fa-chevron-down mobile-dropdown-arrow"></i>
+                    </button>
+                    <div class="mobile-dropdown-content">
+                        <a href="{{ route('institusi.create') }}"><i class="fas fa-school" style="margin-right:8px"></i> Mitra Pendidikan</a>
+                        <a href="{{ route('industri.create') }}"><i class="fas fa-building" style="margin-right:8px"></i> Mitra Industri</a>
+                    </div>
+                </div>
+
                 <a href="{{ route('login') }}" class="login-link"><i class="fas fa-sign-in-alt" style="font-size:13px; margin-right:8px"></i> Login</a>
+            </div>
+
+            <div class="nav-dropdown nav-register">
+                <button type="button" class="nav-dropdown-btn" aria-haspopup="true">
+                    <i class="fas fa-handshake" style="font-size:13px"></i> Daftar Mitra <i class="fas fa-chevron-down text-[10px]"></i>
+                </button>
+                <div class="nav-dropdown-menu">
+                    <div class="nav-register-head">Daftar sebagai</div>
+                    <a href="{{ route('institusi.create') }}">
+                        <span class="nav-reg__ico nav-reg__ico--edu"><i class="fas fa-school"></i></span>
+                        <span><span class="nav-reg__name">Mitra Pendidikan</span><span class="nav-reg__sub">Sekolah, SMK, universitas</span></span>
+                    </a>
+                    <a href="{{ route('industri.create') }}">
+                        <span class="nav-reg__ico nav-reg__ico--ind"><i class="fas fa-building"></i></span>
+                        <span><span class="nav-reg__name">Mitra Industri</span><span class="nav-reg__sub">Perusahaan, startup, UMKM, instansi</span></span>
+                    </a>
+                </div>
             </div>
 
             <a href="{{ route('login') }}" class="btn-login"><i class="fas fa-sign-in-alt" style="font-size:13px"></i> Login</a>
@@ -1389,8 +1495,14 @@
             <h1 class="hero-title">Magang Terarah, <span>Tercatat Rapi.</span></h1>
             <p class="hero-desc">Dari daftar, absensi, dan logbook hingga sertifikat. Satu sistem untuk mahasiswa dan siswa SMK.</p>
             <div class="hero-btns">
-                <a href="#daftar" class="btn-primary"><i class="fas fa-rocket" style="font-size:14px"></i> Daftar Magang</a>
-                <a href="#usage" class="btn-outline">Lihat Cara Kerja <i class="fas fa-arrow-right" style="font-size:13px"></i></a>
+                <div class="hero-cta">
+                    <a href="#daftar" class="btn-primary" aria-haspopup="true" aria-expanded="false"><i class="fas fa-rocket" style="font-size:14px"></i> Daftar Magang <i class="fas fa-chevron-down hero-cta__chev"></i></a>
+                    <div class="hero-cta__pop" role="menu" aria-label="Daftar sebagai">
+                        <a href="{{ route('institusi.create') }}" class="hero-cta__item hero-cta__item--edu" role="menuitem"><i class="fas fa-school"></i> Mitra Pendidikan <i class="fas fa-arrow-right hero-cta__go"></i></a>
+                        <a href="{{ route('industri.create') }}" class="hero-cta__item hero-cta__item--ind" role="menuitem"><i class="fas fa-building"></i> Mitra Industri <i class="fas fa-arrow-right hero-cta__go"></i></a>
+                    </div>
+                </div>
+                <a href="#process" class="btn-outline">Lihat Cara Kerja <i class="fas fa-arrow-right" style="font-size:13px"></i></a>
             </div>
             <ul class="hero-points">
                 <li><i class="fas fa-circle-check"></i> Absensi digital</li>
@@ -1573,117 +1685,6 @@
                     <div class="dot"></div>
                 </div>
                 <button class="carousel-btn" id="process-next"><i class="fas fa-chevron-right"></i></button>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ===== FITUR / PENGGUNAAN ===== -->
-<section id="usage" class="section-usage">
-    <div class="container">
-        <div class="section-header reveal">
-            <span class="section-eyebrow-alt">Fitur</span>
-            <h2 class="section-title">Fitur Aplikasi</h2>
-            <p class="section-desc">Ikuti langkah-langkah berikut untuk memahami alur penggunaan aplikasi secara cepat dan mudah.</p>
-        </div>
-
-        <div class="step-block reveal">
-            <div class="step-image-wrap flex justify-center w-full">
-                <div class="relative w-full max-w-[260px] sm:max-w-[300px] mx-auto group">
-                    <img src="{{ asset('storage/tutorial/frame.png') }}" alt="Phone Frame" class="relative z-10 w-full h-auto drop-shadow-2xl pointer-events-none">
-                    <div class="absolute top-[2.5%] bottom-[2.5%] left-[5%] right-[5%] z-0 overflow-hidden rounded-[1.8rem] sm:rounded-[2.2rem] bg-white bg-no-repeat bg-top group-hover:bg-bottom" style="background-image: url('{{ asset('storage/tutorial/dashboard.png') }}'); background-size: 100% auto; transition: background-position 6s ease-in-out;"></div>
-                </div>
-            </div>
-            <div>
-                <div class="step-badge"><i class="fas fa-flag" style="font-size:10px"></i> Fitur 1</div>
-                <div class="step-icon-wrap"><i class="fas fa-home"></i></div>
-                <h3 class="step-title">Pilih Layanan Dashboard</h3>
-                <p class="step-desc">Setelah login, Anda akan melihat ringkasan aktivitas magang, status absensi, and akses cepat untuk laporan serta mikro skill.</p>
-                <ul class="step-list">
-                    <li>Informasi hadir, izin, dan sakit secara real time</li>
-                    <li>Status laporan dan mikroskill langsung terlihat</li>
-                    <li>Tombol pintas untuk akses absensi dan logbook</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="step-block reveal">
-            <div class="order-swap">
-                <div class="step-badge"><i class="fas fa-flag" style="font-size:10px"></i> Fitur 2</div>
-                <div class="step-icon-wrap"><i class="fas fa-calendar-check"></i></div>
-                <h3 class="step-title">Kelola Absensi</h3>
-                <p class="step-desc">Lakukan absensi harian sebagai bukti kehadiran selama kegiatan magang berlangsung secara akurat dan real-time.</p>
-                <ul class="step-list">
-                    <li>Check-in dan check-out harian secara digital</li>
-                    <li>Verifikasi lokasi untuk memastikan kehadiran valid</li>
-                    <li>Riwayat absensi tersimpan otomatis</li>
-                </ul>
-            </div>
-            <div class="step-image-wrap flex justify-center w-full">
-                <div class="relative w-full max-w-[260px] sm:max-w-[300px] mx-auto group">
-                    <img src="{{ asset('storage/tutorial/frame.png') }}" alt="Phone Frame" class="relative z-10 w-full h-auto drop-shadow-2xl pointer-events-none">
-                    <div class="absolute top-[2.5%] bottom-[2.5%] left-[5%] right-[5%] z-0 overflow-hidden rounded-[1.8rem] sm:rounded-[2.2rem] bg-white bg-no-repeat bg-top group-hover:bg-bottom" style="background-image: url('{{ asset('storage/tutorial/absen.jpeg') }}'); background-size: 100% auto; transition: background-position 6s ease-in-out;"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="step-block reveal">
-            <div class="step-image-wrap flex justify-center w-full">
-                <div class="relative w-full max-w-[260px] sm:max-w-[300px] mx-auto group">
-                    <img src="{{ asset('storage/tutorial/frame.png') }}" alt="Phone Frame" class="relative z-10 w-full h-auto drop-shadow-2xl pointer-events-none">
-                    <div class="absolute top-[2.5%] bottom-[2.5%] left-[5%] right-[5%] z-0 overflow-hidden rounded-[1.8rem] sm:rounded-[2.2rem] bg-white bg-no-repeat bg-top group-hover:bg-bottom" style="background-image: url('{{ asset('storage/tutorial/logbook.png') }}'); background-size: 100% auto; transition: background-position 6s ease-in-out;"></div>
-                </div>
-            </div>
-            <div>
-                <div class="step-badge"><i class="fas fa-flag" style="font-size:10px"></i> Fitur 3</div>
-                <div class="step-icon-wrap"><i class="fas fa-book"></i></div>
-                <h3 class="step-title">Kelola Logbook</h3>
-                <p class="step-desc">Catat aktivitas pekerjaan harian untuk mendokumentasikan progres dan hasil kerja selama magang.</p>
-                <ul class="step-list">
-                    <li>Mencatat aktivitas kerja setiap hari</li>
-                    <li>Riwayat kegiatan tersimpan rapi dan terstruktur</li>
-                    <li>Dapat dipantau dan direview oleh mentor</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="step-block reveal">
-            <div class="order-swap">
-                <div class="step-badge"><i class="fas fa-flag" style="font-size:10px"></i> Fitur 4</div>
-                <div class="step-icon-wrap"><i class="fas fa-file-upload"></i></div>
-                <h3 class="step-title">Upload Laporan</h3>
-                <p class="step-desc">Kirim laporan akhir magang sebagai bentuk hasil evaluasi dan dokumentasi kegiatan yang telah dilakukan.</p>
-                <ul class="step-list">
-                    <li>Upload laporan dalam berbagai format file</li>
-                    <li>Status laporan dapat dipantau secara langsung</li>
-                    <li>Mendapatkan feedback dan revisi dari mentor</li>
-                </ul>
-            </div>
-            <div class="step-image-wrap flex justify-center w-full">
-                <div class="relative w-full max-w-[260px] sm:max-w-[300px] mx-auto group">
-                    <img src="{{ asset('storage/tutorial/frame.png') }}" alt="Phone Frame" class="relative z-10 w-full h-auto drop-shadow-2xl pointer-events-none">
-                    <div class="absolute top-[2.5%] bottom-[2.5%] left-[5%] right-[5%] z-0 overflow-hidden rounded-[1.8rem] sm:rounded-[2.2rem] bg-white bg-no-repeat bg-top group-hover:bg-bottom" style="background-image: url('{{ asset('storage/tutorial/laporan.png') }}'); background-size: 100% auto; transition: background-position 6s ease-in-out;"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="step-block reveal">
-            <div class="step-image-wrap flex justify-center w-full">
-                <div class="relative w-full max-w-[260px] sm:max-w-[300px] mx-auto group">
-                    <img src="{{ asset('storage/tutorial/frame.png') }}" alt="Phone Frame" class="relative z-10 w-full h-auto drop-shadow-2xl pointer-events-none">
-                    <div class="absolute top-[2.5%] bottom-[2.5%] left-[5%] right-[5%] z-0 overflow-hidden rounded-[1.8rem] sm:rounded-[2.2rem] bg-white bg-no-repeat bg-top group-hover:bg-bottom" style="background-image: url('{{ asset('storage/tutorial/mikroskill.png') }}'); background-size: 100% auto; transition: background-position 6s ease-in-out;"></div>
-                </div>
-            </div>
-            <div>
-                <div class="step-badge"><i class="fas fa-flag" style="font-size:10px"></i> Fitur 5</div>
-                <div class="step-icon-wrap"><i class="fas fa-award"></i></div>
-                <h3 class="step-title">Mikroskill & Sertifikat</h3>
-                <p class="step-desc">Lengkapi penilaian mikroskill untuk mengukur kompetensi yang diperoleh selama magang dan dapatkan sertifikat resmi.</p>
-                <ul class="step-list">
-                    <li>Penilaian kompetensi berdasarkan aktivitas</li>
-                    <li>Validasi oleh mentor atau pembimbing</li>
-                    <li>Sertifikat digital otomatis setelah selesai</li>
-                </ul>
             </div>
         </div>
     </div>
@@ -2208,47 +2209,46 @@
 </div>
 
 <!-- ===== CTA / PENDAFTARAN ===== -->
-<section class="section-cta">
+<section class="section-cta" data-dm-keep>
     <div id="daftar" class="container">
         <div class="cta-inner">
             <div class="reveal">
                 <div class="cta-tag">Pendaftaran Mitra</div>
                 <h2 class="cta-title">Bergabung Sebagai Mitra Simagang</h2>
                 <p class="cta-desc">Simagang mendukung kerja sama antara institusi pendidikan dan industri dalam pengelolaan program magang yang lebih modern, terstruktur, dan efisien.</p>
-                <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap">
-                    <div style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.65);font-size:14px">
-                        <i class="fas fa-check-circle" style="color:#22d3ee;font-size:16px"></i> Gratis pendaftaran mitra
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.65);font-size:14px">
-                        <i class="fas fa-check-circle" style="color:#22d3ee;font-size:16px"></i> Verifikasi dan dukungan admin
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.65);font-size:14px">
-                        <i class="fas fa-check-circle" style="color:#22d3ee;font-size:16px"></i> Kolaborasi pendidikan dan industri
-                    </div>
+                <div class="cta-checks">
+                    <div class="cta-check"><i class="fas fa-check-circle"></i> Gratis pendaftaran mitra</div>
+                    <div class="cta-check"><i class="fas fa-check-circle"></i> Verifikasi dan dukungan admin</div>
+                    <div class="cta-check"><i class="fas fa-check-circle"></i> Kolaborasi pendidikan dan industri</div>
                 </div>
+                <a href="{{ route('login') }}" class="cta-login">Sudah punya akun mitra? <b>Masuk di sini</b> <i class="fas fa-arrow-right" style="font-size:12px"></i></a>
             </div>
 
             <div class="cta-cards reveal">
-                <a href="{{ route('institusi.create') }}" class="cta-card">
-                    <div class="cta-card-left">
-                        <div class="cta-card-icon" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee)"><i class="fas fa-school"></i></div>
-                        <div>
-                            <div class="cta-card-name">Mitra Pendidikan</div>
-                            <div class="cta-card-sub">Untuk sekolah, SMK, universitas, and institusi pendidikan lainnya.</div>
-                        </div>
+                <a href="{{ route('institusi.create') }}" class="cta-card cta-card--edu">
+                    <div class="cta-card-icon" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee)"><i class="fas fa-school"></i></div>
+                    <div class="cta-card-body">
+                        <div class="cta-card-name">Mitra Pendidikan</div>
+                        <div class="cta-card-sub">Untuk sekolah, SMK, universitas, dan institusi pendidikan lainnya.</div>
+                        <ul class="cta-card-points">
+                            <li><i class="fas fa-check-circle"></i> Ajukan magang untuk siswa dan mahasiswa</li>
+                            <li><i class="fas fa-check-circle"></i> Pantau absensi, logbook, dan nilai peserta</li>
+                        </ul>
+                        <span class="cta-card-btn">Daftar sebagai Mitra Pendidikan <i class="fas fa-arrow-right"></i></span>
                     </div>
-                    <i class="fas fa-arrow-right cta-arrow"></i>
                 </a>
 
-                <a href="{{ route('industri.create') }}" class="cta-card">
-                    <div class="cta-card-left">
-                        <div class="cta-card-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)"><i class="fas fa-building"></i></div>
-                        <div>
-                            <div class="cta-card-name">Mitra Industri</div>
-                            <div class="cta-card-sub">Untuk perusahaan, startup, UMKM, dan instansi yang membuka lowongan magang.</div>
-                        </div>
+                <a href="{{ route('industri.create') }}" class="cta-card cta-card--ind">
+                    <div class="cta-card-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)"><i class="fas fa-building"></i></div>
+                    <div class="cta-card-body">
+                        <div class="cta-card-name">Mitra Industri</div>
+                        <div class="cta-card-sub">Untuk perusahaan, startup, UMKM, dan instansi yang membuka lowongan magang.</div>
+                        <ul class="cta-card-points">
+                            <li><i class="fas fa-check-circle"></i> Buka lowongan dan terima pengajuan magang</li>
+                            <li><i class="fas fa-check-circle"></i> Kelola peserta dan pantau kehadirannya</li>
+                        </ul>
+                        <span class="cta-card-btn">Daftar sebagai Mitra Industri <i class="fas fa-arrow-right"></i></span>
                     </div>
-                    <i class="fas fa-arrow-right cta-arrow"></i>
                 </a>
             </div>
         </div>
@@ -2299,6 +2299,47 @@ document.querySelectorAll('.reveal').forEach((el, i) => {
 });
 
 /* ── Active Nav ── */
+// Footer tersembunyi: muncul saat kursor mendekati tepi bawah layar, saat halaman mentok di dasar, atau saat penanda diketuk.
+(function () {
+    const f = document.querySelector('.main-footer');
+    if (!f) return;
+    let pinned = false; // dibuka lewat ketukan (layar sentuh)
+    const show = (on) => f.classList.toggle('is-visible', on);
+    const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6;
+    const sync = () => show(pinned || atBottom() || f.matches(':hover') || f.contains(document.activeElement));
+    document.addEventListener('mousemove', (e) => {
+        const fromBottom = window.innerHeight - e.clientY;
+        if (fromBottom <= 90) show(true);
+        else if (fromBottom > f.offsetHeight + 36) sync();
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => sync());
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    f.addEventListener('focusin', () => show(true));
+    f.addEventListener('focusout', () => setTimeout(sync, 0));
+    f.addEventListener('click', (e) => { if (e.target === f && !f.classList.contains('is-visible')) { pinned = true; show(true); } });
+    document.addEventListener('touchstart', (e) => { if (pinned && !f.contains(e.target)) { pinned = false; sync(); } }, { passive: true });
+    sync();
+})();
+
+// Pop-out pilihan mitra pada tombol "Daftar Magang": hover/fokus di desktop, ketuk di layar sentuh.
+(function () {
+    const wrap = document.querySelector('.hero-cta');
+    if (!wrap) return;
+    const btn = wrap.querySelector('.btn-primary');
+    const touch = window.matchMedia('(hover: none)');
+    const setOpen = (open) => { wrap.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    wrap.querySelectorAll('.hero-cta__item').forEach((el) => {
+        const origin = (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--sx', (e.clientX - r.left) + 'px'); el.style.setProperty('--sy', (e.clientY - r.top) + 'px'); };
+        el.addEventListener('pointerenter', origin); el.addEventListener('pointerleave', origin);
+    });
+    btn.addEventListener('click', (e) => { if (touch.matches) { e.preventDefault(); setOpen(!wrap.classList.contains('is-open')); } });
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { setOpen(false); if (wrap.contains(document.activeElement)) document.activeElement.blur(); }
+    });
+})();
+
 const navLinks = document.querySelectorAll('.nav-links a');
 const navObs = new IntersectionObserver((entries) => {
     entries.forEach(entry => {

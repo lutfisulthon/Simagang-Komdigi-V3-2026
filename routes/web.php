@@ -315,8 +315,9 @@ Route::get('/pengajuan/{pengajuan}/surat', PengajuanFileController::class)
 
 // Authentication Routes
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,10');
+    // Peserta magang tidak mendaftar sendiri: didaftarkan lewat kampus/sekolah (mitra pendidikan).
+    // Nama rute 'register' dipertahankan agar tautan lama tetap aman; diarahkan ke halaman masuk.
+    Route::get('/register', fn () => redirect()->route('login')->with('info', 'Peserta magang tidak dapat mendaftar sendiri. Pendaftaran dilakukan oleh kampus atau sekolah Anda, silakan hubungi pihak kampus atau sekolah.'))->name('register');
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
 

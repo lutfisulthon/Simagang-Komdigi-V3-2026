@@ -2,181 +2,66 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Lupa Password - SIMAGANG</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     @include('layouts.partials.theme-head')
-
-
-    <style>
-        * { box-sizing: border-box; margin:0; padding:0; }
-
-        html, body {
-            height: 100%;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #193097;
-        }
-
-        .bg-wrapper {
-            min-height: 100dvh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            background: linear-gradient(135deg, #193097 10%, #628ECB 30%, #D5DEEF 100%);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .bg-wrapper::before,
-        .bg-wrapper::after {
-            content: '';
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.08);
-        }
-
-        .bg-wrapper::before {
-            width: 400px;
-            height: 400px;
-            top: -120px;
-            right: -120px;
-        }
-
-        .bg-wrapper::after {
-            width: 300px;
-            height: 300px;
-            bottom: -100px;
-            left: -100px;
-        }
-
-        @font-face {
-            font-family: 'Etna';
-            src: url('/fonts/Etna-Free-Font.otf') format('opentype');
-        }
-
-        .font-etna {
-            font-family: 'Etna', sans-serif;
-        }
-
-        .login-container {
-            background: #ffffff;
-            border-radius: 24px;
-            box-shadow: 0 25px 60px rgba(0,0,0,.2);
-            padding: 48px 40px;
-            width: 100%;
-            max-width: 450px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .close-login-btn {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 36px;
-            height: 36px;
-            color: #333333;
-            font-size: 32px;
-            line-height: 1;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            transition: background 0.2s ease, box-shadow 0.2s ease;
-            z-index: 10;
-        }
-
-        .close-login-btn:hover {
-            color: #000000;
-            transform: scale(1.2);
-            text-decoration: none;
-        }
-    </style>
-    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v={{ @filemtime(public_path('css/tailwind.css')) }}">
+    <title>Lupa Password - Simagang</title>
+    <link rel="shortcut icon" href="{{ url('storage/vendor/icon-komdigi.png') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/fa-subset.css') }}?v={{ @filemtime(public_path('vendor/fontawesome/fa-subset.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ @filemtime(public_path('css/fonts.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/mitra-register.css') }}?v={{ @filemtime(public_path('css/pages/mitra-register.css')) }}">
 </head>
-
 <body>
-<div class="bg-wrapper" data-dm-native>
+<div class="rg">
 
-    <div class="login-container">
-        <a href="{{ route('login') }}" class="close-login-btn" title="Kembali ke Login">
-            &times;
-        </a>
+    <x-auth-brand lead="Masukkan email akun Anda. Kami kirimkan tautan untuk membuat password baru.">Lupa password? <span>Kami bantu atur ulang.</span></x-auth-brand>
 
-        <div class="text-center mb-6 space-y-3">
-            <div class="flex flex-col items-center p-4">
-                <img src="{{ url('storage/vendor/logo_komdigi.png') }}"
-                     alt="Logo"
-                     class="object-contain"
-                     style="width: 80px; height: 80px"/>
-
-                <h1 class="text-3xl font-extrabold font-etna">
-                    <span style="color: #9d272a">SI</span><span style="color: #086bb0">MA</span><span style="color: #2dabe2">GA</span><span style="color: #efc400">NG</span>
-                </h1>
-
-                <p class="font-etna" style="color: #626161; font-size:10px">
-                    Sistem Manajemen Magang
-                </p>
-            </div>
-
-            <div>
-                <h2 class="text-xl font-bold text-gray-800">Lupa Password</h2>
-                <p class="text-sm text-gray-500 mt-1">
-                    Masukkan email akun Anda. Link reset password akan dikirim ke email tersebut.
-                </p>
-            </div>
+    <main class="rg-main">
+        <div class="rg-top">
+            <a href="{{ route('login') }}" class="rg-home" data-leave><i class="fas fa-arrow-left"></i> Kembali ke halaman masuk</a>
+            <x-theme-toggle />
         </div>
 
-        @if (session('status'))
-            <div class="mb-4 rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
-                {{ session('status') }}
+        <div class="rg-center">
+            <div class="rg-card">
+                <div class="rg-head">
+                    <div class="rg-card__ico rg-card__ico--login"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <h2>Lupa password</h2>
+                        <p class="rg-card__sub">Tautan atur ulang dikirim ke email yang terdaftar.</p>
+                    </div>
+                </div>
+
+                @if(session('status'))
+                    <div class="rg-alert rg-alert--ok" role="status"><i class="fas fa-circle-check"></i> <span>{{ session('status') }}</span></div>
+                @endif
+                @if(session('error'))
+                    <div class="rg-alert rg-alert--err" role="alert"><i class="fas fa-circle-exclamation"></i> <span>{{ session('error') }}</span></div>
+                @endif
+
+                <form action="{{ route('password.email') }}" method="POST" id="mainForm" class="rg-form" novalidate>
+                    @csrf
+
+                    <div class="rg-field">
+                        <label for="fp_email">Email</label>
+                        <div class="rg-wrap">
+                            <i class="fas fa-envelope rg-ico"></i>
+                            <input type="email" name="email" id="fp_email" value="{{ old('email') }}" placeholder="email@contoh.com"
+                                   class="rg-input @error('email') is-invalid @enderror" autocomplete="email" data-req autofocus>
+                        </div>
+                        @error('email')
+                            <div class="rg-err"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <button type="submit" class="rg-submit" id="submitBtn"><i class="fas fa-paper-plane"></i> <span>Kirim Tautan Atur Ulang</span></button>
+                </form>
+
+                <p class="rg-login">Sudah ingat password? <a href="{{ route('login') }}" data-leave>Masuk di sini</a></p>
             </div>
-        @endif
-
-        <form action="{{ route('password.email') }}" method="POST" class="space-y-5">
-            @csrf
-
-            <div class="space-y-1">
-                <label class="text-sm font-medium text-gray-700">
-                    Email
-                </label>
-
-                <input type="email"
-                       name="email"
-                       value="{{ old('email') }}"
-                       placeholder="email@contoh.com"
-                       required
-                       class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition">
-
-                @error('email')
-                    <p class="text-xs text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <button type="submit"
-                    class="w-full py-3 rounded-xl font-semibold text-white
-                    bg-gradient-to-r from-blue-600 to-blue-700
-                    hover:from-blue-700 hover:to-blue-800
-                    shadow-lg shadow-blue-500/30 transition duration-200">
-                Kirim Link Reset Password
-            </button>
-        </form>
-
-        <div class="text-center mt-5">
-            <a href="{{ route('login') }}" class="text-sm text-blue-600 hover:text-blue-800 font-semibold">
-                Kembali ke Login
-            </a>
         </div>
-
-        <div class="text-center mt-6 text-xs text-gray-500">
-            © 2026 Simagang. Sistem manajemen magang BBLSDM Komdigi Makassar.
-        </div>
-    </div>
-
+    </main>
 </div>
+
+<script src="{{ asset('js/mitra-register.js') }}?v={{ @filemtime(public_path('js/mitra-register.js')) }}" defer></script>
 </body>
 </html>

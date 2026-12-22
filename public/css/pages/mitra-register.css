@@ -1,0 +1,326 @@
+/* Halaman publik pendaftaran mitra: industri (industri/register_akun.blade.php) dan pendidikan (daftarInstitusi.blade.php).
+   Perilaku: public/js/mitra-register.js.
+   Tata letak dua kolom di desktop (panel merek + formulir), menumpuk di tablet/HP. Awalan kelas: rg- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: #f4f7ff;
+    color: #1f2937;
+    -webkit-font-smoothing: antialiased;
+}
+
+.rg { display: grid; grid-template-columns: minmax(440px, 5fr) 6fr; min-height: 100vh; }
+
+/* ───────────── Panel merek (kiri) ───────────── */
+.rg-brand {
+    position: sticky; top: 0; height: 100vh; overflow: hidden; color: #fff;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
+    padding: 2.75rem clamp(2rem, 4vw, 4.25rem);
+    background:
+        radial-gradient(90% 60% at 90% 0%, rgba(29, 78, 170, .38), transparent 65%),
+        linear-gradient(168deg, #061431 0%, #0a1d47 48%, #0b2654 100%);
+}
+/* Tepi kanan bergelombang (desktop): panel menjorok 40px ke kolom formulir, lalu tepinya dipotong
+   dengan masker gelombang berulang. Bagian yang terpotong transparan, jadi warna latar halaman
+   (termasuk mode gelap) yang terlihat. */
+@media (min-width: 1024px) {
+    .rg-brand {
+        z-index: 3; width: calc(100% + 40px); padding-right: calc(clamp(2rem, 4vw, 4.25rem) + 40px);
+        --rg-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='360' viewBox='0 0 80 360' preserveAspectRatio='none'%3E%3Cpath d='M0 0H40C68 60 68 120 40 180C12 240 12 300 40 360H0Z'/%3E%3C/svg%3E");
+        -webkit-mask-image: linear-gradient(#000, #000), var(--rg-wave);
+        -webkit-mask-size: calc(100% - 80px) 100%, 80px 360px;
+        -webkit-mask-position: left top, right top;
+        -webkit-mask-repeat: no-repeat, repeat-y;
+        mask-image: linear-gradient(#000, #000), var(--rg-wave);
+        mask-size: calc(100% - 80px) 100%, 80px 360px;
+        mask-position: left top, right top;
+        mask-repeat: no-repeat, repeat-y;
+    }
+}
+.rg-brand::before, .rg-brand::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.rg-brand::before { width: 520px; height: 520px; right: -190px; top: -150px; background: radial-gradient(circle, rgba(34, 211, 238, .14), transparent 68%); }
+.rg-brand::after { width: 460px; height: 460px; left: -170px; bottom: -190px; background: radial-gradient(circle, rgba(37, 99, 235, .22), transparent 68%); }
+.rg-brand > * { position: relative; z-index: 1; }
+
+.rg-logos {
+    display: inline-flex; align-items: center; gap: 14px; align-self: flex-start;
+    padding: 10px 18px; border-radius: 16px; background: #fff; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .55);
+}
+.rg-logos { text-decoration: none; }
+.rg-logos img { height: 34px; width: auto; display: block; }
+
+.rg-title { margin: 0; font-size: clamp(2rem, 2.7vw, 2.85rem); font-weight: 800; line-height: 1.14; letter-spacing: -.02em; }
+.rg-title span { color: #67e8f9; }
+.rg-lead { margin: 1rem 0 0; max-width: 34rem; font-size: 1.02rem; line-height: 1.7; color: rgba(226, 238, 255, .78); }
+
+
+/* Ilustrasi panel: menyatu dengan latar (tepi dipudarkan), masuk sekali, lalu mengambang pelan */
+.rg-art { position: relative; margin: 0 0 1.5rem; translate: var(--px, 0) var(--py, 0); transition: translate .8s cubic-bezier(.22, .9, .3, 1); animation: rg-art-in 1.1s cubic-bezier(.22, .9, .3, 1) .15s both; }
+.rg-art::before {
+    content: ''; position: absolute; inset: 12% 8% 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(56, 189, 248, .22), transparent); filter: blur(10px); animation: rg-glow 7s ease-in-out infinite;
+}
+.rg-art img {
+    position: relative; display: block; width: auto; max-width: 100%; height: clamp(170px, 34vh, 330px); object-fit: cover; object-position: 50% 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 15%, #000 85%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 22%, #000 60%, transparent 96%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0, #000 15%, #000 85%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 22%, #000 60%, transparent 96%);
+    mask-composite: intersect;
+    animation: rg-float 9s ease-in-out 1.3s infinite;
+}
+@keyframes rg-art-in { from { opacity: 0; transform: translateY(28px) scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes rg-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes rg-glow { 0%, 100% { opacity: .65; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+/* Versi SVG (ilustrasi mahasiswa): latarnya transparan, cukup pudarkan bagian bawah tubuh */
+.rg-art > .rg-kampus { position: relative; display: block; width: auto; max-width: 100%; height: clamp(170px, 34vh, 330px); overflow: visible;
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); }
+.rg-kampus * { transform-box: fill-box; }
+.kg-fig { animation: kg-bob 4.6s ease-in-out infinite; }
+.kg-fig--b { animation-delay: -2.3s; } .kg-fig--c { animation-delay: -1.1s; } .kg-fig--d { animation-delay: -3.4s; }
+.kg-eyes { transform-origin: center; animation: kg-blink 5.2s infinite; }
+.kg-eyes--b { animation-delay: -1.7s; animation-duration: 6.1s; } .kg-eyes--c { animation-delay: -3.1s; animation-duration: 5.7s; } .kg-eyes--d { animation-delay: -.6s; animation-duration: 6.6s; }
+.kg-wave { transform-box: fill-box; transform-origin: 100% 100%; animation: kg-wave 4.8s ease-in-out 1.2s infinite; }
+.kg-cloud { animation: kg-drift 16s ease-in-out infinite alternate; }
+.kg-cloud--b { animation-duration: 21s; animation-direction: alternate-reverse; }
+@keyframes kg-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes kg-blink { 0%, 93%, 100% { scale: 1 1; } 95% { scale: 1 .1; } }
+@keyframes kg-wave { 0%, 55%, 100% { rotate: 0deg; } 10% { rotate: -16deg; } 20% { rotate: 6deg; } 30% { rotate: -16deg; } 40% { rotate: 6deg; } }
+@keyframes kg-drift { from { translate: 0 0; } to { translate: 18px 0; } }
+@media (prefers-reduced-motion: reduce) { .rg-kampus * { animation: none !important; } }
+@media (max-height: 700px) { .rg-art img, .rg-art > .rg-kampus { height: 150px; } }
+@media (prefers-reduced-motion: reduce) { .rg-art, .rg-art img, .rg-art::before { animation: none; } .rg-art { translate: none; } }
+
+.rg-brand__foot { font-size: 12.5px; color: rgba(226, 238, 255, .55); }
+
+/* ───────────── Kolom formulir (kanan) ───────────── */
+.rg-main { display: flex; flex-direction: column; min-height: 100vh; padding: 1.5rem clamp(1.25rem, 4vw, 3.5rem) 1.25rem; }
+.rg-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.rg-home { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #64748b; text-decoration: none; transition: color .2s; }
+.rg-home:hover { color: #1d4ed8; }
+.rg-center { flex: 1; display: flex; align-items: center; justify-content: center; padding: .5rem 0; }
+
+.rg-card {
+    width: 100%; max-width: 500px; padding: 2rem 2.25rem 1.6rem; border-radius: 28px; background: #fff;
+    border: 1px solid #e3eaf9; box-shadow: 0 1px 2px rgba(30, 58, 138, .04), 0 24px 60px -28px rgba(30, 58, 138, .28);
+}
+.rg-head { display: flex; align-items: center; gap: 16px; }
+.rg-card__ico {
+    display: grid; place-items: center; flex-shrink: 0; width: 54px; height: 54px; border-radius: 17px; font-size: 22px; color: #fff;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24); box-shadow: 0 14px 26px -14px #f59e0b;
+}
+.rg-card h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; color: #0f2a52; }
+.rg-card__sub { margin: .3rem 0 0; font-size: 13.5px; line-height: 1.5; color: #64748b; }
+
+.rg-alert { display: flex; align-items: flex-start; gap: 10px; margin-top: 1.25rem; padding: 12px 14px; border-radius: 14px; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.rg-alert--ok { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; }
+.rg-alert--info { background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e40af; }
+.rg-alert--err { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+
+.rg-form { margin-top: 1.4rem; display: flex; flex-direction: column; gap: 1rem; }
+.rg-field label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #475569; }
+.rg-field label .req { color: #ef4444; }
+.rg-wrap { position: relative; }
+.rg-wrap > i.rg-ico { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #94a3b8; pointer-events: none; transition: color .2s; }
+.rg-input {
+    width: 100%; height: 46px; padding: 0 16px 0 42px; font: 500 14.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #1f2937;
+    background: #f8faff; border: 1.5px solid #e2e8f0; border-radius: 14px; outline: none; transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.rg-input::placeholder { color: #a3b0c2; }
+.rg-input:hover:not(:focus) { border-color: #c7d2fe; background: #fff; }
+.rg-input:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, .13); }
+.rg-wrap:focus-within > i.rg-ico { color: #2563eb; }
+.rg-input.is-invalid { border-color: #f87171; background: #fff7f7; }
+.rg-input.is-invalid:focus { box-shadow: 0 0 0 4px rgba(239, 68, 68, .14); }
+.rg-input.rg-input--ro { background: #eef2f8; color: #64748b; cursor: default; }
+.rg-input.has-eye { padding-right: 48px; }
+/* isian otomatis peramban: samakan dengan gaya kolom, bukan kuning/biru bawaan */
+.rg-input:-webkit-autofill, .rg-input:-webkit-autofill:hover, .rg-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #1f2937; caret-color: #1f2937; -webkit-box-shadow: 0 0 0 100px #f8faff inset; transition: background-color 9999s;
+}
+.rg-eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center;
+    border: 0; background: none; border-radius: 10px; cursor: pointer; color: #94a3b8; font-size: 15px; transition: color .2s, background .2s;
+}
+.rg-eye:hover { color: #2563eb; background: #eef4ff; }
+.rg-err { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #dc2626; }
+.rg-help { margin-top: 6px; font-size: 12.5px; color: #64748b; }
+.rg-help.ok { color: #16a34a; font-weight: 600; }
+.rg-help.bad { color: #dc2626; font-weight: 600; }
+
+.rg-meterrow { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.rg-meter { flex: 1; height: 5px; border-radius: 4px; background: #eef2f7; overflow: hidden; }
+.rg-meter > i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .35s ease, background .35s; }
+.rg-strength { min-width: 74px; text-align: right; font-size: 12px; font-weight: 700; line-height: 1; color: #94a3b8; }
+.rg-strength:empty { display: none; }
+.rg-rules { list-style: none; margin: 9px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.rg-rules li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #94a3b8; transition: color .25s; }
+.rg-rules li i { font-size: 11px; }
+.rg-rules li.met { color: #16a34a; }
+.rg-rules li.opt { font-style: italic; }
+
+.rg-role {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #eff6ff; border: 1.5px solid #dbeafe;
+    font-size: 13px; line-height: 1.45; color: #1e40af;
+}
+.rg-role i { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; background: #fff; color: #2563eb; font-size: 15px; }
+.rg-role b { color: #0f2a52; }
+
+.rg-submit {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px; margin-top: .15rem;
+    border: 0; border-radius: 14px; cursor: pointer; font: 800 15px 'Plus Jakarta Sans', system-ui, sans-serif; color: #fff;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb); box-shadow: 0 16px 30px -14px #2563eb; transition: transform .2s, box-shadow .2s, filter .2s;
+}
+.rg-submit:hover { transform: translateY(-2px); box-shadow: 0 20px 34px -14px #2563eb; filter: brightness(1.05); }
+.rg-submit:active { transform: scale(.985); }
+.rg-submit[disabled] { opacity: .75; cursor: progress; transform: none; }
+.rg-login { margin: 1.1rem 0 0; text-align: center; font-size: 14px; color: #64748b; }
+.rg-login a { font-weight: 800; color: #1d4ed8; text-decoration: none; }
+.rg-login a:hover { text-decoration: underline; }
+.rg-note { margin-top: 1.25rem; text-align: center; font-size: 12px; color: #94a3b8; }
+
+/* ───────────── Tablet & HP: panel merek menjadi pita di atas ───────────── */
+@media (max-width: 1023px) {
+    .rg { display: block; }
+    .rg-brand { position: relative; height: auto; padding: 1.5rem 1.5rem 3.5rem; gap: 1.25rem; }
+    .rg-logos img { height: 30px; }
+    .rg-title { font-size: 1.7rem; }
+    .rg-lead, .rg-art, .rg-brand__foot { display: none; }
+    .rg-main { min-height: 0; padding: 0 1.25rem 2rem; margin-top: -2.2rem; position: relative; z-index: 2; }
+    .rg-top { display: none; }
+    .rg-center { padding: 0; }
+    .rg-card { padding: 1.75rem 1.4rem 1.5rem; border-radius: 24px; }
+}
+@media (min-width: 1024px) { .rg-theme-mobile { display: none; } }
+.rg-brand .sm-theme__btn { color: #fff; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); }
+.rg-brand .sm-theme__btn:hover { background: rgba(255, 255, 255, .24); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ───────────── Mode gelap: panel merek tetap (data-dm-keep), sisanya diatur mesin tema ───────────── */
+html[data-theme="dark"] .rg-card__ico, html[data-theme="dark"] .rg-submit { filter: none; }
+
+/* ───────────── Komponen formulir panjang (mitra pendidikan) ───────────── */
+.rg-card--wide { max-width: 620px; }
+.rg-card__ico--edu { background: linear-gradient(135deg, #0ea5e9, #22d3ee); box-shadow: 0 14px 26px -14px #0ea5e9; }
+.rg-sect { display: flex; flex-direction: column; gap: 1rem; }
+.rg-sec { display: flex; align-items: center; gap: 10px; margin-top: .35rem; padding-top: 1.1rem; border-top: 1px dashed #dbe4f3; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: #0f2a52; }
+.rg-sec.rg-sec--first { margin-top: 0; padding-top: 0; border-top: 0; }
+.rg-sec b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2563eb; color: #fff; font-size: 12px; }
+.rg-sec small { margin-left: auto; font-size: 11.5px; font-weight: 600; letter-spacing: 0; color: #94a3b8; }
+.rg-field label .rg-opt { color: #94a3b8; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.rg-grid2.rg-grid2--wide-left { grid-template-columns: 1.35fr 1fr; }
+.rg-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.rg-alert--warn { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; margin-top: 1.1rem; }
+.rg-alert--warn b { color: #78350f; }
+
+/* pilihan jenis institusi (radio sungguhan, bisa dioperasikan dengan keyboard) */
+.rg-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; border: 0; margin: 0; border-radius: 16px; }
+.rg-pills.is-invalid { outline: 2px solid #f87171; outline-offset: 4px; }
+.rg-pill, .rg-field label.rg-pill { position: relative; cursor: pointer; display: block; margin: 0; text-transform: none; letter-spacing: 0; font-size: 13.5px; font-weight: 700; color: inherit; }
+.rg-pill input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.rg-pill > span { height: 100%; box-sizing: border-box; justify-content: center;
+    display: flex; flex-direction: row; align-items: center; gap: 9px; padding: 0 12px; min-height: 48px; border-radius: 14px; text-align: center;
+    background: #f8faff; border: 1.5px solid #e2e8f0; color: #64748b; font-size: 13.5px; font-weight: 700; transition: all .2s ease;
+}
+.rg-pill > span i { font-size: 17px; transition: transform .25s ease; }
+.rg-pill:hover > span { border-color: #93c5fd; background: #fff; color: #1d4ed8; }
+.rg-pill input:focus-visible + span { box-shadow: 0 0 0 4px rgba(37, 99, 235, .18); border-color: #2563eb; }
+.rg-pill input:checked + span { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; box-shadow: 0 10px 22px -14px #2563eb; }
+.rg-pill input:checked + span i { color: #2563eb; transform: scale(1.12); }
+
+/* Fakultas & departemen: membuka halus saat "Kampus" dipilih */
+.rg-collapse { display: grid; grid-template-rows: 0fr; margin-top: -1rem; transition: grid-template-rows .38s cubic-bezier(.22, .9, .3, 1), margin-top .38s ease; }
+.rg-collapse.show { grid-template-rows: 1fr; margin-top: 0; }
+.rg-collapse > div { min-height: 0; overflow: hidden; }
+.rg-collapse .rg-grid2 { padding: 2px 2px 4px; opacity: 0; transform: translateY(-8px); transition: opacity .3s ease .08s, transform .3s ease .08s; }
+.rg-collapse.show .rg-grid2 { opacity: 1; transform: none; }
+
+@media (max-width: 600px) { .rg-grid2, .rg-grid2.rg-grid2--wide-left { grid-template-columns: 1fr; } .rg-pills { gap: 8px; } }
+
+/* ───────────── Halaman masuk ───────────── */
+.rg-card__ico--login { background: linear-gradient(135deg, #1d4ed8, #3b82f6); box-shadow: 0 14px 26px -14px #2563eb; }
+.rg-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rg-check { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: #475569; }
+.rg-check input { appearance: none; -webkit-appearance: none; display: grid; place-items: center; width: 19px; height: 19px; margin: 0; border-radius: 6px; border: 1.5px solid #cbd5e1; background: #f8faff; cursor: pointer; transition: all .15s; }
+.rg-check input::after { content: ''; width: 9px; height: 5px; margin-top: -2px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) scale(0); transition: transform .15s; }
+.rg-check input:checked { background: #2563eb; border-color: #2563eb; }
+.rg-check input:checked::after { transform: rotate(-45deg) scale(1); }
+.rg-check input:focus-visible { box-shadow: 0 0 0 4px rgba(37, 99, 235, .18); }
+.rg-link { font-size: 13.5px; font-weight: 800; color: #1d4ed8; text-decoration: none; }
+.rg-link:hover { text-decoration: underline; }
+.rg-join { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px dashed #dbe4f3; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: #64748b; text-align: center; }
+.rg-join a { font-weight: 800; color: #1d4ed8; text-decoration: none; }
+.rg-join a:hover { text-decoration: underline; }
+.rg-join .dot { margin: 0 6px; color: #cbd5e1; }
+
+/* ───────────── Formulir bertahap (stepper + panel pop) ───────────── */
+[hidden] { display: none !important; }
+.rg-stepper { --p: 0; position: relative; list-style: none; margin: 1.1rem 0 .2rem; padding: 0; display: flex; justify-content: space-between; counter-reset: none; }
+.rg-stepper::before, .rg-stepper::after { content: ''; position: absolute; top: 15px; height: 3px; border-radius: 3px; left: 15px; }
+.rg-stepper::before { right: 15px; background: #e2e8f0; }
+.rg-stepper::after { width: calc((100% - 30px) * var(--p)); background: linear-gradient(90deg, #2563eb, #22d3ee); transition: width .5s cubic-bezier(.22, .9, .3, 1); }
+.rg-stepper li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; color: #94a3b8; }
+.rg-stepper li b {
+    display: grid; place-items: center; width: 33px; height: 33px; border-radius: 50%; font-size: 13px; background: #fff; border: 2px solid #e2e8f0; color: #94a3b8;
+    transition: all .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+.rg-stepper li.is-active b { background: #2563eb; border-color: #2563eb; color: #fff; transform: scale(1.14); box-shadow: 0 0 0 6px rgba(37, 99, 235, .15); }
+.rg-stepper li.is-done b { background: #16a34a; border-color: #16a34a; color: #fff; }
+.rg-stepper li.is-active { color: #1d4ed8; }
+.rg-stepper li.is-done { color: #15803d; cursor: pointer; }
+.rg-stepper li:first-child { align-items: flex-start; } .rg-stepper li:last-child { align-items: flex-end; }
+.rg-stepper li:first-child span { margin-left: -4px; } .rg-stepper li:last-child span { margin-right: -4px; }
+
+.rg-pane { display: none; flex-direction: column; gap: 1rem; transform-origin: 50% 20%; }
+.rg-pane.is-active { display: flex; animation: rg-pop .5s cubic-bezier(.34, 1.4, .5, 1) both; }
+.rg-form > .rg-pane.is-active { animation-delay: 0s; }
+.rg-pane.is-active > * { animation: rg-pop-in .45s cubic-bezier(.34, 1.3, .5, 1) both; }
+.rg-pane.is-active > :nth-child(2) { animation-delay: .05s; } .rg-pane.is-active > :nth-child(3) { animation-delay: .1s; }
+.rg-pane.is-active > :nth-child(4) { animation-delay: .15s; } .rg-pane.is-active > :nth-child(5) { animation-delay: .2s; }
+@keyframes rg-pop { from { opacity: 0; transform: scale(.92) translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes rg-pop-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+.rg-pane.is-shake { animation: rg-shake .38s ease; }
+@keyframes rg-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+.rg-actions { display: flex; gap: 10px; }
+.rg-actions .rg-submit { flex: 1; margin-top: 0; }
+.rg-back {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 14px; cursor: pointer;
+    font: 800 14.5px 'Plus Jakarta Sans', system-ui, sans-serif; color: #475569; background: #fff; border: 1.5px solid #e2e8f0; transition: all .2s;
+}
+.rg-back:hover { border-color: #93c5fd; color: #1d4ed8; background: #f8faff; }
+@media (max-width: 480px) { .rg-pill > span { font-size: 12.5px; padding: 0 8px; gap: 6px; } .rg-stepper li span { display: none; } .rg-stepper li.is-active span { display: inline; } }
+@media (prefers-reduced-motion: reduce) { .rg-pane.is-active, .rg-pane.is-active > * { animation: none; } }
+
+/* ───────────── Transisi halaman ─────────────
+   Masuk: kartu formulir meluncur dari kiri ke kanan; isinya muncul berurutan. Keluar (klik Kembali/Masuk): meluncur balik ke kiri. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; animation-timing-function: ease; }
+
+@keyframes rg-in   { from { opacity: 0; transform: translateX(-64px); } to { opacity: 1; transform: none; } }
+@keyframes rg-out  { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-64px); } }
+@keyframes rg-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.rg-card { animation: rg-in .65s cubic-bezier(.22, .9, .3, 1) both; }
+.rg-card .rg-head, .rg-form > *, .rg-login { animation: rg-rise .5s ease both; }
+.rg-card .rg-head { animation-delay: .2s; }
+.rg-form > :nth-child(2) { animation-delay: .26s; }
+.rg-form > :nth-child(3) { animation-delay: .31s; }
+.rg-form > :nth-child(4) { animation-delay: .36s; }
+.rg-form > :nth-child(5) { animation-delay: .41s; }
+.rg-form > :nth-child(6) { animation-delay: .46s; }
+.rg-form > :nth-child(7) { animation-delay: .51s; }
+.rg-form > :nth-child(8) { animation-delay: .56s; }
+.rg-login { animation-delay: .6s; }
+.rg-brand > * { animation: rg-rise .6s ease both; }
+.rg-brand > :nth-child(2) { animation-delay: .1s; }
+.rg-brand > :nth-child(3) { animation-delay: .2s; }
+.rg-top { animation: rg-rise .5s ease both; }
+
+body.is-leaving .rg-card { animation: rg-out .4s cubic-bezier(.55, 0, .8, .4) forwards; pointer-events: none; }
+body.is-leaving .rg-brand > *, body.is-leaving .rg-top { opacity: .55; transition: opacity .4s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    .rg-card, .rg-card .rg-head, .rg-form > *, .rg-login, .rg-brand > *, .rg-top { animation: none !important; }
+    body.is-leaving .rg-card { animation: none !important; }
+}
