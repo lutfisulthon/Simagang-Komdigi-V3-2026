@@ -413,23 +413,36 @@
                                 <div class="md:col-span-2">
 
                                     <label class="form-label">
-                                        Alamat Industri
+                                        Alamat Industri <span class="text-red-500">*</span>
                                     </label>
 
-                                    <textarea name="alamat_industri"
+                                    <textarea name="alamat_industri" required
                                               class="form-input">{{ old('alamat_industri', $industri->alamat_industri ?? '') }}</textarea>
 
                                 </div>
 
                                 <div>
                                     <label class="form-label">
-                                        Kota / Kabupaten
+                                        Kota / Kabupaten <span class="text-red-500">*</span>
                                     </label>
 
                                     <input type="text"
-                                           name="kota_kabupaten"
+                                           name="kota_kabupaten" required
                                            value="{{ old('kota_kabupaten', $industri->kota_kabupaten ?? '') }}"
                                            class="form-input">
+                                </div>
+
+                                <div>
+                                    <label class="form-label">
+                                        Zona Waktu Kantor <span class="text-red-500">*</span>
+                                    </label>
+                                    @php($zonaKantor = old('zona_waktu', \App\Models\Tenant::where('industri_id', $industri->id ?? 0)->value('zona_waktu') ?? 'Asia/Makassar'))
+                                    <select name="zona_waktu" required class="form-input">
+                                        @foreach(\App\Models\Tenant::ZONA_WAKTU as $tz => $label)
+                                            <option value="{{ $tz }}" @selected($zonaKantor === $tz)>{{ $label }} ({{ $tz }})</option>
+                                        @endforeach
+                                    </select>
+                                    <p class="text-xs text-slate-500 mt-1">Dipakai untuk jam absensi peserta di kantor Anda.</p>
                                 </div>
 
                             </div>

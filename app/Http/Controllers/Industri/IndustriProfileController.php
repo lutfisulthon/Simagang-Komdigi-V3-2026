@@ -93,12 +93,12 @@ class IndustriProfileController extends Controller
             ],
 
             'alamat_industri' => [
-                'nullable',
+                'required',
                 'string'
             ],
 
             'kota_kabupaten' => [
-                'nullable',
+                'required',
                 'string',
                 'max:255'
             ],
@@ -172,7 +172,11 @@ class IndustriProfileController extends Controller
         );
 
         // Setiap kantor industri adalah tenant sendiri (dibuat saat profil pertama kali diisi).
-        Tenant::untukIndustri($profil);
+        $request->validate(['zona_waktu' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Tenant::ZONA_WAKTU))]]);
+        $tenant = Tenant::untukIndustri($profil);
+        if ($request->filled('zona_waktu')) {
+            $tenant->update(['zona_waktu' => $request->input('zona_waktu')]);
+        }
 
         return redirect()
             ->route('industri.dashboard')

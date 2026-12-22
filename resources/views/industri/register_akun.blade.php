@@ -49,8 +49,8 @@
                     </div>
                     <div>
                         <div class="hero-eyebrow">Industri Dashboard</div>
-                        <div class="hero-title">Daftar Industri</div>
-                        <div class="hero-sub">Tambahkan industri baru untuk keperluan magang dan kerjasama dengan Komdigi.</div>
+                        <div class="hero-title">Daftar Kantor/Industri</div>
+                        <div class="hero-sub">Daftarkan kantor Anda untuk menyelenggarakan dan mengelola magang di SIMAGANG.</div>
                     </div>
                 </div>
                 <a href="{{ route('login') }}" class="btn-login-hero">
@@ -74,7 +74,15 @@
                     <div class="step-dot" id="sd2">2</div>
                     <div class="step-text">
                         <div class="step-num">Langkah 2</div>
-                        <div class="step-lbl" id="sl2">Keamanan</div>
+                        <div class="step-lbl" id="sl2">Data kantor</div>
+                    </div>
+                    <div class="step-line" id="line2"></div>
+                </div>
+                <div class="step-item">
+                    <div class="step-dot" id="sd3">3</div>
+                    <div class="step-text">
+                        <div class="step-num">Langkah 3</div>
+                        <div class="step-lbl" id="sl3">Keamanan</div>
                     </div>
                 </div>
             </div>
@@ -89,15 +97,15 @@
                 <div class="section-header" onclick="toggleSection('s1')">
                     <div class="section-icon blue"><i class="fas fa-user-tie"></i></div>
                     <div>
-                        <h2>Informasi Akun Industri</h2>
-                        <p>Lengkapi profil dan data akun perusahaan Anda</p>
+                        <h2>Informasi Akun</h2>
+                        <p>Penanggung jawab yang akan login mengelola kantor</p>
                     </div>
                     <i class="fas fa-chevron-down chevron open" id="s1-chev"></i>
                 </div>
                 <div class="section-body" id="s1-body">
 
                     <div class="field">
-                        <label class="field-label">Nama <span class="req">*</span></label>
+                        <label class="field-label">Nama Penanggung Jawab <span class="req">*</span></label>
                         <div class="input-wrap has-icon">
                             <i class="fas fa-user input-icon"></i>
                             <input type="text" name="nama_admin" id="f_nama"
@@ -127,7 +135,140 @@
                 </div>
             </div>
 
-            {{-- ── Section 2: Keamanan ── --}}
+            {{-- ── Section 2: Data Kantor ── --}}
+            <div class="section-card">
+                <div class="section-header" onclick="toggleSection('s3')">
+                    <div class="section-icon blue"><i class="fas fa-building"></i></div>
+                    <div>
+                        <h2>Data Kantor</h2>
+                        <p>Identitas kantor/industri yang menyelenggarakan magang</p>
+                    </div>
+                    <i class="fas fa-chevron-down chevron open" id="s3-chev"></i>
+                </div>
+                <div class="section-body" id="s3-body">
+
+                        <div class="field" style="grid-column: 1 / -1;">
+                            <label class="field-label">Nama Kantor/Industri <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-building input-icon"></i>
+                                <input type="text" name="nama_industri" id="f_nama_industri" value="{{ old('nama_industri') }}"
+                                    placeholder="cth. PT Digital Nusantara" class="field-input" required oninput="liveProgress()">
+                            </div>
+                            @error('nama_industri')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                    <div class="grid-2">
+                        <div class="field">
+                            <label class="field-label">Jenis Lembaga <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-landmark input-icon"></i>
+                                <select name="jenis_lembaga" id="f_jenis_lembaga" class="field-input" required onchange="liveProgress()">
+                                    <option value="">Pilih jenis lembaga</option>
+                                    <option value="pemerintah" @selected(old('jenis_lembaga') === 'pemerintah')>Lembaga Pemerintah</option>
+                                    <option value="swasta" @selected(old('jenis_lembaga') === 'swasta')>Lembaga Swasta/Industri</option>
+                                </select>
+                            </div>
+                            @error('jenis_lembaga')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Bidang <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-briefcase input-icon"></i>
+                                <input type="text" name="bidang_industri" id="f_bidang_industri" value="{{ old('bidang_industri') }}"
+                                    placeholder="cth. Teknologi Informasi" class="field-input" required oninput="liveProgress()">
+                            </div>
+                            @error('bidang_industri')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                        <div class="field" style="grid-column: 1 / -1;">
+                            <label class="field-label">Alamat Kantor <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-location-dot input-icon"></i>
+                                <input type="text" name="alamat_industri" id="f_alamat_industri" value="{{ old('alamat_industri') }}"
+                                    placeholder="cth. Jl. Merdeka No. 10" class="field-input" required oninput="liveProgress()">
+                            </div>
+                            @error('alamat_industri')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                    <div class="grid-2">
+                        <div class="field">
+                            <label class="field-label">Kota/Kabupaten <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-city input-icon"></i>
+                                <input type="text" name="kota_kabupaten" id="f_kota_kabupaten" value="{{ old('kota_kabupaten') }}"
+                                    placeholder="cth. Kota Makassar" class="field-input" required oninput="liveProgress()">
+                            </div>
+                            @error('kota_kabupaten')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Zona Waktu <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-clock input-icon"></i>
+                                <select name="zona_waktu" id="f_zona_waktu" class="field-input" required onchange="liveProgress()">
+                                    @foreach(\App\Models\Tenant::ZONA_WAKTU as $tz => $label)
+                                        <option value="{{ $tz }}" @selected(old('zona_waktu', 'Asia/Makassar') === $tz)>{{ $label }} ({{ $tz }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('zona_waktu')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Email Kantor <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-envelope input-icon"></i>
+                                <input type="email" name="email_industri" id="f_email_industri" value="{{ old('email_industri') }}"
+                                    placeholder="info@perusahaan.com" class="field-input" required oninput="liveProgress()">
+                            </div>
+                            @error('email_industri')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Telepon Kantor <span class="req">*</span></label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-phone input-icon"></i>
+                                <input type="tel" name="nomor_telepon_industri" id="f_nomor_telepon_industri" value="{{ old('nomor_telepon_industri') }}"
+                                    placeholder="cth. 0411-123456" class="field-input" required oninput="liveProgress()">
+                            </div>
+                            @error('nomor_telepon_industri')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="field">
+                            <label class="field-label">NIB</label>
+                            <div class="input-wrap has-icon">
+                                <i class="fas fa-id-card input-icon"></i>
+                                <input type="text" name="nib" id="f_nib" value="{{ old('nib') }}"
+                                    placeholder="Nomor Induk Berusaha (opsional)" class="field-input" oninput="liveProgress()">
+                            </div>
+                            @error('nib')
+                                <div class="field-error"><i class="fas fa-triangle-exclamation"></i>{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="info-hint">
+                        <i class="fas fa-circle-info"></i>
+                        Zona waktu dipakai untuk jam absensi peserta di kantor Anda. Data kantor bisa diubah lagi lewat menu Profil setelah login.
+                    </div>
+
+                </div>
+            </div>
+
+            {{-- ── Section 3: Keamanan ── --}}
             <div class="section-card">
                 <div class="section-header" onclick="toggleSection('s2')">
                     <div class="section-icon violet"><i class="fas fa-shield-halved"></i></div>
@@ -249,11 +390,15 @@
     function liveProgress() {
         const s1ok = document.getElementById('f_nama').value.trim()
                   && document.getElementById('f_email').value.trim();
-        const s2ok = document.getElementById('f_password').value.length >= 8;
+        const s2ok = ['nama_industri', 'jenis_lembaga', 'bidang_industri', 'alamat_industri', 'kota_kabupaten', 'email_industri', 'nomor_telepon_industri']
+            .every(id => document.getElementById('f_' + id).value.trim());
+        const s3ok = document.getElementById('f_password').value.length >= 8;
         setStep(1, !!s1ok);
         setStep(2, !!s2ok);
+        setStep(3, !!s3ok);
         if (!s1ok) activate(1);
         else if (!s2ok) activate(2);
+        else if (!s3ok) activate(3);
     }
 
     function setStep(n, done) {
@@ -268,7 +413,7 @@
         } else {
             dot.textContent = n;
         }
-        if (n < 2) {
+        if (n < 3) {
             document.getElementById('line' + n).classList.toggle('done', done);
         }
     }
