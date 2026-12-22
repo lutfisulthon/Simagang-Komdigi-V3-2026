@@ -7,7 +7,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Balai/kantor yang memakai SIMAGANG (multi-tenant).
+ * Kantor yang memakai SIMAGANG (multi-tenant).
+ *
+ * - Tenant pusat: BBLSDM Komdigi Makassar, pengelola platform. Hanya di sini ada admin
+ *   (super_admin, admin_full, admin_*), dan admin itu melihat data semua kantor.
+ * - Tenant lain: kantor yang mendaftar sendiri sebagai akun INDUSTRI dari landing page.
+ *   Akun industri itulah admin kantornya; tenant dibuat otomatis lewat untukIndustri().
  */
 class Tenant extends Model
 {
@@ -20,9 +25,16 @@ class Tenant extends Model
         'Asia/Jayapura' => 'WIT',
     ];
 
+    /** Kode tenant pusat (pengelola platform). */
+    public const KODE_PUSAT = 'bblsdm-makassar';
+
+    /** Role pengelola platform: hanya ada di tenant pusat dan tidak dibatasi penyaring tenant. */
+    public const ROLE_PLATFORM = ['super_admin', 'admin_full', 'admin_user_manager', 'admin_data_manager'];
+
     protected $fillable = [
         'nama_tenant',
         'kode',
+        'industri_id',
         'logo',
         'alamat',
         'kota_kabupaten',
@@ -58,6 +70,83 @@ class Tenant extends Model
         return auth()->check() ? auth()->user()->tenant_id : null;
     }
 
+    /**
+     * ID tenant yang dipakai PENYARING data (TenantScope).
+     * NULL (tidak disaring) untuk admin platform, akun global, dan tanpa login.
+     * Beda dengan currentId(): admin platform tetap punya tenant (pusat) saat membuat data.
+     */
+    public static function scopeId(): ?int
+    {
+        if (static::$forcedId !== null) {
+            return static::$forcedId;
+        }
+
+        $user = auth()->user();
+
+        if (! $user || $user->hasAnyRole(self::ROLE_PLATFORM)) {
+            return null;
+        }
+
+        return $user->tenant_id;
+    }
+
+    /** Tenant pusat (BBLSDM). */
+    public static function pusat(): ?self
+    {
+        return static::where('kode', self::KODE_PUSAT)->first();
+    }
+
+    /**
+     * Tenant milik sebuah kantor industri; dibuat bila belum ada.
+     * Akun industri dan data industrinya ikut dipindah ke tenant itu.
+     */
+    public static function untukIndustri(Industri $industri): self
+    {
+        $tenant = static::where('industri_id', $industri->id)->first();
+        $profil = [
+            'nama_tenant'    => $industri->nama_industri,
+            'logo'           => $industri->logo_industri,
+            'alamat'         => $industri->alamat_industri,
+            'kota_kabupaten' => $industri->kota_kabupaten,
+            'email'          => $industri->email_industri,
+            'nomor_telepon'  => $industri->nomor_telepon_industri,
+        ];
+
+        if ($tenant) {
+            // Profil kantor diubah: samakan identitas tenant (kecuali tenant pusat).
+            if ($tenant->kode !== self::KODE_PUSAT) {
+                $tenant->update($profil);
+            }
+        } else {
+            $dasar = 'industri-' . (\Illuminate\Support\Str::slug($industri->nama_industri) ?: $industri->id);
+            $kode = $dasar;
+            for ($i = 2; static::where('kode', $kode)->exists(); $i++) {
+                $kode = $dasar . '-' . $i;
+            }
+
+            $tenant = static::create($profil + ['kode' => $kode, 'industri_id' => $industri->id]);
+        }
+
+        if ($industri->tenant_id !== $tenant->id) {
+            $industri->tenant_id = $tenant->id;
+            $industri->saveQuietly();
+        }
+
+        if ($industri->user_id) {
+            User::whereKey($industri->user_id)->update(['tenant_id' => $tenant->id]);
+        }
+
+        return $tenant;
+    }
+
+    /** Tenant yang sedang aktif (lihat currentId()), atau null. */
+    public static function current(): ?self
+    {
+        $id = static::currentId();
+
+        return $id === null ? null : static::find($id);
+    }
+
     /** Jalankan $callback seolah-olah berada di tenant $tenantId, lalu kembalikan seperti semula. */
     public static function runAs(Tenant|int $tenant, callable $callback): mixed
     {
@@ -74,6 +163,12 @@ class Tenant extends Model
     public function scopeAktif(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /** Data industri yang mewakili kantor ini sebagai penyelenggara lowongan. */
+    public function industri()
+    {
+        return $this->belongsTo(Industri::class);
     }
 
     // ── Relasi: data milik tenant ini ──

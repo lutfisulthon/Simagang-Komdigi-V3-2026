@@ -95,7 +95,7 @@ Route::get('/', function () {
         $totalPesertaAktif = ($totalPesertaAktif -  10) . '+';
     } 
 
-    $lowongans = \App\Models\Lowongan::with('industri')
+    $lowongans = \App\Models\Lowongan::semuaBalai()
         ->where('status_verifikasi', 'disetujui')
         ->where('status', 'dibuka')
         ->latest()
@@ -253,17 +253,17 @@ Route::get('/aktivitas/{activityPost:slug}', function (ActivityPost $activityPos
 
 Route::get('/daftar-lowongan', function () {
 
-    $lowongans = \App\Models\Lowongan::with('industri')
+    $lowongans = \App\Models\Lowongan::semuaBalai()
         ->where('status_verifikasi', 'disetujui')
         ->where('status', 'dibuka')
         ->latest()
         ->paginate(10);
 
-    $totalLowongan = \App\Models\Lowongan::count();
+    $totalLowongan = \App\Models\Lowongan::semuaBalai()->count();
 
-    $perusahaans = \App\Models\Industri::orderBy('nama_industri')->get();
+    $perusahaans = \App\Models\Industri::withoutGlobalScope(\App\Models\Scopes\TenantScope::class)->orderBy('nama_industri')->get();
 
-    $divisis = \App\Models\Lowongan::select('divisi')
+    $divisis = \App\Models\Lowongan::semuaBalai()->select('divisi')
         ->distinct()
         ->whereNotNull('divisi')
         ->pluck('divisi');

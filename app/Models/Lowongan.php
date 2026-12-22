@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Lowongan extends Model
 {
-    use \App\Models\Concerns\BelongsToTenant;
+    use \App\Models\Concerns\BelongsToTenant, \App\Models\Concerns\TenantScoped;
 
     /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
     public function tenantParents(): array
@@ -28,6 +28,16 @@ class Lowongan extends Model
         'status',
         'status_verifikasi',
     ];
+
+    /**
+     * Halaman publik menampilkan lowongan semua balai, juga saat pengunjung sedang login
+     * sebagai pengguna salah satu balai: lepas penyaring tenant, termasuk untuk data industrinya.
+     */
+    public function scopeSemuaBalai($query)
+    {
+        return $query->withoutGlobalScope(\App\Models\Scopes\TenantScope::class)
+            ->with(['industri' => fn ($q) => $q->withoutGlobalScope(\App\Models\Scopes\TenantScope::class)]);
+    }
 
     public function industri()
     {

@@ -43,6 +43,11 @@ trait BelongsToTenant
 
     protected function resolveTenantId(): ?int
     {
+        return $this->tenantIdFromParentOrCurrent();
+    }
+
+    protected function tenantIdFromParentOrCurrent(): ?int
+    {
         foreach ($this->tenantParents() as $relation) {
             $tenantId = $this->tenantIdFromParent($relation);
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Industri;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 use App\Models\Institusi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -46,6 +47,8 @@ class DaftarAkunController extends Controller
             'password' => Hash::make($validated['password']),
             'role' => 'industri',
         ]);
+        // Akses halaman industri dicek lewat role Spatie, bukan kolom users.role.
+        $user->assignRole(Role::findOrCreate('industri', 'web'));
 
         return redirect()->route('login')
             ->with('success', 'Data industri berhasil ditambahkan');

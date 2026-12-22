@@ -21,6 +21,16 @@ class User extends Authenticatable
         return [];
     }
 
+    /** Akun global (super admin, kampus/sekolah) tidak pernah diberi tenant. */
+    protected function resolveTenantId(): ?int
+    {
+        if (in_array($this->getAttributes()['role'] ?? null, ['super_admin', 'institusi'], true)) {
+            return null;
+        }
+
+        return $this->tenantIdFromParentOrCurrent();
+    }
+
     use HasApiTokens, HasRoles, HasPermissions, HasFactory, Notifiable;
 
     /**

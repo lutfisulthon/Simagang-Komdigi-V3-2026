@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Industri;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Industri;
+use App\Models\Tenant;
 use Illuminate\Support\Facades\Storage;
 
 class IndustriProfileController extends Controller
@@ -142,7 +143,7 @@ class IndustriProfileController extends Controller
         /**
          * Create atau update profile
          */
-        Industri::updateOrCreate(
+        $profil = Industri::updateOrCreate(
             [
                 'user_id' => $user->id
             ],
@@ -169,6 +170,9 @@ class IndustriProfileController extends Controller
                 'status' => $industri->status ?? 'pending',
             ]
         );
+
+        // Setiap kantor industri adalah tenant sendiri (dibuat saat profil pertama kali diisi).
+        Tenant::untukIndustri($profil);
 
         return redirect()
             ->route('industri.dashboard')

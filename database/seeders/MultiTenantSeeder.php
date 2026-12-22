@@ -8,10 +8,8 @@ use App\Models\Institusi;
 use App\Models\Intern;
 use App\Models\Logbook;
 use App\Models\Lowongan;
-use App\Models\Mentor;
 use App\Models\Pengajuan;
 use App\Models\PengajuanDetail;
-use App\Models\Team;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -24,16 +22,17 @@ use Illuminate\Support\Facades\Hash;
  *
  *   php artisan db:seed --class=MultiTenantSeeder
  *
+ * Model: BBLSDM = tenant pusat (pengelola platform, satu-satunya tempat admin_full).
+ * Kantor lain = akun INDUSTRI; tiap kantor menjadi tenant sendiri lewat Tenant::untukIndustri().
+ *
  * Isi:
- *   - 3 tenant: BBLSDM Makassar (WITA, data yang sudah ada), Balai Uji Jakarta (WIB),
- *     Balai Uji Jayapura (WIT).
- *   - Tiap balai uji: 1 admin, 2 tim, 2 mentor, 4 peserta (workspace dibuat otomatis
- *     oleh WorkspaceProvisioner), absensi & logbook 5 hari kerja terakhir, 1 lowongan per tim.
- *   - 2 akun institusi global (kampus & sekolah) yang mengajukan magang ke kedua balai uji.
+ *   - 2 kantor uji: Kantor Uji Jakarta (WIB) dan Kantor Uji Jayapura (WIT). Tiap kantor:
+ *     1 akun industri, 2 lowongan, 1 pengajuan dari kampus yang sudah diterima,
+ *     2 peserta beserta absensi & logbook 5 hari kerja terakhir.
+ *   - 2 akun institusi global (kampus & sekolah).
  *   - Data lama tanpa tenant_id (mis. dari DatabaseSeeder di database baru) dirapikan ke BBLSDM.
  *
- * Aman dijalankan ulang: semua data dicari dulu lewat email / nama sebelum dibuat.
- * Semua akun berpassword "password123".
+ * Aman dijalankan ulang. Semua akun berpassword "password123".
  */
 class MultiTenantSeeder extends Seeder
 {
@@ -41,35 +40,31 @@ class MultiTenantSeeder extends Seeder
 
     private const GLOBAL_ROLES = ['super_admin', 'institusi'];
 
-    private const BALAI_UJI = [
+    private const KANTOR_UJI = [
         [
-            'kode' => 'uji-jakarta',
-            'nama_tenant' => 'Balai Uji Jakarta',
-            'kota' => 'Jakarta',
+            'slug' => 'jakarta',
+            'nama' => 'Kantor Uji Jakarta',
             'kota_kabupaten' => 'Kota Jakarta Pusat',
             'alamat' => 'Jl. Uji Coba No. 1, Jakarta Pusat (data uji)',
             'zona_waktu' => 'Asia/Jakarta',
-            'peserta' => ['Andi Pratama', 'Bella Kusuma', 'Citra Lestari', 'Dimas Saputra'],
-            'mentor' => ['Eko Wibowo', 'Fitri Handayani'],
+            'peserta' => [['Andi Pratama', 'L'], ['Bella Kusuma', 'P']],
         ],
         [
-            'kode' => 'uji-jayapura',
-            'nama_tenant' => 'Balai Uji Jayapura',
-            'kota' => 'Jayapura',
+            'slug' => 'jayapura',
+            'nama' => 'Kantor Uji Jayapura',
             'kota_kabupaten' => 'Kota Jayapura',
             'alamat' => 'Jl. Uji Coba No. 2, Jayapura (data uji)',
             'zona_waktu' => 'Asia/Jayapura',
-            'peserta' => ['Gita Wonda', 'Hendra Kogoya', 'Intan Rumbiak', 'Joko Mandowen'],
-            'mentor' => ['Kristian Yoku', 'Lusi Ayomi'],
+            'peserta' => [['Gita Wonda', 'P'], ['Hendra Kogoya', 'L']],
         ],
     ];
 
-    /** @var array<int, array{0:string,1:string,2:string}> baris tabel ringkasan akun */
+    /** @var array<int, array{0:string,1:string,2:string}> */
     private array $akun = [];
 
     public function run(): void
     {
-        // Seeder tidak perlu broadcast realtime (pesan sambutan workspace); hindari galat bila Reverb mati.
+        // Seeder tidak perlu broadcast realtime; hindari galat bila Reverb mati.
         config(['broadcasting.default' => 'null']);
 
         $bblsdm = $this->tenantBblsdm();
@@ -77,32 +72,20 @@ class MultiTenantSeeder extends Seeder
 
         $institusi = $this->institusiGlobal();
 
-        foreach (self::BALAI_UJI as $data) {
-            $tenant = Tenant::updateOrCreate(['kode' => $data['kode']], [
-                'nama_tenant' => $data['nama_tenant'],
-                'alamat' => $data['alamat'],
-                'kota_kabupaten' => $data['kota_kabupaten'],
-                'email' => $data['kode'] . '@simagang.test',
-                'zona_waktu' => $data['zona_waktu'],
-                'is_active' => true,
-            ]);
-
-            $lowongans = Tenant::runAs($tenant, fn () => $this->isiBalai($tenant, $data));
-
-            // Pengajuan dibuat oleh akun kampus (global); tenant-nya ikut lowongan yang dituju.
-            $this->pengajuan($institusi['kampus'], $lowongans[0], $data['kota']);
+        foreach (self::KANTOR_UJI as $data) {
+            $this->kantor($data, $institusi['kampus']);
         }
 
         $this->command?->info('Tenant: ' . Tenant::orderBy('id')->get()
             ->map(fn ($t) => "{$t->nama_tenant} ({$t->label_zona_waktu})")->implode(', '));
         $this->command?->table(['Akun', 'Email', 'Tenant'], $this->akun);
         $this->command?->info('Password semua akun: ' . self::PASSWORD
-            . '. Akun BBLSDM yang sudah ada (mis. admin@simagang.com) dipakai untuk tenant BBLSDM.');
+            . '. Admin BBLSDM memakai akun yang sudah ada (mis. admin@simagang.com).');
     }
 
     private function tenantBblsdm(): Tenant
     {
-        return Tenant::firstOrCreate(['kode' => 'bblsdm-makassar'], [
+        return Tenant::firstOrCreate(['kode' => Tenant::KODE_PUSAT], [
             'nama_tenant' => 'BBLSDM Komdigi Makassar',
             'logo' => 'vendor/logo_komdigi.png',
             'alamat' => 'Jl. Prof. Dr. Abdurrahman Basalamah II No.25',
@@ -147,6 +130,13 @@ class MultiTenantSeeder extends Seeder
                 ->update(["{$table}.tenant_id" => DB::raw("{$parent}.tenant_id")]);
             DB::table($table)->whereNull('tenant_id')->update(['tenant_id' => $bblsdm->id]);
         }
+
+        // Industri BBLSDM = industri pusat (penyelenggara lowongan internal BBLSDM).
+        if (! $bblsdm->industri_id) {
+            $industriId = DB::table('industris')->where('tenant_id', $bblsdm->id)
+                ->where('nama_industri', $bblsdm->nama_tenant)->value('id');
+            $bblsdm->update(['industri_id' => $industriId]);
+        }
     }
 
     /** @return array{kampus: Institusi, sekolah: Institusi} */
@@ -154,7 +144,6 @@ class MultiTenantSeeder extends Seeder
     {
         $buat = function (string $email, string $nama, string $jenis, string $noHp) {
             $user = $this->user($email, "Admin {$nama}", 'institusi');
-
             $this->akun[] = ['Institusi (global)', $email, '-'];
 
             return Institusi::updateOrCreate(['user_id' => $user->id], [
@@ -171,87 +160,94 @@ class MultiTenantSeeder extends Seeder
         ];
     }
 
-    /** Dijalankan di dalam Tenant::runAs($tenant). @return array<int, Lowongan> */
-    private function isiBalai(Tenant $tenant, array $data): array
+    /** Satu kantor uji, mengikuti alur asli: daftar akun industri, isi profil, buka lowongan, terima pengajuan. */
+    private function kantor(array $data, Institusi $kampus): void
     {
-        $kota = $data['kota'];
-        $slug = strtolower($kota);
+        $slug = $data['slug'];
+        $email = "industri.{$slug}@simagang.test";
 
-        $admin = $this->user("admin.{$slug}@simagang.test", "Admin {$data['nama_tenant']}", 'admin_full');
-        $this->akun[] = ['Admin balai', $admin->email, $tenant->nama_tenant];
+        // 1. Akun industri (seperti daftar dari landing page): belum punya tenant.
+        $user = $this->user($email, "Admin {$data['nama']}", 'industri');
 
-        // Balai sebagai "industri" penyelenggara lowongan, sama seperti BBLSDM.
-        $industri = Industri::updateOrCreate(['user_id' => $admin->id, 'nama_industri' => $data['nama_tenant']], [
+        // 2. Profil kantor -> tenant sendiri.
+        $industri = Industri::withoutGlobalScopes()->updateOrCreate(['user_id' => $user->id], [
+            'nama_industri' => $data['nama'],
             'bidang_industri' => 'Pemerintahan',
             'jenis_lembaga' => 'Instansi Pemerintah',
             'alamat_industri' => $data['alamat'],
             'kota_kabupaten' => $data['kota_kabupaten'],
-            'email_industri' => $tenant->email,
+            'email_industri' => $email,
             'nomor_telepon_industri' => '0000-000000',
             'status' => 'disetujui',
             'is_active' => true,
         ]);
+        $tenant = Tenant::untukIndustri($industri);
+        $tenant->update(['zona_waktu' => $data['zona_waktu']]);
+        $this->akun[] = ['Industri (admin kantor)', $email, $tenant->nama_tenant];
 
-        $lowongans = [];
+        Tenant::runAs($tenant, function () use ($data, $slug, $industri, $kampus, $tenant) {
+            // 3. Lowongan (sudah diverifikasi BBLSDM).
+            $lowongans = [];
+            foreach ([['Magang Pengembang Web', 'Pengembang Web'], ['Magang Konten Kreatif', 'Konten Kreatif']] as [$judul, $posisi]) {
+                $lowongans[] = Lowongan::withoutGlobalScopes()->updateOrCreate(
+                    ['industri_id' => $industri->id, 'judul_lowongan' => "{$judul} – {$data['nama']}"],
+                    [
+                        'posisi_magang' => $posisi,
+                        'divisi' => $posisi,
+                        'deskripsi_pekerjaan' => "Membantu kegiatan {$posisi} di {$data['nama']} (data uji).",
+                        'requirements' => 'Mahasiswa/siswa aktif; bersedia hadir di kantor.',
+                        'kuota_peserta' => 4,
+                        'durasi_magang' => 3,
+                        'status' => 'dibuka',
+                        'status_verifikasi' => 'disetujui',
+                    ]
+                );
+            }
 
-        foreach (["Tim Aplikasi {$kota}", "Tim Media {$kota}"] as $t => $namaTim) {
-            $team = Team::firstOrCreate(['name' => $namaTim]);
+            // 4. Pengajuan dari kampus ke lowongan pertama, sudah diterima kantor.
+            $pengajuan = Pengajuan::firstOrCreate(
+                ['institusi_id' => $kampus->id, 'lowongan_id' => $lowongans[0]->id],
+                [
+                    'surat_path' => 'pengajuan/contoh-surat-uji.pdf',
+                    'status' => 'approved',
+                    'no_surat' => 'UJI/' . strtoupper($slug) . '/2026',
+                    'start_date' => now()->subDays(30)->toDateString(),
+                    'end_date' => now()->addDays(60)->toDateString(),
+                    'keperluan' => 'Praktik Kerja Lapangan',
+                ]
+            );
 
-            $mentorNama = $data['mentor'][$t];
-            $mentorEmail = 'mentor' . ($t + 1) . ".{$slug}@simagang.test";
-            $mentorUser = $this->user($mentorEmail, $mentorNama, 'mentor');
-            $mentor = Mentor::updateOrCreate(['email' => $mentorEmail], [
-                'name' => $mentorNama,
-                'position' => 'Pembimbing ' . $namaTim,
-                'is_active' => true,
-                'user_id' => $mentorUser->id,
-                'team_id' => $team->id,
-            ]);
-            $this->akun[] = ['Mentor', $mentorEmail, $tenant->nama_tenant];
+            // 5. Calon dari pengajuan itu menjadi peserta.
+            foreach ($data['peserta'] as $i => [$nama, $jk]) {
+                $no = $i + 1;
+                $emailPeserta = "intern{$no}.{$slug}@simagang.test";
 
-            foreach (array_slice($data['peserta'], $t * 2, 2) as $i => $nama) {
-                $no = $t * 2 + $i + 1;
-                $email = "intern{$no}.{$slug}@simagang.test";
-                $user = $this->user($email, $nama, 'intern');
+                $detail = PengajuanDetail::firstOrCreate(
+                    ['pengajuan_id' => $pengajuan->id, 'email' => $emailPeserta],
+                    ['nama' => $nama, 'jenis_kelamin' => $jk, 'jurusan' => 'Teknik Informatika']
+                );
 
-                $intern = Intern::updateOrCreate(['user_id' => $user->id], [
+                $userPeserta = $this->user($emailPeserta, $nama, 'intern');
+                $intern = Intern::updateOrCreate(['user_id' => $userPeserta->id], [
+                    'pengajuan_detail_id' => $detail->id,
                     'name' => $nama,
-                    'gender' => $no % 2 ? 'Laki-laki' : 'Perempuan',
-                    'education_level' => $no === 4 ? 'SMA/SMK' : 'S1/D4',
-                    'major' => $t === 0 ? 'Teknik Informatika' : 'Ilmu Komunikasi',
-                    'institution' => $no === 4 ? 'SMK Uji Digital' : 'Universitas Uji Nusantara',
-                    'mentor_id' => $mentor->id,
-                    'team_id' => $team->id,
+                    'gender' => $jk === 'L' ? 'Laki-laki' : 'Perempuan',
+                    'education_level' => 'S1/D4',
+                    'major' => 'Teknik Informatika',
+                    'institution' => $kampus->nama_institusi,
                     'start_date' => now()->subDays(30)->toDateString(),
                     'end_date' => now()->addDays(60)->toDateString(),
                     'is_active' => true,
                 ]);
-                $this->akun[] = ['Peserta', $email, $tenant->nama_tenant];
+                $this->akun[] = ['Peserta', $emailPeserta, $tenant->nama_tenant];
 
-                $this->absensiDanLogbook($intern, $tenant, $namaTim);
+                $this->absensiDanLogbook($intern, $tenant);
             }
-
-            $lowongans[] = Lowongan::updateOrCreate(
-                ['team_id' => $team->id, 'judul_lowongan' => ($t === 0 ? 'Magang Pengembang Web' : 'Magang Konten Kreatif') . " {$kota}"],
-                [
-                    'industri_id' => $industri->id,
-                    'posisi_magang' => $t === 0 ? 'Pengembang Web' : 'Konten Kreatif',
-                    'divisi' => $namaTim,
-                    'deskripsi_pekerjaan' => "Membantu kegiatan {$namaTim} di {$data['nama_tenant']} (data uji).",
-                    'requirements' => 'Mahasiswa/siswa aktif; bersedia hadir di kantor.',
-                    'kuota_peserta' => 4,
-                    'durasi_magang' => 3,
-                    'status' => 'dibuka',
-                    'status_verifikasi' => 'disetujui',
-                ]
-            );
-        }
-
-        return $lowongans;
+        });
     }
 
-    /** Absensi & logbook 5 hari kerja terakhir, dihitung dengan zona waktu balai. */
-    private function absensiDanLogbook(Intern $intern, Tenant $tenant, string $namaTim): void
+    /** Absensi & logbook 5 hari kerja terakhir, dihitung dengan zona waktu kantor. */
+    private function absensiDanLogbook(Intern $intern, Tenant $tenant): void
     {
         $hari = Carbon::now($tenant->zona_waktu)->startOfDay();
         $status = ['hadir', 'hadir', 'izin', 'hadir', 'hadir'];
@@ -272,34 +268,12 @@ class MultiTenantSeeder extends Seeder
 
             if ($s === 'hadir') {
                 Logbook::updateOrCreate(['intern_id' => $intern->id, 'date' => $hari->toDateString()], [
-                    'activity' => "Mengerjakan tugas {$namaTim} hari ke-" . (5 - $n) . ' (data uji).',
+                    'activity' => 'Kegiatan magang hari ke-' . (5 - $n) . ' (data uji).',
                     'approval_status' => 'pending',
                 ]);
             }
 
             $n++;
-        }
-    }
-
-    private function pengajuan(Institusi $institusi, Lowongan $lowongan, string $kota): void
-    {
-        $pengajuan = Pengajuan::firstOrCreate(
-            ['institusi_id' => $institusi->id, 'lowongan_id' => $lowongan->id],
-            [
-                'surat_path' => 'pengajuan/contoh-surat-uji.pdf',
-                'status' => 'pending',
-                'no_surat' => 'UJI/' . strtoupper($kota) . '/2026',
-                'start_date' => now()->addDays(14)->toDateString(),
-                'end_date' => now()->addDays(104)->toDateString(),
-                'keperluan' => 'Praktik Kerja Lapangan',
-            ]
-        );
-
-        foreach ([['Mahasiswa Uji Satu', 'L'], ['Mahasiswa Uji Dua', 'P']] as $k => [$nama, $jk]) {
-            PengajuanDetail::firstOrCreate(
-                ['pengajuan_id' => $pengajuan->id, 'nama' => "{$nama} {$kota}"],
-                ['email' => 'mhs' . ($k + 1) . '.' . strtolower($kota) . '@uji.test', 'jenis_kelamin' => $jk, 'jurusan' => 'Teknik Informatika']
-            );
         }
     }
 
