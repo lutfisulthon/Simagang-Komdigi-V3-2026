@@ -1,4 +1,10 @@
 /* Masukan Tailwind. Hasil build: public/css/tailwind.css  (npm run build:css) */
 @tailwind base;
+
+/* Sembunyikan tombol "lihat password" bawaan Edge/IE, karena aplikasi sudah punya tombol sendiri */
+input::-ms-reveal,
+input::-ms-clear {
+    display: none;
+}
 @tailwind components;
 @tailwind utilities;
