@@ -546,7 +546,9 @@ Route::put('/sharing-session/{sharingSession}/update-materi', [SharingSessionCon
 });
 
 // Admin Routes
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+// Halaman operasional admin dikunci ke tenant BBLSDM (tenant-pusat). Halaman pengawasan
+// platform yang memang melihat semua kantor dikecualikan dengan withoutMiddleware('tenant-pusat').
+Route::middleware(['auth', 'admin', 'tenant-pusat'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     Route::resource(
@@ -555,9 +557,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     );
 
     Route::resource('aktivitas', ActivityPostController::class)
-    ->parameters(['aktivitas' => 'aktivita']);
+    ->parameters(['aktivitas' => 'aktivita'])
+    ->withoutMiddleware('tenant-pusat');
 
     Route::middleware('role:super_admin')->group(function () {
+        Route::withoutMiddleware('tenant-pusat')->group(function () {
         Route::get('/accounts', [AdminAccountController::class, 'index'])->name('accounts.index');
         Route::get('/accounts/create', [AdminAccountController::class, 'create'])->name('accounts.create');
         Route::post('/accounts', [AdminAccountController::class, 'store'])->name('accounts.store');
@@ -566,15 +570,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/accounts/{user}/edit', [AdminAccountController::class, 'edit'])->name('accounts.edit');
         Route::put('/accounts/{user}', [AdminAccountController::class, 'update'])->name('accounts.update');
         Route::delete('/accounts/{user}', [AdminAccountController::class, 'destroy'])->name('accounts.destroy');
+        });
         
         // RAG Knowledge Management Routes
-        Route::get('/rag-knowledge', [AdminRagController::class, 'index'])->name('rag.index');
-        Route::post('/rag-knowledge', [AdminRagController::class, 'store'])->name('rag.store');
-        Route::get('/rag-knowledge/{folder}/{filename}', [AdminRagController::class, 'show'])->name('rag.show');
-        Route::put('/rag-knowledge/{folder}/{filename}', [AdminRagController::class, 'update'])->name('rag.update');
-        Route::delete('/rag-knowledge/{folder}/{filename}', [AdminRagController::class, 'destroy'])->name('rag.destroy');
-        Route::post('/rag-knowledge/sync', [AdminRagController::class, 'sync'])->name('rag.sync');
-        Route::post('/rag-knowledge/clear-cache', [AdminRagController::class, 'clearCache'])->name('rag.clearCache');
+        Route::get('/rag-knowledge', [AdminRagController::class, 'index'])->name('rag.index')->withoutMiddleware('tenant-pusat');
+        Route::post('/rag-knowledge', [AdminRagController::class, 'store'])->name('rag.store')->withoutMiddleware('tenant-pusat');
+        Route::get('/rag-knowledge/{folder}/{filename}', [AdminRagController::class, 'show'])->name('rag.show')->withoutMiddleware('tenant-pusat');
+        Route::put('/rag-knowledge/{folder}/{filename}', [AdminRagController::class, 'update'])->name('rag.update')->withoutMiddleware('tenant-pusat');
+        Route::delete('/rag-knowledge/{folder}/{filename}', [AdminRagController::class, 'destroy'])->name('rag.destroy')->withoutMiddleware('tenant-pusat');
+        Route::post('/rag-knowledge/sync', [AdminRagController::class, 'sync'])->name('rag.sync')->withoutMiddleware('tenant-pusat');
+        Route::post('/rag-knowledge/clear-cache', [AdminRagController::class, 'clearCache'])->name('rag.clearCache')->withoutMiddleware('tenant-pusat');
     });
 
     // Mentor Management Routes
@@ -595,13 +600,23 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/intern/{intern}', [AdminInternController::class, 'update'])->name('intern.update');
     Route::delete('/intern/{intern}', [AdminInternController::class, 'destroy'])->name('intern.destroy');
 
-    Route::get('/mitra', [AdminMitraController::class, 'index'])->name('mitra.index');
-Route::get('/mitra/create', [AdminMitraController::class, 'create'])->name('mitra.create');
-Route::post('/mitra', [AdminMitraController::class, 'store'])->name('mitra.store');
+    // Pengawasan platform: semua kantor
+    Route::withoutMiddleware('tenant-pusat')->group(function () {
+        Route::get('/mitra', [AdminMitraController::class, 'index'])->name('mitra.index');
+        Route::get('/mitra/create', [AdminMitraController::class, 'create'])->name('mitra.create');
+        Route::post('/mitra', [AdminMitraController::class, 'store'])->name('mitra.store');
+        Route::get('/mitra/{jenis}/{id}/edit', [AdminMitraController::class, 'edit'])->name('mitra.edit');
+        Route::put('/mitra/{jenis}/{id}', [AdminMitraController::class, 'update'])->name('mitra.update');
+        Route::delete('/mitra/{jenis}/{id}', [AdminMitraController::class, 'destroy'])->name('mitra.destroy');
 
-Route::get('/mitra/{jenis}/{id}/edit', [AdminMitraController::class, 'edit'])->name('mitra.edit');
-Route::put('/mitra/{jenis}/{id}', [AdminMitraController::class, 'update'])->name('mitra.update');
-Route::delete('/mitra/{jenis}/{id}', [AdminMitraController::class, 'destroy'])->name('mitra.destroy');
+        Route::get('monitoring/industri', [AdminMonitoringIndustriController::class, 'index'])->name('monitoring.industri.index');
+        Route::get('monitoring/industri/{industri}', [AdminMonitoringIndustriController::class, 'show'])->name('monitoring.industri.show');
+
+        Route::get('/verifikasi-lowongan', [AdminVerifikasiLowonganController::class, 'index'])->name('verifikasi.index');
+        Route::get('/verifikasi-lowongan/{id}', [AdminVerifikasiLowonganController::class, 'show'])->name('verifikasi.show');
+        Route::patch('/verifikasi-lowongan/{id}/approve', [AdminVerifikasiLowonganController::class, 'approve'])->name('verifikasi.approve');
+        Route::patch('/verifikasi-lowongan/{id}/reject', [AdminVerifikasiLowonganController::class, 'reject'])->name('verifikasi.reject');
+    });
 
     // Attendance Monitoring Route
     Route::get('/attendance/photo/{filename}', [AdminAttendanceController::class, 'servePhoto'])
@@ -645,9 +660,6 @@ Route::delete('/mitra/{jenis}/{id}', [AdminMitraController::class, 'destroy'])->
     Route::get('/monitoring/export', [AdminMonitoringController::class, 'export'])->name('monitoring.export');
     Route::get('/monitoring/search-suggest', [AdminMonitoringController::class, 'searchSuggest'])->name('monitoring.search-suggest');
 
-    // Monitoring Industri (Admin)
-    Route::get('monitoring/industri', [AdminMonitoringIndustriController::class, 'index'])->name('monitoring.industri.index');
-    Route::get('monitoring/industri/{industri}', [AdminMonitoringIndustriController::class, 'show'])->name('monitoring.industri.show');
 
     // Certificate Management Routes
     Route::resource('certificates', AdminCertificateController::class)
@@ -685,11 +697,6 @@ Route::delete('/mitra/{jenis}/{id}', [AdminMitraController::class, 'destroy'])->
     Route::patch('/lowongan/{id}/approve', [AdminLowonganController::class, 'approve'])->name('lowongan.approve');
     Route::patch('/lowongan/{id}/reject', [AdminLowonganController::class, 'reject'])->name('lowongan.reject');
 
-    //Verifikasi Lowongan Routes
-    Route::get('/verifikasi-lowongan', [AdminVerifikasiLowonganController::class, 'index'])->name('verifikasi.index');
-    Route::get('/verifikasi-lowongan/{id}', [AdminVerifikasiLowonganController::class, 'show'])->name('verifikasi.show');
-    Route::patch('/verifikasi-lowongan/{id}/approve', [AdminVerifikasiLowonganController::class, 'approve'])->name('verifikasi.approve');
-    Route::patch('/verifikasi-lowongan/{id}/reject', [AdminVerifikasiLowonganController::class, 'reject'])->name('verifikasi.reject'); 
 
 });
 
