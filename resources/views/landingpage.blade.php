@@ -314,6 +314,18 @@
             background: linear-gradient(105deg, rgba(8, 28, 70, 0.78) 0%, rgba(12, 52, 120, 0.66) 48%, rgba(8, 60, 100, 0.35) 100%);
             z-index: 1;
         }
+        /* Latar 3D: kanvas muncul pelan di atas foto setelah frame pertama siap; gradien kiri menjaga teks tetap terbaca. */
+        .hero-3d { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 1.2s ease; }
+        .hero-3d.is-ready { opacity: 1; }
+        .hero-3d__canvas { display: block; width: 100%; height: 100%; }
+        .hero--3d .hero-overlay {
+            background:
+                linear-gradient(100deg, rgba(6, 22, 58, 0.93) 0%, rgba(9, 36, 90, 0.82) 34%, rgba(12, 52, 120, 0.38) 62%, rgba(12, 52, 120, 0.06) 100%),
+                linear-gradient(0deg, rgba(6, 22, 58, 0.72) 0%, rgba(6, 22, 58, 0) 34%);
+        }
+        @media (max-width: 900px) {
+            .hero--3d .hero-overlay { background: linear-gradient(180deg, rgba(6, 22, 58, 0.55) 0%, rgba(6, 22, 58, 0.86) 55%, rgba(6, 22, 58, 0.94) 100%); }
+        }
         .hero-inner {
             position: relative;
             z-index: 4; /* di atas bar statistik, supaya pop-out tombol Daftar tidak tertutup */
@@ -1473,8 +1485,14 @@
 <main>
 
 <!-- ===== HERO ===== -->
-<section id="hero" class="hero" data-dm-keep>
+{{-- Latar hero 3D (sharing session peserta magang). Kembali ke foto: ubah $hero3d menjadi false.
+     Skrip: public/js/hero-3d.js (sumber resources/js/hero-3d/sharing-session.js). Foto tetap dipakai sebagai cadangan. --}}
+@php $hero3d = true; @endphp
+<section id="hero" class="hero {{ $hero3d ? 'hero--3d' : '' }}" data-dm-keep>
     <img src="{{ asset('storage/photos-landingpage/hero-bg.png') }}" alt="" class="hero-bg-image" aria-hidden="true">
+    @if ($hero3d)
+        <div class="hero-3d" data-hero-3d data-logo="{{ url('storage/vendor/logo_komdigi.png') }}"></div>
+    @endif
     <div class="hero-overlay"></div>
     <div class="hero-inner">
         <div class="hero-text-col">
@@ -2465,6 +2483,18 @@ function closeInstagramModal(event) {
 </script>
 
 @include('chatbot')
+
+@if ($hero3d ?? false)
+{{-- Latar 3D hero dimuat setelah halaman selesai dan peramban senggang, supaya tidak memperlambat tampilan awal. --}}
+<script>
+    (function () {
+        var src = @js(asset('js/hero-3d.js') . '?v=' . @filemtime(public_path('js/hero-3d.js')));
+        function go() { var s = document.createElement('script'); s.src = src; s.async = true; document.body.appendChild(s); }
+        function idle() { ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 600); }
+        if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle);
+    })();
+</script>
+@endif
 
 </body>
 </html>
