@@ -4,7 +4,7 @@
  *
  * Satu tutorial = { id, match: [regex path], title, about, steps: [{ el, title, text, side?, roles? }] }.
  * `el` (penyorot, opsional) berupa: selector CSS | [selector, ...] (yang pertama terlihat) | { text, in } (elemen ber-teks awal tertentu)
- *   | { card } (kartu yang memuat judul ber-teks tertentu). Langkah yang elemennya tidak ditemukan dilewati; langkah tanpa `el`
+ *   | { card } (kartu yang memuat judul ber-teks tertentu) | { fn } (fungsi yang mengembalikan elemen). Langkah yang elemennya tidak ditemukan dilewati; langkah tanpa `el`
  *   tampil di tengah layar. Halaman tanpa tutorial khusus memakai tutorial umum yang dibentuk dari struktur halaman.
  */
 (function () {
@@ -39,6 +39,7 @@
         if (!d) return null;
         if (typeof d === 'string') return vis(d);
         if (Array.isArray(d)) { for (const x of d) { const e = find(x); if (e) return e; } return null; }
+        if (d.fn) { try { return d.fn(); } catch (_) { return null; } }
         if (d.card) return cardOf(d.card);
         if (d.text) return byText(d.in || 'main a, main button', d.text);
         return null;
@@ -109,6 +110,15 @@
     }
 
     let active = null;
+    const PG = window.PageGuide || {};
+
+    // Dipanggil saat kunjungan pertama ke halaman bertutorial (hanya halaman dengan tutorial khusus yang belum pernah dilihat).
+    async function firstVisit() {
+        const p = path();
+        const tour = tourFor(p);
+        if (!tour || seen.has(p) || active || document.querySelector('.driver-popover')) return false;
+        return start({ firstVisit: true });
+    }
 
     async function start(opts) {
         opts = opts || {};
@@ -152,9 +162,21 @@
                 if (drv.hasNextStep()) drv.moveNext();
                 else { finished = true; drv.destroy(); }
             },
-            onDestroyed: () => {
+            onDestroyed: async () => {
                 active = null;
-                if (finished && !tour.generic) seen.mark(path());
+                if (tour.generic) return;
+                // Tutorial yang muncul sendiri dianggap sudah dilihat walau dilewati, supaya tidak muncul lagi di kunjungan berikutnya.
+                if (finished || opts.firstVisit) seen.mark(path());
+                if (opts.firstVisit && !finished && PG.prefs && PG.prefs.countSkip()) {
+                    // Sudah dua kali dilewati: tawarkan mematikan (sekali saja).
+                    const off = window.SimagangConfirm ? await window.SimagangConfirm.open({
+                        title: 'Matikan tutorial otomatis?',
+                        message: 'Tutorial tidak akan muncul sendiri lagi. Anda bisa menyalakannya kembali lewat ikon gerigi, dan Panduan tetap tersedia kapan saja.',
+                        ok: 'Ya, matikan', cancel: 'Tidak, tetap tampilkan', tone: 'primary', icon: 'fa-graduation-cap',
+                    }) : false;
+                    if (window.SimagangConfirm) window.SimagangConfirm.close();
+                    if (off) { PG.prefs.setAuto(false); notify('Tutorial otomatis dimatikan. Nyalakan lagi lewat ikon gerigi.'); }
+                }
             },
         });
         active = drv;
@@ -333,6 +355,8 @@
         open,
         close: closePanel,
         start,
+        firstVisit,
+        notify,
         // Untuk pengujian dan pemeriksaan: daftar langkah tutorial halaman ini beserta status penyorotnya.
         inspect() {
             const tour = currentTour();

@@ -366,6 +366,7 @@
                         message: 'Tutorial tidak akan muncul sendiri lagi. Anda bisa menyalakannya kembali lewat ikon gerigi, dan Panduan tetap tersedia kapan saja.',
                         ok: 'Ya, matikan', cancel: 'Tidak, tetap tampilkan', tone: 'primary', icon: 'fa-graduation-cap',
                     }) : false;
+                    if (window.SimagangConfirm) window.SimagangConfirm.close();
                     if (off) { await prefs.setAuto(false); return; }
                 }
                 // Tutorial berikutnya yang cocok dengan halaman ini (mis. dasar → daftar-kelompok) menyusul sebentar lagi,

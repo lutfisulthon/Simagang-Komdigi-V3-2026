@@ -167,5 +167,6 @@
         }
     });
 
-    window.SimagangConfirm = { open };
+    // close(): menutup dialog yang tetap "memproses" setelah konfirmasi, untuk pemakaian lewat JS tanpa pindah halaman.
+    window.SimagangConfirm = { open, close };
 })();

@@ -8,6 +8,8 @@
  * Dipakai dari:
  *   - tombol "Panduan" dan "Manual" di sidebar, serta barisnya di panel ikon gerigi (top bar): PageGuide.open() / PageGuide.juknis()
  *   - tautan "?tutorial=1" (dari daftar "Tutorial halaman lain" di panel): tutorial halaman itu langsung berjalan saat halaman siap.
+ *   - peran tanpa Workspace (AUTO_ROLES, kini industri): tutorial halaman muncul sendiri saat pertama kali dibuka, dan saklar
+ *     "Tutorial otomatis" di panel gerigi mengaturnya (Workspace punya mekanisme sendiri di workspace/tour.js, kuncinya sama).
  * Konfigurasi dari layout: window.PageGuideConfig = { role, roleLabel, userId }.
  */
 (function () {
@@ -17,6 +19,39 @@
     const base = SELF ? new URL('./', SELF).href : '/js/';
     const search = SELF ? new URL(SELF).search : '';
     const cssUrl = SELF ? new URL('../css/page-guide.css' + search, SELF).href : '/css/page-guide.css';
+
+    const cfg = window.PageGuideConfig || {};
+    const AUTO_ROLES = ['industri'];
+    const autoRole = AUTO_ROLES.includes(cfg.role);
+
+    // Preferensi tutorial otomatis, per akun di browser. Kunci sama dengan Workspace (workspace/tour.js) supaya satu akun satu pilihan.
+    const SKIPS_BEFORE_ASK = 2;
+    const PREF_KEY = 'ws-tour-prefs:' + (cfg.userId || 'anon');
+    const prefs = {
+        read() { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (_) { return {}; } },
+        write(d) { try { localStorage.setItem(PREF_KEY, JSON.stringify(d)); } catch (_) { /* penyimpanan tidak tersedia */ } },
+        get auto() { return this.read().auto !== false; },
+        setAuto(on) { const d = this.read(); d.auto = !!on; this.write(d); syncSwitch(); },
+        // Satu "Lewati" dihitung. true bila saatnya menawarkan mematikan (sekali saja).
+        countSkip() {
+            const d = this.read();
+            d.skips = (d.skips || 0) + 1;
+            const ask = this.auto && !d.asked && d.skips >= SKIPS_BEFORE_ASK;
+            if (ask) d.asked = true;
+            this.write(d);
+            return ask;
+        },
+    };
+    const disabledByFlag = () => { try { return localStorage.getItem('ws-tour-disabled') === '1'; } catch (_) { return false; } };
+
+    function syncSwitch() {
+        if (!autoRole) return;
+        document.querySelectorAll('[data-tour-row]').forEach((row) => {
+            row.hidden = false;
+            const sw = row.querySelector('[data-tour-switch]');
+            if (sw) sw.setAttribute('aria-checked', prefs.auto ? 'true' : 'false');
+        });
+    }
 
     let loading = null;
 
@@ -55,6 +90,7 @@
     }
 
     window.PageGuide = {
+        prefs,
         open() { closeDrawer(); return load().then((ui) => { if (ui) ui.open(); return !!ui; }); },
         start(opts) { return load().then((ui) => (ui ? ui.start(opts || {}) : false)); },
         load,
@@ -87,6 +123,44 @@
         if (link.getAttribute('data-guide-link') === 'manual') window.PageGuide.juknis();
         else window.PageGuide.open();
     });
+
+    if (autoRole) {
+        const initSwitch = () => syncSwitch();
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSwitch); else initSwitch();
+        document.addEventListener('click', (e) => {
+            const sw = e.target.closest && e.target.closest('[data-tour-switch]');
+            if (!sw) return;
+            const next = !prefs.auto;
+            prefs.setAuto(next);
+            const note = next ? 'Tutorial otomatis dinyalakan.' : 'Tutorial otomatis dimatikan. Nyalakan lagi lewat ikon gerigi, atau buka Panduan kapan saja.';
+            load().then((ui) => { if (ui && ui.notify) ui.notify(note); });
+        });
+    }
+
+    // Tunggu halaman siap (splash selesai, mode gelap selesai dipindai) sebelum menyorot.
+    function whenReady(fn) {
+        const t0 = Date.now();
+        const tick = () => {
+            const root = document.documentElement;
+            const dark = root.getAttribute('data-theme') === 'dark';
+            const ready = document.readyState === 'complete' && (!dark || root.hasAttribute('data-dm-ready')) && !root.classList.contains('sm-splash-on');
+            if (ready || Date.now() - t0 > 6000) setTimeout(fn, 700);
+            else setTimeout(tick, 250);
+        };
+        tick();
+    }
+
+    // Kunjungan pertama ke halaman bertutorial: tampilkan sendiri (bila belum dimatikan dan belum pernah dilihat).
+    function autoStartFirstVisit() {
+        if (!autoRole || disabledByFlag() || !prefs.auto) return;
+        let p = window.location.pathname.replace(/\/+$/, '') || '/';
+        try { const seenAll = JSON.parse(localStorage.getItem('pg-seen:' + (cfg.userId || 'anon'))) || {}; if (seenAll[p]) return; } catch (_) { /* lanjut */ }
+        whenReady(() => {
+            if (document.querySelector('.driver-popover, .ws-overlay')) return;
+            load().then((ui) => { if (ui && ui.firstVisit) ui.firstVisit(); });
+        });
+    }
+    if (new URLSearchParams(window.location.search).get('tutorial') !== '1') autoStartFirstVisit();
 
     // "?tutorial=1": mulai tutorial halaman ini begitu halaman siap (splash selesai, mode gelap selesai dipindai).
     const params = new URLSearchParams(window.location.search);
