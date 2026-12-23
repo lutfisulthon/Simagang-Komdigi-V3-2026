@@ -256,8 +256,10 @@ Route::get('/daftar-lowongan', function () {
     $lowongans = \App\Models\Lowongan::with('industri')
         ->where('status_verifikasi', 'disetujui')
         ->where('status', 'dibuka')
+        ->tap(fn ($q) => \App\Support\MitraPublik::saringLowongan($q))
         ->latest()
-        ->paginate(10);
+        ->paginate(6)
+        ->withQueryString();
 
     $totalLowongan = \App\Models\Lowongan::count();
 
@@ -729,6 +731,9 @@ Route::post('/chatbot', [\App\Http\Controllers\ChatbotController::class, 'ask'])
 
 require __DIR__.'/workspace.php';
 require __DIR__.'/public-chat.php';
+
+// Halaman mitra publik (section landing, daftar mitra, profil kantor). Hanya membaca data.
+require __DIR__.'/mitra-publik.php';
 
 // PREVIEW LOKAL (frontend saja): alur approval mitra dengan data contoh. Tidak dimuat di produksi.
 // Kontrak untuk backend: docs/approval-mitra/kontrak-frontend.md
