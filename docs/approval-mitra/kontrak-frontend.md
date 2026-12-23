@@ -1,6 +1,6 @@
 # Kontrak frontend: approval akun mitra
 
-Versi 1.0, 22 Desember 2026. Frontend sudah selesai dan bisa dicoba dengan data contoh di lokal. Dokumen ini menjelaskan data yang perlu dikirim backend supaya tampilan yang sama berjalan dengan data asli.
+Versi 1.1, 22 Desember 2026. Frontend sudah selesai dan bisa dicoba dengan data contoh di lokal. Dokumen ini menjelaskan data yang perlu dikirim backend supaya tampilan yang sama berjalan dengan data asli.
 
 ## 1. Ringkasan alur
 
@@ -81,6 +81,26 @@ Urutan: tab "Menunggu" diurutkan dari yang paling lama menunggu (`submitted_at` 
 - `$row`: sama seperti satu baris antrean. `profil` berisi pasangan label → nilai (urutan dipertahankan), misalnya `['Jenis lembaga' => 'Swasta', 'NIB' => '…']`. Nilai kosong ditampilkan "Belum diisi".
 - `$reasons`: daftar alasan cepat untuk modal tolak (array string).
 
+### Daftar centang pemeriksaan (v1.1)
+
+Admin harus mencentang semua poin sebelum tombol **Setujui** aktif. Poin berbeda per jenis mitra; teksnya ada di `ApprovalPreview::CHECKLIST` (`routes/approval-preview.php`), pindahkan ke config atau enum di backend.
+
+| Jenis | Kunci poin |
+|---|---|
+| industri | `nib`, `kontak`, `identitas`, `duplikat` |
+| institusi | `npsn`, `kontak`, `identitas`, `duplikat` |
+
+- View `admin.verifikasi-mitra.show` menerima `$checklist` (kunci => teks) dan `$late` (bool).
+- Form setujui mengirim `cek[]` berisi kunci poin yang dicentang. Server **wajib menolak** bila ada poin yang kurang (kembalikan flash `error`); validasi di browser saja tidak cukup.
+- Teks poin yang dipenuhi disimpan di event riwayat sebagai `checks` (array teks), supaya keputusan bisa ditelusuri.
+- Menolak tidak memakai daftar centang, hanya `alasan`.
+
+### Terlambat dan kartu dashboard (v1.1)
+
+- Pengajuan `menunggu` lebih dari 3 hari ditandai merah (`late` = true di tiap baris antrean, dan `$late` di halaman tinjau). Batasnya `ApprovalPreview::LATE_DAYS`.
+- Dashboard admin (`admin.dashboard`) menerima `$mitraQueue`:
+  `['count' => n, 'late_count' => n, 'items' => [['key','nama','jenis','submitted_at','late'], …]]` (maks. 4 item, terbaru dulu). Tanpa variabel ini, kartu tidak tampil.
+
 ### Aksi
 
 | Route | Method | Input | Hasil |
@@ -110,6 +130,11 @@ Saat ini lonceng hanya tampil untuk super admin, admin full, mentor, dan intern.
 3. **Kunci akses:** buat middleware, misalnya `mitra.approved`, di grup route industri dan institusi, kecuali dashboard, profil, dan halaman status. Kalau belum disetujui, redirect ke `mitra.verifikasi.show` dengan flash `info`. Frontend sudah mengunci menu sidebar, tombol "Buat Lowongan", dan kartu statistik; tautan lain di dashboard tetap butuh middleware ini.
 4. **Mitra yang ditambah admin** (menu Mitra) langsung `disetujui`. Ini sudah berjalan untuk industri.
 5. **Pendaftaran mandiri** (`/register-industri`, `/institusi/create`) membuat akun berstatus `draf`.
+6. **Kunci profil saat `menunggu`:** profil dibuat hanya-baca selama ditinjau, dan dibuka lagi bila ditolak. Frontend baru menampilkan anjuran teks.
+7. **Verifikasi email** saat membuat akun, dan jadikan syarat sebelum bisa mengajukan (frontend belum memiliki langkahnya).
+8. **Pembersihan berkala** akun `draf` yang tidak aktif lama (usulan 30 hari) lewat perintah terjadwal.
+9. **Teks lama peninjauan** "1–3 hari kerja" di halaman status mitra adalah angka contoh. Ganti dengan target yang disepakati tim.
+10. **Pesan sukses** setelah membuat akun sudah diubah di `DaftarAkunController` dan `DaftarInstitusiController` (hanya teks) agar menyebut langkah lengkapi profil dan ajukan verifikasi.
 
 ## 6. Preview lokal (hapus setelah backend siap)
 
@@ -126,3 +151,11 @@ Cara mencoba:
 4. Tombol "Reset data contoh" di halaman admin mengembalikan semua data contoh ke awal.
 
 Data preview tidak mengubah tabel apa pun. Keputusan admin hanya tersimpan di cache file `approval-preview:v1`.
+
+## Catatan v1.2: akun draf terlihat oleh admin
+
+- Antrean admin memuat semua akun mitra, termasuk yang baru mendaftar dan belum mengajukan (status `draf`). Tab **Belum diajukan** menampilkannya, tab **Semua** hanya menghitung yang sudah diajukan. Halaman detail untuk `draf` tidak punya tombol setujui/tolak.
+- `$mitraQueue` bertambah `draf_count` (jumlah akun belum mengajukan), ditampilkan sebagai tautan kecil di kartu dashboard admin.
+- Status `menunggu` hanya lahir dari tombol Ajukan. Nilai bawaan `industris.status = 'pending'` TIDAK berarti sudah diajukan: menyimpan profil tidak boleh mengubah status menjadi menunggu. Backend sebaiknya memakai nilai `draf` terpisah atau kolom `submitted_at`.
+- Preview lokal: institusi tidak punya kolom status, jadi akun dibuat sebelum `LEGACY_CUTOFF` (22 Des 2026 22:00) dianggap `disetujui`, sisanya `draf`. Backend asli tidak butuh ini karena ada kolom status dan migrasi data lama (poin 1 dan 2 di atas).
+- Urutan antrean admin (tab Menunggu dan kartu dashboard): pengajuan **terbaru di atas**. Yang menunggu lebih dari 3 hari tetap ditandai (`late`) dan dihitung di `late_count`, tetapi tidak lagi dipaksa naik ke atas.

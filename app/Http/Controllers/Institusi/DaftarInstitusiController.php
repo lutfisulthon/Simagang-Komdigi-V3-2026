@@ -57,6 +57,6 @@ class DaftarInstitusiController extends Controller
         ]);
 
         return redirect()->route('login')
-            ->with('success', 'Data institusi berhasil ditambahkan');
+            ->with('success', 'Akun dibuat. Langkah berikutnya: masuk, lengkapi profil institusi, lalu ajukan verifikasi ke admin.');
     }
 }

@@ -32,6 +32,37 @@ if (! class_exists('ApprovalPreview')) {
 
         public const STATUSES = ['draf', 'menunggu', 'disetujui', 'ditolak'];
 
+        /** Daftar centang yang harus dipenuhi admin sebelum menyetujui (kunci => teks). Backend: kontrak §3. */
+        public const CHECKLIST = [
+            'industri' => [
+                'nib' => 'NIB terdaftar dan cocok dengan nama perusahaan di OSS',
+                'kontak' => 'Email dan telepon perusahaan bisa dihubungi',
+                'identitas' => 'Nama dan alamat jelas, bukan akun percobaan',
+                'duplikat' => 'Bukan data ganda dari mitra yang sudah terdaftar',
+            ],
+            'institusi' => [
+                'npsn' => 'NPSN atau kode PT cocok di Dapodik/PDDikti',
+                'kontak' => 'Penanggung jawab dan emailnya wajar dan bisa dihubungi',
+                'identitas' => 'Nama dan data institusi jelas, bukan akun percobaan',
+                'duplikat' => 'Bukan data ganda dari mitra yang sudah terdaftar',
+            ],
+        ];
+
+        /**
+         * Akun institusi yang dibuat sebelum waktu ini dianggap sudah disetujui (data lama). Tabel institusis
+         * belum punya kolom status, jadi preview tidak bisa membedakan akun lama dan baru dengan cara lain.
+         * Backend asli tidak butuh ini: akun baru langsung berstatus draf.
+         */
+        public const LEGACY_CUTOFF = '2026-12-22 22:00:00';
+
+        /** Batas hari menunggu sebelum pengajuan ditandai terlambat. */
+        public const LATE_DAYS = 3;
+
+        public static function isLate(?string $submittedAt): bool
+        {
+            return $submittedAt && Carbon::parse($submittedAt)->lt(Carbon::now()->subDays(self::LATE_DAYS));
+        }
+
         public const REJECT_REASONS = [
             'NIB tidak terdaftar atau tidak sesuai di OSS.',
             'Nomor identitas institusi tidak sesuai data PDDikti/Dapodik.',
@@ -105,11 +136,14 @@ if (! class_exists('ApprovalPreview')) {
             $profil = self::profile($u, $jenis);
 
             if (! $live) {
-                // Tanpa simulasi: ikuti data asli. Belum punya data profil = draf. Industri: kolom status
-                // (pending = menunggu, disetujui, ditolak). Institusi belum punya kolom status: dianggap disetujui.
+                // Tanpa catatan pengajuan: "menunggu" hanya lahir dari tombol Ajukan, bukan dari kolom bawaan.
+                // Industri: status 'pending' di database hanya berarti belum diputuskan, jadi dianggap draf;
+                // 'disetujui' (mis. ditambah admin lewat menu Mitra) dan 'ditolak' diikuti.
+                // Institusi (tanpa kolom status): akun dibuat setelah LEGACY_CUTOFF = draf, yang lama = disetujui.
                 $model = $profil['model'];
-                $status = ! $model ? 'draf'
-                    : ($jenis === 'industri' ? (['pending' => 'menunggu', 'disetujui' => 'disetujui', 'ditolak' => 'ditolak'][$model->status] ?? 'menunggu') : 'disetujui');
+                $status = $jenis === 'industri'
+                    ? (! $model ? 'draf' : (['disetujui' => 'disetujui', 'ditolak' => 'ditolak'][$model->status] ?? 'draf'))
+                    : ($u->created_at && $u->created_at->gte(Carbon::parse(self::LEGACY_CUTOFF)) ? 'draf' : 'disetujui');
                 $at = ($model?->updated_at ?? $u->created_at)?->toIso8601String();
                 $live = ['status' => $status, 'history' => [
                     ['event' => 'dibuat', 'at' => $u->created_at?->toIso8601String(), 'by' => $u->name],
@@ -193,21 +227,18 @@ if (! class_exists('ApprovalPreview')) {
         {
             $state = self::state();
             $rows = $state['mock'];
-            // Akun asli: yang pernah mengajukan lewat preview + industri yang di database masih pending/ditolak.
-            $userIds = array_keys($state['live']);
-            foreach (Industri::whereIn('status', ['pending', 'ditolak'])->pluck('user_id') as $id) $userIds[] = $id;
-            foreach (array_unique($userIds) as $userId) {
-                $u = User::find($userId);
-                if (! self::isMitra($u)) continue;
-                $row = self::forUser($u);
-                if (empty($row['submitted_at'])) continue;
-                $rows[] = $row + ['is_live' => true];
+            // Semua akun mitra asli di database, termasuk yang baru mendaftar dan belum mengajukan (status draf).
+            foreach (User::role(['industri', 'institusi'])->get() as $u) {
+                $rows[] = self::forUser($u) + ['is_live' => true];
             }
             foreach ($rows as &$r) {
                 $r['completion'] ??= ['percent' => 100, 'missing' => []];
                 $r['is_live'] ??= false;
+                $r['late'] = $r['status'] === 'menunggu' && self::isLate($r['submitted_at'] ?? null);
             }
-            usort($rows, fn ($a, $b) => strcmp($b['submitted_at'] ?? '', $a['submitted_at'] ?? ''));
+            // Terbaru dulu; akun draf (belum ada waktu pengajuan) memakai waktu akun dibuat.
+            $when = fn ($r) => $r['submitted_at'] ?? ($r['history'][0]['at'] ?? '');
+            usort($rows, fn ($a, $b) => strcmp($when($b), $when($a)));
 
             return $rows;
         }
@@ -218,10 +249,11 @@ if (! class_exists('ApprovalPreview')) {
         }
 
         /** Keputusan admin untuk satu pengajuan (contoh atau akun asli). */
-        public static function decide(string $key, string $status, string $reviewer, ?string $reason): ?array
+        public static function decide(string $key, string $status, string $reviewer, ?string $reason, array $checks = []): ?array
         {
             $now = Carbon::now()->toIso8601String();
             $event = ['event' => $status, 'at' => $now, 'by' => $reviewer, 'note' => $reason];
+            if ($checks) $event['checks'] = $checks; // teks daftar centang yang dipenuhi admin (jejak keputusan)
 
             if (str_starts_with($key, 'u-')) {
                 $u = User::find((int) substr($key, 2));
@@ -324,6 +356,20 @@ View::composer([
     }
 });
 
+// Dashboard admin: ringkasan antrean (pengajuan terbaru di atas, maks. 4). Yang lewat 3 hari tetap ditandai dan dihitung di judul.
+View::composer('admin.dashboard', function ($view) {
+    $waiting = collect(ApprovalPreview::queue())->where('status', 'menunggu')->sortByDesc('submitted_at')->values();
+    $view->with('mitraQueue', [
+        'count' => $waiting->count(),
+        'late_count' => $waiting->filter(fn ($r) => ApprovalPreview::isLate($r['submitted_at'] ?? null))->count(),
+        'draf_count' => collect(ApprovalPreview::queue())->where('status', 'draf')->count(),
+        'items' => $waiting->take(4)->map(fn ($r) => [
+            'key' => $r['key'], 'nama' => $r['nama'], 'jenis' => $r['jenis'],
+            'submitted_at' => $r['submitted_at'], 'late' => ApprovalPreview::isLate($r['submitted_at'] ?? null),
+        ])->all(),
+    ]);
+});
+
 View::composer('layouts.partials.admin-nav', function ($view) {
     $view->with('mitraPendingCount', collect(ApprovalPreview::queue())->where('status', 'menunggu')->count());
 });
@@ -407,17 +453,18 @@ Route::middleware(['auth', 'admin'])->prefix('admin/verifikasi-mitra')->name('ad
     Route::get('/', function (Request $request) {
         $all = collect(ApprovalPreview::queue());
         $status = $request->query('status', 'menunggu');
-        $status = in_array($status, ['menunggu', 'disetujui', 'ditolak', 'semua'], true) ? $status : 'menunggu';
+        $status = in_array($status, ['menunggu', 'disetujui', 'ditolak', 'draf', 'semua'], true) ? $status : 'menunggu';
         $jenis = in_array($request->query('jenis'), ['industri', 'institusi'], true) ? $request->query('jenis') : null;
         $q = trim((string) $request->query('q'));
 
         $rows = $all
+            // "Semua" = yang sudah diajukan; akun yang belum mengajukan punya tab sendiri.
+            ->when($status === 'semua', fn ($c) => $c->where('status', '!=', 'draf'))
             ->when($status !== 'semua', fn ($c) => $c->where('status', $status))
             ->when($jenis, fn ($c) => $c->where('jenis', $jenis))
             ->when($q !== '', fn ($c) => $c->filter(fn ($r) => Str::contains(Str::lower($r['nama'] . ' ' . $r['pic'][0] . ' ' . $r['pic'][1]), Str::lower($q))))
             ->values();
-        // Antrean menunggu: yang paling lama menunggu di atas.
-        if ($status === 'menunggu') $rows = $rows->sortBy('submitted_at')->values();
+        // Antrean menunggu: pengajuan terbaru di atas (queue() sudah mengurutkan terbaru dulu); yang lewat 3 hari ditandai di baris.
 
         $page = max(1, (int) $request->query('page', 1));
         $paginator = new LengthAwarePaginator($rows->forPage($page, 10)->values(), $rows->count(), 10, $page,
@@ -429,7 +476,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin/verifikasi-mitra')->name('ad
                 'menunggu' => $all->where('status', 'menunggu')->count(),
                 'disetujui' => $all->where('status', 'disetujui')->count(),
                 'ditolak' => $all->where('status', 'ditolak')->count(),
-                'semua' => $all->count(),
+                'draf' => $all->where('status', 'draf')->count(),
+                'semua' => $all->where('status', '!=', 'draf')->count(),
             ],
             'status' => $status,
             'jenis' => $jenis,
@@ -441,14 +489,26 @@ Route::middleware(['auth', 'admin'])->prefix('admin/verifikasi-mitra')->name('ad
         $row = ApprovalPreview::find($key);
         abort_unless($row, 404);
 
-        return view('admin.verifikasi-mitra.show', ['row' => $row, 'reasons' => ApprovalPreview::REJECT_REASONS]);
+        return view('admin.verifikasi-mitra.show', [
+            'row' => $row,
+            'reasons' => ApprovalPreview::REJECT_REASONS,
+            'checklist' => ApprovalPreview::CHECKLIST[$row['jenis']],
+            'late' => $row['status'] === 'menunggu' && ApprovalPreview::isLate($row['submitted_at'] ?? null),
+        ]);
     })->name('show');
 
     Route::post('/{key}/setujui', function (Request $request, string $key) {
         $row = ApprovalPreview::find($key);
         abort_unless($row, 404);
         if ($row['status'] !== 'menunggu') return back()->with('error', 'Pengajuan ini sudah diputuskan.');
-        ApprovalPreview::decide($key, 'disetujui', $request->user()->name, null);
+
+        // Semua poin daftar centang wajib dicentang; jejaknya disimpan bersama keputusan.
+        $items = ApprovalPreview::CHECKLIST[$row['jenis']];
+        $done = array_values(array_intersect(array_keys($items), (array) $request->input('cek', [])));
+        if (count($done) < count($items)) {
+            return back()->with('error', 'Centang semua poin pemeriksaan sebelum menyetujui.');
+        }
+        ApprovalPreview::decide($key, 'disetujui', $request->user()->name, null, array_values($items));
 
         return redirect()->route('admin.verifikasi-mitra.show', $key)
             ->with('success', $row['nama'] . ' disetujui. Mitra mendapat notifikasi dan semua menunya terbuka.');

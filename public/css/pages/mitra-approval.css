@@ -132,6 +132,7 @@ html[data-theme="dark"] .apv-btn--ok { background: #15803d !important; }
 .apv-logo img { width: 100%; height: 100%; object-fit: cover; }
 .apv-logo--lg { width: 56px; height: 56px; border-radius: 15px; font-size: 22px; }
 .apv-wait { font-size: 12px; font-weight: 700; color: var(--wait); }
+.apv-wait.is-late { color: var(--bad); }
 .apv-live { margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 800; letter-spacing: .04em; background: var(--prim-s); color: var(--prim); vertical-align: 1px; }
 .apv-pct { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--txt); }
 .apv-pct i { display: block; width: 54px; height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
@@ -171,3 +172,16 @@ html[data-theme="dark"] .apv-review--go { background: #2f6fe0; }
 .apv-textarea:focus { outline: 0; border-color: var(--prim); box-shadow: 0 0 0 3px var(--prim-s); }
 .apv-count { margin: 4px 0 0; font-size: 11.5px; text-align: right; color: var(--mut); }
 .apv-modal .apv-actions { justify-content: flex-end; }
+
+/* ── Daftar centang pemeriksaan (admin) ── */
+.apv-checklist { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.apv-checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 11px; font-size: 13px; line-height: 1.45; color: var(--txt); background: var(--row); border: 1px solid var(--row-b); cursor: pointer; transition: background .15s, border-color .15s; }
+.apv-checklist label:hover { background: var(--row-h); }
+.apv-checklist label.is-on { border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: var(--ok-s); }
+.apv-checklist input { width: 17px; height: 17px; margin-top: 1px; flex-shrink: 0; accent-color: #16a34a; }
+.apv-progress { margin: 10px 0 0; font-size: 12px; font-weight: 700; color: var(--mut); }
+.apv-progress.is-full { color: var(--ok); }
+.apv-late { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; padding: 9px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 700; color: var(--bad); background: var(--bad-s); }
+.apv-tl .apv-checks { margin: 6px 0 0; padding: 8px 10px 8px 26px; border-radius: 9px; list-style: none; background: var(--row); }
+.apv-tl .apv-checks li { position: relative; margin: 0; padding: 1px 0; font-size: 12px; color: var(--txt); }
+.apv-tl .apv-checks li::before { content: '\f00c'; position: absolute; left: -16px; top: 2px; font: 900 10px 'Font Awesome 6 Free'; color: var(--ok); }

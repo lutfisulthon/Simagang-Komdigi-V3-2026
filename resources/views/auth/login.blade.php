@@ -80,7 +80,7 @@
 
                 <div class="rg-join">
                     <span>Peserta magang? Didaftarkan oleh kampus atau sekolah.</span>
-                    <span>Mitra baru? Daftar sebagai <a href="{{ route('institusi.create') }}" data-leave>Pendidikan</a><span class="dot">·</span><a href="{{ route('industri.create') }}" data-leave>Industri</a></span>
+                    <span>Mitra baru? Ajukan akun <a href="{{ route('institusi.create') }}" data-leave>Pendidikan</a><span class="dot">·</span><a href="{{ route('industri.create') }}" data-leave>Industri</a></span>
                 </div>
             </div>
         </div>

@@ -31,7 +31,7 @@
 
 <div class="mdash apv py-7">
     <div class="mdash-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-         x-data="{ tolak: {{ $errors->has('alasan') ? 'true' : 'false' }}, setuju: false, alasan: @js(old('alasan', '')), sending: false }">
+         x-data="{ tolak: {{ $errors->has('alasan') ? 'true' : 'false' }}, setuju: false, alasan: @js(old('alasan', '')), sending: false, cek: [], total: {{ count($checklist) }} }">
         {{-- Baris aksi di luar bagian native: tombolnya ikut filter mode gelap global --}}
         <div class="mdash-sec">
             <div class="page-actions a1" style="margin:0;">
@@ -53,7 +53,7 @@
                             <div style="min-width:0;">
                                 <h2>{{ $r['nama'] }}@if ($r['is_live'])<span class="apv-live">AKUN UJI</span>@endif</h2>
                                 <p>{{ $isIndustri ? 'Mitra industri' : 'Mitra pendidikan' }}{{ ! empty($r['kota']) ? ' · ' . $r['kota'] : '' }}
-                                    · diajukan {{ $ago($r['submitted_at'] ?? null) }}</p>
+                                    · {{ $s === 'draf' ? 'akun dibuat ' . $ago($r['history'][0]['at'] ?? null) : 'diajukan ' . $ago($r['submitted_at'] ?? null) }}</p>
                             </div>
                             <span class="s-badge {{ $bt }}"><i class="fas {{ $bi }}"></i> {{ $bl }}</span>
                         </div>
@@ -101,21 +101,37 @@
                         </div>
                         <div class="m-card__body">
                             @if ($s === 'menunggu')
-                                <div class="apv-actions" style="margin-top:0;">
-                                    <button type="button" class="apv-btn apv-btn--ok" style="flex:1;" x-on:click="setuju = true"><i class="fas fa-check"></i> Setujui</button>
+                                @if ($late)
+                                    <p class="apv-late"><i class="fas fa-triangle-exclamation"></i> Sudah menunggu lebih dari {{ \ApprovalPreview::LATE_DAYS }} hari, mohon diprioritaskan.</p>
+                                @endif
+                                <p class="apv-sec-lbl" style="margin-top:0;">Periksa sebelum menyetujui</p>
+                                <ul class="apv-checklist">
+                                    @foreach ($checklist as $k => $label)
+                                        <li>
+                                            <label :class="cek.includes('{{ $k }}') ? 'is-on' : ''">
+                                                <input type="checkbox" value="{{ $k }}" x-model="cek">
+                                                <span>{{ $label }}</span>
+                                            </label>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                                <p class="apv-progress" :class="cek.length === total ? 'is-full' : ''" aria-live="polite">
+                                    <span x-text="cek.length"></span> dari {{ count($checklist) }} poin diperiksa
+                                </p>
+                                <div class="apv-actions">
+                                    <button type="button" class="apv-btn apv-btn--ok" style="flex:1;" :disabled="cek.length < total"
+                                            :title="cek.length < total ? 'Centang semua poin pemeriksaan dulu' : ''" x-on:click="setuju = true"><i class="fas fa-check"></i> Setujui</button>
                                     <button type="button" class="apv-btn apv-btn--bad" style="flex:1;" x-on:click="tolak = true; $nextTick(() => $refs.alasan.focus())"><i class="fas fa-xmark"></i> Tolak</button>
                                 </div>
-                                <p class="apv-sec-lbl" style="margin-top:18px;">Yang perlu dicek</p>
-                                <ul class="apv-tips">
-                                    @if ($isIndustri)
-                                        <li>NIB terdaftar dan cocok dengan nama perusahaan di OSS.</li>
-                                        <li>Email dan telepon perusahaan bisa dihubungi.</li>
-                                    @else
-                                        <li>NPSN (sekolah) atau kode PT cocok di Dapodik/PDDikti.</li>
-                                        <li>Penanggung jawab memakai email resmi institusi bila ada.</li>
-                                    @endif
-                                    <li>Nama dan alamat lembaga jelas, bukan akun percobaan.</li>
-                                </ul>
+                                <p class="m-meta" style="margin-top:10px;">Menolak tidak perlu daftar centang, cukup tulis alasannya.</p>
+                            @elseif ($s === 'draf')
+                                <div class="apv-decided">
+                                    <span class="apv-state__ico tone-slate"><i class="fas fa-pen-to-square"></i></span>
+                                    <div>
+                                        <p class="m-name">Belum mengajukan verifikasi</p>
+                                        <p class="m-meta">Kelengkapan profil {{ $r['completion']['percent'] }}%. Tombol setujui dan tolak muncul setelah mitra mengajukan.</p>
+                                    </div>
+                                </div>
                             @else
                                 <div class="apv-decided">
                                     <span class="apv-state__ico {{ $bt }}"><i class="fas {{ $bi }}"></i></span>
@@ -150,6 +166,11 @@
                                         <b>{{ $eventLabel[$h['event']] ?? ucfirst($h['event']) }}</b>
                                         <span>{{ $h['by'] ?? '-' }} · {{ $fmt($h['at'] ?? null) }}</span>
                                         @if (! empty($h['note']))<p>{{ $h['note'] }}</p>@endif
+                                        @if (! empty($h['checks']))
+                                            <ul class="apv-checks" aria-label="Poin yang diperiksa">
+                                                @foreach ($h['checks'] as $c)<li>{{ $c }}</li>@endforeach
+                                            </ul>
+                                        @endif
                                     </li>
                                 @endforeach
                             </ol>
@@ -164,6 +185,7 @@
                      role="dialog" aria-modal="true" aria-labelledby="apv-setuju-title">
                     <form method="POST" action="{{ route('admin.verifikasi-mitra.approve', $r['key']) }}" class="apv-modal__box" x-on:submit="sending = true">
                         @csrf
+                        <template x-for="k in cek" :key="k"><input type="hidden" name="cek[]" :value="k"></template>
                         <h3 id="apv-setuju-title">Setujui {{ $r['nama'] }}?</h3>
                         <p>Akun langsung aktif: semua menu terbuka dan mitra mendapat notifikasi di lonceng.</p>
                         <div class="apv-actions">

@@ -52,7 +52,7 @@ class DaftarAkunController extends Controller
         });
 
         return redirect()->route('login')
-            ->with('success', 'Akun industri berhasil dibuat. Silakan masuk, lalu lengkapi profil perusahaan.');
+            ->with('success', 'Akun dibuat. Langkah berikutnya: masuk, lengkapi profil perusahaan, lalu ajukan verifikasi ke admin.');
     }
 
     /**
