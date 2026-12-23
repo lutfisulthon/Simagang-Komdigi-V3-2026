@@ -6,7 +6,7 @@
     <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
         <a href="{{ route('landing') }}" class="rg-logos" data-leave aria-label="Kembali ke beranda Simagang">
             <img src="{{ url('storage/vendor/logo_komdigi.png') }}" alt="Komdigi">
-            <img src="{{ url('storage/vendor/simagang.png') }}" alt="Simagang">
+            <span class="rg-logos__word" aria-hidden="true"><span style="color:#d6363b">SI</span><span style="color:#2f8fdb">MA</span><span style="color:#2dabe2">GA</span><span style="color:#efc400">NG</span></span>
         </a>
         <x-theme-toggle class="rg-theme-mobile" />
     </div>

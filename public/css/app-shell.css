@@ -94,6 +94,14 @@
 }
 .sb-link:hover .sb-ico { transform: scale(1.08) rotate(-4deg); }
 
+/* Pilihan pengguna (panel gerigi, public/js/nav-icons.js): data-nav-icons="mono" = ikon polos tanpa kotak warna, "none" = tanpa ikon.
+   Bawaan (tanpa atribut) tetap berwarna. */
+html[data-nav-icons="mono"] .sb-ico { background: transparent; color: #64748b; width: 26px; }
+html[data-nav-icons="mono"] .sb-link:hover .sb-ico { transform: none; }
+html[data-nav-icons="mono"] .sb-link.is-active .sb-ico { background: transparent; color: var(--tx); box-shadow: none; }
+html[data-nav-icons="none"] .sb-ico { display: none; }
+html[data-nav-icons="none"] .sb-link { padding: 10px 14px; }
+
 .sb-link.is-active { background: var(--ts); color: var(--tx); font-weight: 700; }
 .sb-link.is-active .sb-ico { background: var(--t); color: #fff; box-shadow: 0 6px 14px -6px var(--t); }
 .sb-link.is-active::before {

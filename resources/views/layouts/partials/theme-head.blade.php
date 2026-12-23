@@ -9,6 +9,8 @@
     tampil sejak cat pertama. Transisi ganti tema diurus dark-mode.js + splash.js.
 --}}
 <script>try { if (localStorage.getItem('simagang-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}</script>
+{{-- Ikon menu sidebar: berwarna (bawaan) | polos | tanpa ikon. Dipasang sebelum halaman dicat; pilihannya diatur di panel gerigi (public/js/nav-icons.js). --}}
+<script>try { var smNi = localStorage.getItem('simagang-nav-icons'); if (smNi === 'mono' || smNi === 'none') document.documentElement.setAttribute('data-nav-icons', smNi); } catch (e) {}</script>
 @if (! empty($splash))
     <script>try { var smNav = performance.getEntriesByType('navigation')[0]; var smReload = smNav ? smNav.type === 'reload' : performance.navigation.type === 1; var smFirst = !sessionStorage.getItem('simagang-splash'); sessionStorage.setItem('simagang-splash', '1'); var smPrev = sessionStorage.getItem('simagang-nav'); sessionStorage.removeItem('simagang-nav'); if (smReload || smFirst) { document.documentElement.classList.add('sm-splash-on'); setTimeout(function () { document.documentElement.classList.remove('sm-splash-on'); }, 9000); } else if (smPrev) { if (/^(#|rgb)/.test(smPrev)) document.documentElement.style.setProperty('--sm-nav-color', smPrev); document.documentElement.classList.add('sm-navbar-on', 'sm-navbar-resume'); } } catch (e) {}</script>
     <link rel="stylesheet" href="{{ asset('css/splash.css') }}?v={{ @filemtime(public_path('css/splash.css')) }}">
@@ -19,3 +21,4 @@
 <link rel="stylesheet" href="{{ asset('css/scrollbar.css') }}?v={{ @filemtime(public_path('css/scrollbar.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/dark-mode.css') }}?v={{ @filemtime(public_path('css/dark-mode.css')) }}">
 <script defer src="{{ asset('js/dark-mode.js') }}?v={{ @filemtime(public_path('js/dark-mode.js')) }}"></script>
+<script defer src="{{ asset('js/nav-icons.js') }}?v={{ @filemtime(public_path('js/nav-icons.js')) }}"></script>

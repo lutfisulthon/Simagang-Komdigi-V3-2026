@@ -241,6 +241,10 @@ html[data-theme="dark"] :is([data-dm-flip], [data-dm-flip] *):is(.sb-link, a.sb-
 html[data-theme="dark"] :is([data-dm-flip], [data-dm-flip] *).sb-logout:hover { background: #ffe4e6 !important; color: #be123c !important; }
 /* Item berlencana (mis. Chat Publik): yang difilter hanya teksnya, bukan seluruh baris. */
 html[data-theme="dark"] .sb-link:hover > span[data-dm-flip]:not(.sb-ico) { color: #0f172a !important; }
+/* Teks menu aktif: putih netral seperti menu lain (bukan biru). Penanda aktifnya tetap latar pil, garis kiri, dan ikon.
+   Yang tidak difilter langsung putih; yang difilter memakai hitam supaya terbalik menjadi putih. */
+html[data-theme="dark"] .sb-link.is-active > span:not(.sb-ico):not([data-dm-flip]) { color: #f5f5f5 !important; }
+html[data-theme="dark"] .sb-link.is-active > span:not(.sb-ico):is([data-dm-flip], [data-dm-flip] *) { color: #000 !important; }
 
 /* ── Baris tabel di halaman (page-ui.css): hover redup; baris "kosong" tidak perlu hover sama sekali ── */
 html[data-theme="dark"] main tbody tr:hover { background: var(--dm-hover) !important; }
@@ -349,16 +353,27 @@ html[data-theme="dark"] main tbody tr:has(> td[colspan]:only-child):hover { back
 .sm-switch[aria-checked="true"] > span { transform: translateX(18px); }
 .sm-switch:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
 
-/* ── Tombol mode gelap tersendiri (x-theme-toggle): menyala saat mode gelap aktif ── */
+/* ── Tombol mode gelap tersendiri (x-theme-toggle): saat aktif hanya bulan sabitnya yang kuning, tanpa kotak/latar ── */
 .sm-theme__btn--toggle[aria-checked="true"],
-.tb .sm-theme__btn--toggle[aria-checked="true"] { background: #eef2ff; color: #3730a3; border-color: #e0e7ff; }
-.sm-theme__btn--toggle:hover i { transform: rotate(-16deg) scale(1.1); }
+.tb .sm-theme__btn--toggle[aria-checked="true"],
 html[data-theme="dark"] .sm-theme__btn--toggle[aria-checked="true"],
-html[data-theme="dark"] .tb .sm-theme__btn--toggle[aria-checked="true"] {
-    background: rgba(99, 140, 255, 0.15) !important;
-    color: #a5b4fc !important;
-    border-color: rgba(99, 140, 255, 0.25) !important;
+html[data-theme="dark"] .tb .sm-theme__btn--toggle[aria-checked="true"],
+html[data-theme="dark"] .sm-theme__btn--toggle[aria-checked="true"]:hover {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: #facc15 !important;
 }
+.sm-theme__btn--toggle:hover i { transform: rotate(-16deg) scale(1.1); }
+html[data-theme="dark"] .sm-theme__btn--toggle[aria-checked="true"] i { color: #facc15 !important; filter: drop-shadow(0 0 5px rgba(250, 204, 21, .45)); }
+
+/* ── Pilihan ikon menu (panel gerigi): tiga tombol dalam satu pil ── */
+.sm-theme__row--stack { flex-direction: column; align-items: stretch; gap: 8px; }
+.sm-seg { display: flex; padding: 3px; gap: 2px; border-radius: 10px; background: #f1f5f9; }
+.sm-seg button { flex: 1; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #475569; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.sm-seg button:hover { color: #0f172a; }
+.sm-seg button[aria-checked="true"] { background: #fff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
+.sm-seg button:focus-visible { outline: 2px solid #6366f1; outline-offset: 1px; }
 
 /* ── Baris Panduan & Buku Manual di panel gerigi ── */
 .sm-theme__links { display: flex; flex-direction: column; gap: 2px; }
