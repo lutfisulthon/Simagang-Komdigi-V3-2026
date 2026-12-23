@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Industri;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Industri;
+use App\Models\Tenant;
+use App\Support\Wilayah;
 use Illuminate\Support\Facades\Storage;
 
 class IndustriProfileController extends Controller
@@ -66,15 +68,12 @@ class IndustriProfileController extends Controller
             ],
 
             'alamat_industri' => [
-                'nullable',
+                'required',
                 'string'
             ],
 
-            'kota_kabupaten' => [
-                'nullable',
-                'string',
-                'max:255'
-            ],
+            'provinsi' => Wilayah::aturanProvinsi(),
+            'kota_kabupaten' => Wilayah::aturanKota($request->input('provinsi')),
 
             'email_industri' => [
                 'required',
@@ -93,6 +92,14 @@ class IndustriProfileController extends Controller
                 'string',
                 'max:255'
             ],
+        ], [
+            'required' => ':Attribute wajib diisi.',
+            'in' => ':Attribute yang dipilih tidak valid.',
+            'max' => ':Attribute maksimal :max karakter.',
+        ], [
+            'provinsi' => 'provinsi',
+            'kota_kabupaten' => 'kota/kabupaten',
+            'alamat_industri' => 'alamat kantor',
         ]);
 
         /**
@@ -116,7 +123,7 @@ class IndustriProfileController extends Controller
         /**
          * Create atau update profile
          */
-        Industri::updateOrCreate(
+        $profil = Industri::updateOrCreate(
             [
                 'user_id' => $user->id
             ],
@@ -143,6 +150,13 @@ class IndustriProfileController extends Controller
                 'status' => $industri->status ?? 'pending',
             ]
         );
+
+        // Setiap kantor industri adalah tenant sendiri (dibuat saat profil pertama kali diisi).
+        $request->validate(['zona_waktu' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Tenant::ZONA_WAKTU))]]);
+        $tenant = Tenant::untukIndustri($profil);
+        if ($request->filled('zona_waktu')) {
+            $tenant->update(['zona_waktu' => $request->input('zona_waktu')]);
+        }
 
         return redirect()
             ->route('industri.dashboard')

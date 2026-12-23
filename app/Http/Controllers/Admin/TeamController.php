@@ -30,7 +30,7 @@ class TeamController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:teams,name'],
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('teams', 'name')->where('tenant_id', \App\Models\Tenant::currentId())],
         ]);
 
         Team::create($validated);
@@ -47,7 +47,7 @@ class TeamController extends Controller
     public function update(Request $request, Team $team)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:teams,name,' . $team->id],
+            'name' => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('teams', 'name')->where('tenant_id', \App\Models\Tenant::currentId())->ignore($team->id)],
         ]);
 
         $team->update($validated);

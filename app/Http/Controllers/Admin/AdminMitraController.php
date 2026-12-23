@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Industri;
 use App\Models\Institusi;
 use App\Models\Pengajuan;
+use App\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
@@ -153,7 +154,7 @@ public function store(Request $request)
     DB::transaction(function () use ($request) {
         $role = $request->jenis_mitra === 'institusi' ? 'institusi' : 'industri';
 
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => $request->nama_admin,
             'email' => $request->email,
             'password' => Hash::make($request->password),
@@ -180,7 +181,7 @@ public function store(Request $request)
         }
 
         if ($request->jenis_mitra === 'industri') {
-            Industri::create([
+            $industri = Industri::create([
                 'user_id' => $user->id,
                 'nama_industri' => $request->nama_industri,
                 'bidang_industri' => $request->bidang_industri,
@@ -193,6 +194,9 @@ public function store(Request $request)
                 'status' => 'disetujui',
                 'is_active' => true,
             ]);
+
+            // Kantor industri = tenant sendiri; akunnya menjadi admin kantor itu.
+            Tenant::untukIndustri($industri);
         }
     });
 

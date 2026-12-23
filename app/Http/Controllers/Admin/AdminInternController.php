@@ -227,7 +227,7 @@ class AdminInternController extends Controller
             'soft_skill' => ['nullable', 'string'],
         ]);
 
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Industri;
 use App\Models\Intern;
+use App\Models\Tenant;
 use Illuminate\Http\Request;
 
 class AdminMonitoringIndustriController extends Controller
@@ -16,7 +17,7 @@ class AdminMonitoringIndustriController extends Controller
 
     public function index(Request $request)
     {
-        $industris = Industri::where('nama_industri', '!=', 'BBLSDM Komdigi Makassar')
+        $industris = Industri::where('id', '!=', Tenant::pusat()?->industri_id ?? 0)
             ->get()
             ->map(function ($industri) {
                 $internQuery = Intern::whereHas('pengajuanDetail.pengajuan.lowongan', function ($q) use ($industri) {
@@ -42,7 +43,7 @@ class AdminMonitoringIndustriController extends Controller
 
     public function show(Request $request, Industri $industri)
     {
-        if ($industri->nama_industri === 'BBLSDM Komdigi Makassar') {
+        if ($industri->id === Tenant::pusat()?->industri_id) {
             return redirect()->route('admin.intern.index');
         }
 

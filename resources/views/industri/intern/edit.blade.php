@@ -471,7 +471,7 @@
         </div>
 
         {{-- ─ SECTION 3: Penempatan ─ --}}
-        {{-- <div class="panel anim-3 mb-5">
+        <div class="panel anim-3 mb-5">
             <p class="section-label">Bagian 3 dari 5</p>
             <div class="section-header">
                 <div class="section-icon green"><i class="fas fa-users"></i></div>
@@ -482,6 +482,14 @@
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;" class="md-grid-2">
+                @if($mentors->isEmpty())
+                    <div style="grid-column:1/-1;padding:12px 16px;border-radius:12px;background:#fffbeb;border:1.5px solid #fde68a;color:#92400e;font-size:13px;font-weight:600;">
+                        <i class="fas fa-triangle-exclamation mr-2"></i>
+                        Kantor Anda belum memiliki mentor aktif.
+                        <a href="{{ route('industri.mentor.create') }}" style="text-decoration:underline;">Tambah mentor</a>
+                        terlebih dahulu agar peserta bisa dibimbing dan workspace-nya terbentuk.
+                    </div>
+                @endif
                 <div>
                     <label class="form-label" for="mentorSelect">Mentor</label>
                     <select name="mentor_id" id="mentorSelect" class="form-control">
@@ -490,7 +498,7 @@
                             <option value="{{ $mentor->id }}"
                                     data-team="{{ $mentor->team?->name ?? 'Belum masuk dalam tim' }}"
                                     {{ old('mentor_id', $intern->mentor_id) == $mentor->id ? 'selected' : '' }}>
-                                {{ $mentor->name }}{{ $mentor->position ? ' – '.$mentor->position : '' }}
+                                {{ $mentor->name }}{{ $mentor->position ? ' – '.$mentor->position : '' }}{{ $mentor->is_active ? '' : ' (nonaktif)' }}
                             </option>
                         @endforeach
                     </select>
@@ -508,7 +516,7 @@
                     </div>
                 </div>
             </div>
-        </div> --}}
+        </div>
 
         {{-- ─ SECTION 4: Foto & Periode ─ --}}
         <div class="panel anim-4 mb-5">

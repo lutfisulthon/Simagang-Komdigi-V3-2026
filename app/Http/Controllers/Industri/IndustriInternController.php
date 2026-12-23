@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Industri;
 
 use App\Http\Controllers\Controller;
 use App\Models\Intern;
+use App\Models\Mentor;
+use App\Models\Team;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Models\PengajuanDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use App\Support\SafeUpload;
 
@@ -36,6 +40,46 @@ class IndustriInternController extends Controller
         abort_if(!$owns, 403, 'Anda tidak memiliki akses ke data ini.');
     }
 
+    /** Mentor aktif milik kantor ini (TenantScope membatasi ke tenant kantor yang login). */
+    private function mentorKantor()
+    {
+        return Mentor::with('team')->where('is_active', true)->orderBy('name')->get();
+    }
+
+    /**
+     * mentor_id harus mentor aktif milik kantor sendiri, bukan milik kantor lain.
+     * Mentor yang sedang dipakai peserta tetap diterima walau sudah nonaktif.
+     */
+    private function aturanMentor(bool $wajib, ?int $mentorSaatIni = null): array
+    {
+        return [
+            $wajib ? 'required' : 'nullable',
+            Rule::exists('mentors', 'id')
+                ->where('tenant_id', Tenant::currentId())
+                ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $mentorSaatIni ?? 0)),
+        ];
+    }
+
+    /**
+     * Bila lowongan peserta sudah menentukan tim penempatan, mentor harus dari tim itu.
+     * Mengembalikan pesan galat, atau null bila cocok.
+     */
+    private function cekTimMentor(?Mentor $mentor, ?int $pengajuanDetailId): ?string
+    {
+        if (! $mentor || ! $pengajuanDetailId) {
+            return null;
+        }
+
+        $timLowongan = PengajuanDetail::with('pengajuan.lowongan')->find($pengajuanDetailId)
+            ?->pengajuan?->lowongan?->team_id;
+
+        if ($timLowongan && (int) $mentor->team_id !== (int) $timLowongan) {
+            return 'Mentor harus berasal dari tim penempatan lowongan peserta ini.';
+        }
+
+        return null;
+    }
+
     public function index(Request $request)
     {
         if ($redirect = $this->requireIndustriProfile()) {
@@ -44,7 +88,7 @@ class IndustriInternController extends Controller
 
         $industriId = auth()->user()->industri->id;
 
-        $baseQuery = Intern::with(['user'])
+        $baseQuery = Intern::with(['user', 'team', 'mentor'])
             ->whereNotNull('pengajuan_detail_id')
             ->whereHas('pengajuanDetail.pengajuan.lowongan', function ($query) use ($industriId) {
                 $query->where('industri_id', $industriId);
@@ -52,6 +96,14 @@ class IndustriInternController extends Controller
 
         if ($request->filled('search')) {
             $baseQuery->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $request->search . '%'));
+        }
+
+        if ($request->filled('team_id')) {
+            $baseQuery->where('team_id', $request->team_id);
+        }
+
+        if ($request->filled('mentor_id')) {
+            $baseQuery->where('mentor_id', $request->mentor_id);
         }
 
         $activeInterns = (clone $baseQuery)
@@ -66,9 +118,14 @@ class IndustriInternController extends Controller
             ->paginate(15, ['*'], 'alumni_page')
             ->withQueryString();
 
+        $teams = Team::orderBy('name')->get();
+        $mentors = Mentor::orderBy('name')->get();
+
         return view('industri.intern.index', compact(
             'activeInterns',
-            'alumniInterns'
+            'alumniInterns',
+            'teams',
+            'mentors'
         ));
     }
 
@@ -90,7 +147,9 @@ class IndustriInternController extends Controller
             ->doesntHave('intern')
             ->get();
 
-        return view('industri.intern.create', compact('calonMagang'));
+        $mentors = $this->mentorKantor();
+
+        return view('industri.intern.create', compact('calonMagang', 'mentors'));
     }
 
     public function store(Request $request)
@@ -111,12 +170,16 @@ class IndustriInternController extends Controller
             'institution'         => ['required', 'string', 'max:255'],
             'purpose'             => ['nullable', 'string', 'in:Magang,KKN Profesi,PKL,Praktek Industri,Magang Industri,Guru Magang Industri,Job on Training'],
             'pengajuan_detail_id' => ['required', 'exists:pengajuan_details,id'],
+            'mentor_id'           => $this->aturanMentor(true),
             'start_date'          => ['required', 'date'],
             'end_date'            => ['required', 'date', 'after:start_date'],
             'photo'               => ['required', 'image', 'max:2048'],
             'password'            => ['required', Password::defaults()],
             'hard_skill'          => ['nullable', 'string'],
             'soft_skill'          => ['nullable', 'string'],
+        ], [
+            'mentor_id.required' => 'Mentor wajib dipilih.',
+            'mentor_id.exists'   => 'Mentor yang dipilih tidak valid atau bukan mentor aktif kantor Anda.',
         ]);
 
         // Pastikan pengajuan_detail_id memang milik industri ini
@@ -124,7 +187,12 @@ class IndustriInternController extends Controller
             $q->where('industri_id', $industri->id);
         })->findOrFail($validated['pengajuan_detail_id']);
 
-        $user = User::create([
+        $mentor = Mentor::find($validated['mentor_id']);
+        if ($galat = $this->cekTimMentor($mentor, $detail->id)) {
+            return back()->withErrors(['mentor_id' => $galat])->withInput();
+        }
+
+        $user = User::forceCreate([
             'name'     => $validated['name'],
             'email'    => $validated['email'],
             'password' => Hash::make($validated['password']),
@@ -170,8 +238,8 @@ class IndustriInternController extends Controller
             'name'                => $validated['name'],
             'gender'              => $validated['gender'],
             'education_level'     => $validated['education_level'],
-            'major'               => $validated['major'],
-            'phone'               => $validated['phone'],
+            'major'               => ($validated['major'] ?? null),
+            'phone'               => ($validated['phone'] ?? null),
             'institution'         => $institution,
             'purpose'             => $validated['purpose'] ?? null,
             'start_date'          => $validated['start_date'],
@@ -179,6 +247,8 @@ class IndustriInternController extends Controller
             'photo_path'          => $photoPath,
             'is_active'           => $request->boolean('is_active', false),
             'pengajuan_detail_id' => $validated['pengajuan_detail_id'],
+            'mentor_id'           => $mentor->id,
+            'team_id'             => $mentor->team_id,
             'hard_skill'          => $validated['hard_skill'] ?? null,
             'soft_skill'          => $validated['soft_skill'] ?? null,
         ]);
@@ -212,7 +282,14 @@ class IndustriInternController extends Controller
     {
         $this->authorizeIntern($intern);
 
-        return view('industri.intern.edit', compact('intern'));
+        $mentors = $this->mentorKantor();
+
+        // Mentor peserta yang kini nonaktif tetap ditampilkan agar pilihan lama tidak hilang diam-diam.
+        if ($intern->mentor && ! $mentors->contains('id', $intern->mentor_id)) {
+            $mentors->push($intern->mentor->load('team'));
+        }
+
+        return view('industri.intern.edit', compact('intern', 'mentors'));
     }
 
     public function update(Request $request, Intern $intern)
@@ -233,9 +310,18 @@ class IndustriInternController extends Controller
             'photo'           => ['nullable', 'image', 'max:2048'],
             'password'        => ['nullable', Password::defaults()],
             'is_active'       => ['boolean'],
+            'mentor_id'       => $this->aturanMentor(false, $intern->mentor_id),
             'hard_skill'      => ['nullable', 'string'],
             'soft_skill'      => ['nullable', 'string'],
+        ], [
+            'mentor_id.required' => 'Mentor wajib dipilih.',
+            'mentor_id.exists'   => 'Mentor yang dipilih tidak valid atau bukan mentor aktif kantor Anda.',
         ]);
+
+        $mentor = ! empty($validated['mentor_id']) ? Mentor::find($validated['mentor_id']) : null;
+        if ($galat = $this->cekTimMentor($mentor, $intern->pengajuan_detail_id)) {
+            return back()->withErrors(['mentor_id' => $galat])->withInput();
+        }
 
         $intern->user->update([
             'name'  => $validated['name'],
@@ -257,13 +343,15 @@ class IndustriInternController extends Controller
             'name'            => $validated['name'],
             'gender'          => $validated['gender'],
             'education_level' => $validated['education_level'],
-            'major'           => $validated['major'],
-            'phone'           => $validated['phone'],
+            'major'           => ($validated['major'] ?? null),
+            'phone'           => ($validated['phone'] ?? null),
             'institution'     => $institution,
             'purpose'         => $validated['purpose'] ?? null,
             'start_date'      => $validated['start_date'],
             'end_date'        => $validated['end_date'],
             'is_active'       => $request->boolean('is_active', false),
+            'mentor_id'       => $mentor?->id,
+            'team_id'         => $mentor?->team_id,
             'hard_skill'      => $validated['hard_skill'] ?? null,
             'soft_skill'      => $validated['soft_skill'] ?? null,
         ];

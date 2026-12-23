@@ -98,7 +98,7 @@
         if (pw && pw2 && pw2.value && pw2.value !== pw.value) { const h = $('matchHint'); h.textContent = 'Password belum sama.'; h.className = 'rg-help bad'; }
         return bad;
     }
-    const focusEl = (el) => (el.matches('input') ? el : el.querySelector('input')).focus({ preventScroll: false });
+    const focusEl = (el) => (el.matches('input, select') ? el : el.querySelector('input')).focus({ preventScroll: false });
 
     // ── Formulir bertahap: satu langkah per layar, berganti dengan efek pop ──
     const panes = [...form.querySelectorAll('.rg-pane')];

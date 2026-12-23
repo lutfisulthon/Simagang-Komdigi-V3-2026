@@ -7,6 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Channel extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
+    /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return ['workspace', 'creator'];
+    }
+
     use HasFactory;
 
     protected $fillable = [

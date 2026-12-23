@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PublicChatMessage extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
+    /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return ['user'];
+    }
+
     protected $fillable = ['user_id', 'text', 'pinned_at', 'pinned_until'];
 
     protected $casts = [

@@ -134,6 +134,8 @@ body {
 .rg-input.is-invalid:focus { box-shadow: 0 0 0 4px rgba(239, 68, 68, .14); }
 .rg-input.rg-input--ro { background: #eef2f8; color: #64748b; cursor: default; }
 .rg-input.has-eye { padding-right: 48px; }
+select.rg-input { cursor: pointer; text-overflow: ellipsis; }
+select.rg-input:disabled { opacity: .6; cursor: not-allowed; }
 /* isian otomatis peramban: samakan dengan gaya kolom, bukan kuning/biru bawaan */
 .rg-input:-webkit-autofill, .rg-input:-webkit-autofill:hover, .rg-input:-webkit-autofill:focus {
     -webkit-text-fill-color: #1f2937; caret-color: #1f2937; -webkit-box-shadow: 0 0 0 100px #f8faff inset; transition: background-color 9999s;

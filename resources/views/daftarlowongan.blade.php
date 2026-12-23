@@ -189,6 +189,17 @@
                                 <i class="fas fa-users"></i>
                                 {{ $lowongan->kuota_peserta ?? 0 }} Peserta
                             </span>
+                            @php
+                                $industriLok = $lowongan->industri;
+                                $alamatLowongan = collect([optional($industriLok)->alamat_industri, optional($industriLok)->kota_kabupaten])
+                                    ->filter(fn ($v) => filled($v) && $v !== '-')->unique()->implode(', ');
+                            @endphp
+                            @if($alamatLowongan)
+                                <span class="meta-chip" style="flex-basis: 100%; min-width: 0;" title="{{ $alamatLowongan }}">
+                                    <i class="fas fa-location-dot"></i>
+                                    <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $alamatLowongan }}</span>
+                                </span>
+                            @endif
                         </div>
 
                         <div class="card-footer">

@@ -6,6 +6,18 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
 class Kernel extends HttpKernel
 {
+    public function __construct(\Illuminate\Contracts\Foundation\Application $app, \Illuminate\Routing\Router $router)
+    {
+        parent::__construct($app, $router);
+
+        // Kunci tenant harus aktif sebelum model dari URL di-resolve, agar /admin/intern/{id}
+        // milik kantor lain menghasilkan 404, bukan data kantor lain.
+        $this->addToMiddlewarePriorityBefore(
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\KunciTenantPusat::class
+        );
+    }
+
     /**
      * The application's global HTTP middleware stack.
      *
@@ -66,6 +78,8 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+        'tanpa-penyaring-tenant' => \App\Http\Middleware\TanpaPenyaringTenant::class,
+        'tenant-pusat' => \App\Http\Middleware\KunciTenantPusat::class,
         'intern' => \App\Http\Middleware\EnsureUserIsIntern::class,
         'mentor' => \App\Http\Middleware\EnsureUserIsMentor::class,
         'institusi' => \App\Http\Middleware\EnsureUserIsInstitusi::class,

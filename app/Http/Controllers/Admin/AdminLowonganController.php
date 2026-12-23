@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use App\Models\Lowongan;
 use App\Models\Industri;
 use App\Models\Team;
+use App\Models\Tenant;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\Rule;
 
 class AdminLowonganController extends Controller
 {
@@ -31,10 +34,7 @@ class AdminLowonganController extends Controller
     {
         $industri = auth()->user()->industri;
 
-        $query = Lowongan::with('industri')
-            ->whereHas('industri', function ($q) {
-                $q->where('nama_industri', 'BBLSDM Komdigi Makassar');
-            })
+        $query = $this->lowonganBalai(Lowongan::with('industri'))
             ->orderByRaw("
                 CASE
                     WHEN status_verifikasi = 'pending' THEN 1
@@ -77,9 +77,7 @@ class AdminLowonganController extends Controller
         }
 
         // data statistik
-        $totalLowongan = Lowongan::whereHas('industri', function ($q) {
-            $q->where('nama_industri', 'BBLSDM Komdigi Makassar');
-        })->count();
+        $totalLowongan = $this->lowonganBalai(Lowongan::query())->count();
 
         $totalPending = Lowongan::where('status_verifikasi', 'pending')->count();
 
@@ -126,8 +124,11 @@ class AdminLowonganController extends Controller
      */
     public function store(Request $request)
     {
-        $industri = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')
-            ->firstOrFail();
+        $industri = $this->kantorAdmin()?->industri;
+
+        if (! $industri) {
+            return back()->withInput()->with('error', 'Data industri BBLSDM belum diatur, lowongan belum bisa ditambahkan.');
+        }
 
         $statusverifikasi = 'disetujui';
 
@@ -135,7 +136,7 @@ class AdminLowonganController extends Controller
         $request->validate([
             'judul_lowongan'      => 'required|string|max:255',
             'posisi_magang'       => 'required|string|max:255',
-            'team_id'             => 'required|exists:teams,id',
+            'team_id'             => ['required', $this->timBalai('id')],
             'deskripsi_pekerjaan' => 'required|string',
             'requirements'        => 'required|string',
             'fasilitas'           => 'required|string',
@@ -207,7 +208,7 @@ class AdminLowonganController extends Controller
         $request->validate([
             'judul_lowongan'      => 'required|string|max:255',
             'posisi_magang'       => 'required|string|max:255',
-            'divisi'              => 'required|string|max:255|exists:teams,name',
+            'divisi'              => ['required', 'string', 'max:255', $this->timBalai('name')],
             'deskripsi_pekerjaan' => 'required|string',
             'requirements'        => 'required|string',
             'fasilitas'           => 'required|string',
@@ -248,6 +249,30 @@ class AdminLowonganController extends Controller
         }
         return $lowongan->industri_id === null;
     }
+    /** Kantor admin yang login; super admin (tanpa tenant) memakai tenant pusat BBLSDM. */
+    private function kantorAdmin(): ?Tenant
+    {
+        return Tenant::current() ?? Tenant::pusat();
+    }
+
+    /**
+     * Halaman ini untuk lowongan BBLSDM sendiri. Lowongan kantor industri
+     * diperiksa lewat menu Verifikasi Lowongan.
+     */
+    private function lowonganBalai(Builder $query): Builder
+    {
+        return $query->where('industri_id', $this->kantorAdmin()?->industri_id ?? 0);
+    }
+
+    /** Aturan validasi: tim harus ada dan (bagi admin balai) milik balainya sendiri. */
+    private function timBalai(string $kolom)
+    {
+        $rule = Rule::exists('teams', $kolom);
+        $tenantId = Tenant::currentId();
+
+        return $tenantId === null ? $rule : $rule->where('tenant_id', $tenantId);
+    }
+
     /**
      * Remove the specified resource from storage.
      */

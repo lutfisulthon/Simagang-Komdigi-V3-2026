@@ -11,6 +11,14 @@ use Illuminate\Support\Carbon;
 
 class Task extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
+    /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return ['workspace'];
+    }
+
     use HasFactory, SoftDeletes;
 
     protected $fillable = [

@@ -73,10 +73,13 @@ class AdminAccountController extends Controller
             'role' => ['required', Rule::in($roleOptions)],
         ]);
 
-        $user = User::create([
+        // Admin hanya ada di tenant pusat (BBLSDM); super admin yang membuatnya sendiri tidak punya tenant.
+        $user = User::forceCreate([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => $validated['role'],
+            'tenant_id' => \App\Models\Tenant::pusat()?->id,
         ]);
         $user->syncRoles([$validated['role']]);
 

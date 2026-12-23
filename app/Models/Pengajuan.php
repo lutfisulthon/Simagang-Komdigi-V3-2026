@@ -7,6 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pengajuan extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+    use \App\Models\Concerns\TenantScoped;
+
+    /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return ['lowongan'];
+    }
+
     use HasFactory;
     protected $fillable = [
         'institusi_id',

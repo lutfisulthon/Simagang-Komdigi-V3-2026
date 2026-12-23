@@ -6,8 +6,14 @@
             ['route' => 'industri.lowongan.index', 'match' => ['industri.lowongan.*'], 'icon' => 'fa-briefcase', 'label' => 'Lowongan Magang', 'tone' => 'violet'],
             ['route' => 'industri.pengajuan.index', 'match' => ['industri.pengajuan.*'], 'icon' => 'fa-file-lines', 'label' => 'Pengajuan Magang', 'tone' => 'orange'],
         ],
+        'Pengelolaan' => [
+            ['route' => 'industri.team.index', 'match' => ['industri.team.*'], 'icon' => 'fa-people-group', 'label' => 'Tim/Bagian', 'tone' => 'violet'],
+            ['route' => 'industri.mentor.index', 'match' => ['industri.mentor.*'], 'icon' => 'fa-chalkboard-user', 'label' => 'Mentor', 'tone' => 'teal'],
+            ['route' => 'industri.sharing-session.index', 'match' => ['industri.sharing-session.*'], 'icon' => 'fa-comments', 'label' => 'Sharing Session', 'tone' => 'green'],
+        ],
         'Monitoring' => [
             ['route' => 'industri.intern.index', 'match' => ['industri.intern.*'], 'icon' => 'fa-user-graduate', 'label' => 'Peserta Magang', 'tone' => 'teal'],
+            ['route' => 'industri.monitoring.index', 'match' => ['industri.monitoring.*'], 'icon' => 'fa-chart-line', 'label' => 'Monitoring Peserta', 'tone' => 'blue'],
             ['route' => 'industri.attendance.index', 'match' => ['industri.attendance.*'], 'icon' => 'fa-calendar-check', 'label' => 'Absensi', 'tone' => 'green'],
             ['route' => 'industri.logbook.index', 'match' => ['industri.logbook.*'], 'icon' => 'fa-book-open', 'label' => 'Logbook', 'tone' => 'amber'],
             ['route' => 'industri.microskill.index', 'match' => ['industri.microskill.*'], 'icon' => 'fa-award', 'label' => 'Mikro Skill', 'tone' => 'orange'],

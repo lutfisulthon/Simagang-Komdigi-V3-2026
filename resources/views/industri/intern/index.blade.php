@@ -332,13 +332,13 @@
                     <h2>Filter Data</h2>
                 </div>
                 <form method="GET" action="{{ route('industri.intern.index') }}"
-                      class="grid grid-cols-1 md:grid-cols-2 gap-4 p-6">
+                      class="grid grid-cols-1 md:grid-cols-4 gap-4 p-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-600 mb-2">Cari Nama</label>
                         <input type="text" name="search" value="{{ request('search') }}"
                             class="input-main" placeholder="Ketik nama peserta..." />
                     </div>
-                    {{-- <div>
+                    <div>
                         <label class="block text-sm font-medium text-gray-600 mb-2">Tim</label>
                         <select name="team_id" class="input-main">
                             <option value="">Semua Tim</option>
@@ -349,8 +349,8 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div> --}}
-                    {{-- <div>
+                    </div>
+                    <div>
                         <label class="block text-sm font-medium text-gray-600 mb-2">Mentor</label>
                         <select name="mentor_id" class="input-main">
                             <option value="">Semua Mentor</option>
@@ -361,12 +361,12 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div> --}}
+                    </div>
                     <div class="flex items-end gap-2">
                         <button type="submit" class="action-mobile flex-1 btn-filter">
                             <i class="fas fa-filter"></i>Filter
                         </button>
-                        @if(request()->anyFilled(['search']))
+                        @if(request()->anyFilled(['search', 'team_id', 'mentor_id']))
                             <a href="{{ route('industri.intern.index') }}" class="btn-reset">
                                 <i class="fas fa-times"></i>
                             </a>
@@ -393,8 +393,8 @@
                                     <th>Nama</th>
                                     <th>Email</th>
                                     <th>Institusi</th>
-                                    {{-- <th>Tim</th>
-                                    <th>Mentor</th> --}}
+                                    <th>Tim</th>
+                                    <th>Mentor</th>
                                     <th>Status</th>
                                     <th style="text-align:center;">Aksi</th>
                                 </tr>
@@ -419,14 +419,22 @@
                                         <td class="text-gray-600" style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                                             {{ $intern->institution }}
                                         </td>
-                                        {{-- <td>
+                                        <td>
                                             @if($intern->team)
                                                 <span class="pill pill-blue">{{ $intern->team->name }}</span>
                                             @else
                                                 <span class="pill pill-gray">—</span>
                                             @endif
-                                        </td> --}}
-                                        {{-- <td class="text-gray-600">{{ $intern->mentor?->name ?? '—' }}</td> --}}
+                                        </td>
+                                        <td class="text-gray-600">
+                                            @if($intern->mentor)
+                                                {{ $intern->mentor->name }}
+                                            @else
+                                                <a href="{{ route('industri.intern.edit', $intern) }}" class="pill" style="background:#fffbeb;color:#b45309;">
+                                                    <i class="fas fa-user-plus" style="font-size:10px;margin-right:4px;"></i>Atur mentor
+                                                </a>
+                                            @endif
+                                        </td>
                                         <td>
                                             @if($intern->is_active)
                                                 <span class="pill pill-green">
@@ -488,8 +496,8 @@
                                     <th>Nama</th>
                                     <th>Email</th>
                                     <th>Institusi</th>
-                                    {{-- <th>Tim</th>
-                                    <th>Mentor</th> --}}
+                                    <th>Tim</th>
+                                    <th>Mentor</th>
                                     <th style="text-align:center;">Aksi</th>
                                 </tr>
                             </thead>
@@ -514,14 +522,14 @@
                                         <td class="text-gray-500" style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                                             {{ $intern->institution }}
                                         </td>
-                                        {{-- <td>
+                                        <td>
                                             @if($intern->team)
                                                 <span class="pill pill-gray">{{ $intern->team->name }}</span>
                                             @else
                                                 <span class="text-gray-300">—</span>
                                             @endif
                                         </td>
-                                        <td class="text-gray-500">{{ $intern->mentor?->name ?? '—' }}</td> --}}
+                                        <td class="text-gray-500">{{ $intern->mentor?->name ?? '—' }}</td>
                                         <td>
                                             <div class="action-group">
                                                 <a href="{{ route('industri.intern.show', $intern) }}"

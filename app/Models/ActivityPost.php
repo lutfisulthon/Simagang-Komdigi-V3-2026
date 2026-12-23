@@ -7,6 +7,14 @@ use Illuminate\Support\Str;
 
 class ActivityPost extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
+    /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return ['authorUser'];
+    }
+
     protected $fillable = [
         'created_by',
         'title',

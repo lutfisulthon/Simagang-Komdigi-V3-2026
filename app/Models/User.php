@@ -13,6 +13,24 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
+    /** Tanpa induk: tenant_id diambil dari tenant user yang login (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return [];
+    }
+
+    /** Akun global (super admin, kampus/sekolah) tidak pernah diberi tenant. */
+    protected function resolveTenantId(): ?int
+    {
+        if (in_array($this->getAttributes()['role'] ?? null, ['super_admin', 'institusi'], true)) {
+            return null;
+        }
+
+        return $this->tenantIdFromParentOrCurrent();
+    }
+
     use HasApiTokens, HasRoles, HasPermissions, HasFactory, Notifiable;
 
     /**

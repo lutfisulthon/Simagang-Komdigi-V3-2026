@@ -8,6 +8,14 @@ use App\Models\User;
 
 class SharingSession extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant, \App\Models\Concerns\TenantScoped;
+
+    /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
+    public function tenantParents(): array
+    {
+        return ['creator'];
+    }
+
     public const EVALUATION_FORM_LINK = 'https://s.komdigi.go.id/Sharingsession-magang';
 
     protected $fillable = [
