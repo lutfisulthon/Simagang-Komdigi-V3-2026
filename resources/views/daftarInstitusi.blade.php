@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('layouts.partials.theme-head')
-    <title>Pendaftaran Mitra Pendidikan - Simagang</title>
+    <title>Pengajuan Akun Mitra Pendidikan - Simagang</title>
     <link rel="shortcut icon" href="{{ url('storage/vendor/icon-komdigi.png') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/fa-subset.css') }}?v={{ @filemtime(public_path('vendor/fontawesome/fa-subset.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ @filemtime(public_path('css/fonts.css')) }}">
@@ -16,7 +16,7 @@
 <body>
 <div class="rg">
 
-    <x-auth-brand lead="Daftarkan sekolah atau kampus Anda di Simagang untuk mengajukan magang ke industri mitra dan memantau perkembangan peserta.">Hubungkan siswa dan mahasiswa <span>dengan dunia kerja.</span></x-auth-brand>
+    <x-auth-brand lead="Ajukan akun sekolah atau kampus Anda di Simagang untuk mengajukan magang ke industri mitra dan memantau perkembangan peserta.">Hubungkan siswa dan mahasiswa <span>dengan dunia kerja.</span></x-auth-brand>
 
     {{-- ───────── Formulir ───────── --}}
     <main class="rg-main">
@@ -30,8 +30,8 @@
                 <div class="rg-head">
                     <div class="rg-card__ico rg-card__ico--edu"><i class="fas fa-graduation-cap"></i></div>
                     <div>
-                        <h2>Buat akun mitra pendidikan</h2>
-                        <p class="rg-card__sub">Untuk sekolah dan kampus. Gratis dan tanpa biaya.</p>
+                        <h2>Ajukan akun mitra pendidikan</h2>
+                        <p class="rg-card__sub">Untuk sekolah dan kampus. Gratis, aktif penuh setelah diverifikasi admin.</p>
                     </div>
                 </div>
 
@@ -216,7 +216,7 @@
 
                         <div class="rg-role">
                             <i class="fas fa-shield-halved"></i>
-                            <span>Anda akan terdaftar sebagai <b>Admin Institusi</b> dan dapat mengajukan magang serta memantau peserta dari institusi Anda.</span>
+                            <span>Setelah akun dibuat: <b>lengkapi profil</b>, lalu <b>ajukan verifikasi</b>. Menu pengajuan magang dan peserta terbuka setelah admin menyetujui.</span>
                         </div>
                     </div>
 
@@ -233,7 +233,7 @@
     </main>
 </div>
 
-<!-- ── WELCOME VIDEO MODAL ── -->
+<!-- ── PERINGATAN: FORMULIR UNTUK KAMPUS / SEKOLAH ── -->
 <div id="videoWelcomeModal" class="welcome-modal">
     <div class="welcome-modal-content">
         
@@ -249,24 +249,10 @@
             </div>
         </div>
 
-        <!-- Video Player Frame (PERBAIKAN URL SEMAT YOUTUBE) -->
-        <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-inner bg-slate-950 border border-slate-200">
-            <iframe id="tutorialVideoFrame" class="w-full h-full" 
-                    src="https://www.youtube.com/embed/GorIEj-qp6A?enablejsapi=1&rel=0" 
-                    title="Panduan Alur Pendaftaran Mitra" frameborder="0" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                    allowfullscreen>
-            </iframe>
-        </div>
-
-        <p class="text-[11px] text-slate-400 text-center mt-2.5 leading-relaxed">
-            Silakan tonton video alur panduan di atas terlebih dahulu agar tidak terjadi kesalahan validasi data institusi Anda.
-        </p>
-
         <!-- Action Button -->
-        <div class="flex items-center justify-center mt-5 pt-3.5 border-t border-slate-100">
+        <div class="flex items-center justify-center mt-5">
             <button type="button" onclick="closeWelcomeModal()" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-md shadow-slate-800/10 flex items-center gap-2">
-                Saya Mengerti, Lewati Panduan <i class="fas fa-arrow-right text-[10px]"></i>
+                Saya Mengerti <i class="fas fa-arrow-right text-[10px]"></i>
             </button>
         </div>
 
@@ -275,7 +261,7 @@
 
 <script src="{{ asset('js/mitra-register.js') }}?v={{ @filemtime(public_path('js/mitra-register.js')) }}" defer></script>
 <script>
-    // ── Modal panduan ──────────────────────────────────────────────
+    // ── Modal peringatan ──────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', function () {
         var modal = document.getElementById('videoWelcomeModal');
         if (modal) setTimeout(function () { modal.classList.add('open'); }, 300);
@@ -299,10 +285,7 @@
 
     function closeWelcomeModal() {
         var modal = document.getElementById('videoWelcomeModal');
-        var frame = document.getElementById('tutorialVideoFrame');
         if (modal) modal.classList.remove('open');
-        // Hentikan video seketika saat modal ditutup
-        if (frame) frame.src = frame.src;
     }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWelcomeModal(); });
 </script>
