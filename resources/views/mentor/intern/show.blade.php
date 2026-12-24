@@ -207,7 +207,7 @@
                                 <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">File</p>
                                 <a class="text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline break-all" 
                                    target="_blank" 
-                                   href="{{ url('storage/'.$intern->finalReport->file_path) }}">
+                                   href="{{ route('download', ['path' => $intern->finalReport->file_path]) }}">
                                     {{ $intern->finalReport->file_name }}
                                 </a>
                             </div>

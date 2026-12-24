@@ -108,7 +108,7 @@
                                     </label>
                                     @if ($pengajuan->surat_path)
                                         <p class="mb-2 text-xs text-slate-500">
-                                            File saat ini: <a href="{{ asset('storage/' . $pengajuan->surat_path) }}"
+                                            File saat ini: <a href="{{ route('pengajuan.surat', $pengajuan) }}"
                                                 class="text-blue-600 hover:underline" target="_blank">Lihat file</a>
                                         </p>
                                     @endif
