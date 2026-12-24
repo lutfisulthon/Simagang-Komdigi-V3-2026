@@ -71,6 +71,9 @@ class PengajuanController extends Controller
     
     public function create(Lowongan $lowongan)
     {
+        // Lowongan yang belum disetujui admin tidak boleh dilamar lewat URL langsung.
+        abort_unless($lowongan->status_verifikasi === 'disetujui', 404);
+
         return view('institusi.pengajuan.create', compact('lowongan'));
     }
 
@@ -132,6 +135,10 @@ class PengajuanController extends Controller
 
                 if (!$lowongan) {
                     throw new \Exception('Lowongan tidak ditemukan.');
+                }
+
+                if ($lowongan->status_verifikasi !== 'disetujui') {
+                    throw new \Exception('Lowongan ini belum disetujui admin.');
                 }
 
                 if ($lowongan->status !== 'dibuka') {

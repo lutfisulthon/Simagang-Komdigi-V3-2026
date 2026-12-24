@@ -100,6 +100,25 @@ class KantorMandiriTest extends TestCase
         return Lowongan::create($isi);
     }
 
+    public function test_lowongan_yang_belum_disetujui_admin_tidak_bisa_dilamar(): void
+    {
+        $kampus = $this->makeUser('institusi', 'Kampus Uji');
+        $this->institusi($kampus);
+        $lowongan = $this->buatLowongan(['status_verifikasi' => 'pending']);
+        $isi = fn () => [
+            'surat_magang' => UploadedFile::fake()->create('surat.pdf', 5, 'application/pdf'), 'lowongan_id' => $lowongan->id,
+            'start_date' => '2026-12-21', 'end_date' => '2027-03-21', 'keperluan' => 'Magang', 'no_surat' => '1/UJI/2026', 'tujuan_surat' => 'Pimpinan',
+            'name' => ['Calon'], 'email' => ['calon@test.local'], 'jurusan' => ['Informatika'], 'jenis_kelamin' => ['L'], 'no_telp' => ['0812'],
+        ];
+
+        $this->actingAs($kampus)->get("/institusi/pengajuan/create/{$lowongan->id}")->assertNotFound();
+        $this->post('/institusi/pengajuan', $isi());
+        $this->assertSame(0, Pengajuan::where('lowongan_id', $lowongan->id)->count());
+
+        $lowongan->update(['status_verifikasi' => 'disetujui']);
+        $this->get("/institusi/pengajuan/create/{$lowongan->id}")->assertOk();
+    }
+
     // ── Divisi dari Tim/Bagian ──
 
     public function test_divisi_lowongan_dipilih_dari_tim_kantor_sendiri(): void
