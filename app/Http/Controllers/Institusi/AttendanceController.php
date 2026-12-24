@@ -32,10 +32,19 @@ class AttendanceController extends Controller
     public function index(Request $request)
     {
         $institusi = Auth::user()->institusi;
-        $nowWita   = TimeService::now();
-        $todayWita = $nowWita->toDateString();
-
         $internIds = $this->getInstitusiInternIds();
+
+        // Peserta kampus bisa tersebar di beberapa kantor: "hari ini" mengikuti zona waktu kantor masing-masing.
+        $kantorPeserta = Intern::whereIn('id', $internIds)->pluck('tenant_id', 'id')->map(fn ($id) => (int) $id);
+        $zonaKantor = Tenant::whereIn('id', $kantorPeserta->unique())->pluck('zona_waktu', 'id');
+        $sekarang = $kantorPeserta->unique()
+            ->mapWithKeys(fn ($id) => [$id => TimeService::nowIn($zonaKantor[$id] ?? TimeService::ZONA_BAWAAN)]);
+        $hariIni = fn ($tenantId) => $sekarang[(int) $tenantId]->toDateString();
+        $absensiHariIni = fn ($q) => $q->whereIn('intern_id', $internIds)->where(function ($w) use ($kantorPeserta, $hariIni) {
+            foreach ($kantorPeserta->keys()->groupBy(fn ($id) => $hariIni($kantorPeserta[$id])) as $tanggal => $ids) {
+                $w->orWhere(fn ($x) => $x->whereIn('intern_id', $ids)->whereDate('date', $tanggal));
+            }
+        });
 
         // query absensi
         $query = Attendance::query()
@@ -49,7 +58,7 @@ class AttendanceController extends Controller
 
         // DEFAULT = HARI INI
         if (!$request->filled('date_from') && !$request->filled('date_to')) {
-            $query->whereDate('date', $todayWita);
+            $absensiHariIni($query);
         } else {
 
             if ($request->filled('date_from')) {
@@ -100,7 +109,7 @@ class AttendanceController extends Controller
 
         // Peserta kampus bisa tersebar di beberapa kantor; hari liburnya mengikuti kantor masing-masing.
         $libur = $interns->where('is_active', true)->pluck('tenant_id')->unique()
-            ->mapWithKeys(fn ($id) => [(int) $id => HolidayService::getHolidayName($nowWita, $id)])
+            ->mapWithKeys(fn ($id) => [(int) $id => HolidayService::getHolidayName($sekarang[(int) $id], $id)])
             ->filter();
         $namaKantor = Tenant::whereIn('id', $libur->keys())->pluck('nama_tenant', 'id');
         $kantorLibur = $libur->mapWithKeys(fn ($nama, $id) => [$namaKantor[$id] ?? 'Tanpa kantor' => $nama])->all();
@@ -111,17 +120,15 @@ class AttendanceController extends Controller
 
         if ($showAbsentToday) {
 
-            $presentIds = Attendance::whereIn('intern_id', $internIds)
-                ->whereDate('date', $todayWita)
-                ->pluck('intern_id');
+            $presentIds = $absensiHariIni(Attendance::query())->pluck('intern_id');
 
             // Hanya peserta yang masih menjalani magang: aktif dan periode magangnya
             // sedang berjalan. Alumni (dilepas atau lewat end_date) tidak perlu absen.
             $todayAbsentInterns = $interns
                 ->filter(fn ($intern) => $intern->is_active
                     && !$libur->has((int) $intern->tenant_id)
-                    && (!$intern->end_date || $intern->end_date->toDateString() >= $todayWita)
-                    && (!$intern->start_date || $intern->start_date->toDateString() <= $todayWita))
+                    && (!$intern->end_date || $intern->end_date->toDateString() >= $hariIni($intern->tenant_id))
+                    && (!$intern->start_date || $intern->start_date->toDateString() <= $hariIni($intern->tenant_id)))
                 ->whereNotIn('id', $presentIds->toArray());
 
             if ($request->filled('intern_id')) {
@@ -135,7 +142,7 @@ class AttendanceController extends Controller
             'attendances',
             'interns',
             'todayAbsentInterns',
-            'todayWita',
+            'hariIni',
             'kantorLibur',
             'internStatistics'
         ));

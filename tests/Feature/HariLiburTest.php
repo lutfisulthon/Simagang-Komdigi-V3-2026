@@ -244,6 +244,27 @@ class HariLiburTest extends TestCase
         $this->assertSame([$this->ahmad->id], $r->viewData('todayAbsentInterns')->pluck('id')->values()->all());
     }
 
+    public function test_hari_ini_di_absensi_kampus_mengikuti_zona_waktu_kantor_peserta(): void
+    {
+        [, , $papua] = $this->makeKantor('Kantor Papua');
+        $papua->update(['zona_waktu' => 'Asia/Jayapura']);
+        $this->kantorUji = $papua;
+        $timur = $this->makeIntern('Mahasiswa Papua');
+        $this->kantorUji = null;
+
+        $kampus = $this->makeUser('institusi', 'Kampus Uji');
+        $this->daftarkanKampus($kampus, [$timur, $this->ahmad]);
+        foreach ([$timur, $this->ahmad] as $intern) {
+            \App\Models\Attendance::create(['intern_id' => $intern->id, 'date' => '2026-12-22', 'status' => 'hadir']);
+        }
+
+        // 23.30 WITA tanggal 22 = 00.30 WIT tanggal 23: hanya peserta Papua yang belum absen "hari ini".
+        $this->padaTanggal('2026-12-22 23:30:00');
+        $r = $this->actingAs($kampus->fresh())->get(route('institusi.attendance.index'))->assertOk()->assertSee('23/12/26');
+        $this->assertSame([$timur->id], $r->viewData('todayAbsentInterns')->pluck('id')->values()->all());
+        $this->assertSame([$this->ahmad->id], $r->viewData('attendances')->pluck('intern_id')->all());
+    }
+
     public function test_daftar_resmi_memakai_format_tanggal_yang_benar(): void
     {
         foreach (config('hari_libur') as $tahun => $daftar) {

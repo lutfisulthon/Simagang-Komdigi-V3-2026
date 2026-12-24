@@ -158,7 +158,7 @@
                                         <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
                                             <div class="flex items-center text-xs sm:text-sm text-slate-700">
                                                 <i class="fas fa-calendar mr-1 sm:mr-2 text-slate-400 text-xs"></i>
-                                                <span>{{ \Carbon\Carbon::parse($todayWita)->format('d/m/y') }}</span>
+                                                <span>{{ \Carbon\Carbon::parse($hariIni($absentIntern->tenant_id))->format('d/m/y') }}</span>
                                                 <span class="ml-1 text-xs text-slate-400">(Hari ini)</span>
                                             </div>
                                         </td>
