@@ -148,7 +148,7 @@ class MessageController extends Controller
     public function react(Request $request, Message $message): JsonResponse
     {
         $channel = $message->channel;
-        $this->authorize('view', $channel);
+        $this->authorize('react', $channel);
 
         abort_if($channel->is_archived || $channel->workspace?->is_archived, 403, 'Channel sudah diarsipkan. Reaksi tidak bisa diubah.');
 

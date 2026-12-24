@@ -93,7 +93,7 @@
             </div>
         @endif
     @else
-        <p class="mt-5 text-xs text-slate-500"><i class="fas fa-clipboard-list mr-1"></i>Belum ada tugas. Buka kelompok untuk membuat tugas pertama.</p>
+        <p class="mt-5 text-xs text-slate-500"><i class="fas fa-clipboard-list mr-1"></i>Belum ada tugas.{{ auth()->user()->isMentor() ? ' Buka kelompok untuk membuat tugas pertama.' : '' }}</p>
     @endif
 
     <div class="ws-card__foot">

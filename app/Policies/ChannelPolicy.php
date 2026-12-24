@@ -14,14 +14,21 @@ class ChannelPolicy
     use ChecksWorkspaceAccess;
 
     /**
-     * Admin melihat semua channel. Pengguna lain harus anggota channel dan anggota aktif
+     * Admin melihat semua channel BBLSDM. Akun industri melihat channel kantornya, kecuali percakapan
+     * privat (DM dan channel tertutup). Pengguna lain harus anggota channel dan anggota aktif
      * workspace-nya, sehingga channel tim lain dan DM intern lain tertutup (403).
-     * #pengumuman (tanpa workspace) terbuka untuk admin, serta mentor dan intern di kantor yang sama.
+     * #pengumuman (tanpa workspace) terbuka untuk semua pengguna di kantor yang sama.
      */
     public function view(User $user, Channel $channel): bool
     {
-        if ($this->isWorkspaceAdmin($user)) {
+        $tenantId = $this->kantorChannel($channel);
+
+        if ($this->isWorkspaceAdmin($user, $tenantId)) {
             return true;
+        }
+
+        if ($user->isIndustri()) {
+            return $this->memantau($user, $tenantId) && $channel->type !== 'direct' && ! $channel->is_private;
         }
 
         if (! $this->canUseWorkspace($user)) {
@@ -45,17 +52,27 @@ class ChannelPolicy
             return false;
         }
 
+        if ($user->isIndustri()) {
+            return false;
+        }
+
         if ($channel->workspace_id === null) {
-            return $this->isWorkspaceAdmin($user) || $user->isMentor();
+            return $this->isWorkspaceAdmin($user, $channel->tenant_id) || $user->isMentor();
         }
 
         $workspace = $channel->workspace;
 
-        if ($this->isWorkspaceAdmin($user)) {
+        if ($this->isWorkspaceAdmin($user, $workspace->tenant_id)) {
             return ! $workspace->is_archived;
         }
 
         return $this->canWrite($user, $workspace);
+    }
+
+    /** Memberi reaksi: semua yang boleh melihat, kecuali akun industri (hanya memantau). */
+    public function react(User $user, Channel $channel): bool
+    {
+        return ! $user->isIndustri() && $this->view($user, $channel);
     }
 
     /** Membuat channel di workspace: admin atau mentor workspace itu. Pemakaian: can('create', [Channel::class, $workspace]) */
@@ -65,13 +82,13 @@ class ChannelPolicy
             return false;
         }
 
-        return $this->isWorkspaceAdmin($user) || $this->isWorkspaceMentor($user, $workspace);
+        return $this->isWorkspaceAdmin($user, $workspace->tenant_id) || $this->isWorkspaceMentor($user, $workspace);
     }
 
     /** Menghapus pesan orang lain dan pin pesan: admin, atau mentor di channel timnya. */
     public function moderate(User $user, Channel $channel): bool
     {
-        if ($this->isWorkspaceAdmin($user)) {
+        if ($this->isWorkspaceAdmin($user, $this->kantorChannel($channel))) {
             return true;
         }
 
@@ -89,7 +106,12 @@ class ChannelPolicy
     public function mentionAll(User $user, Channel $channel): bool
     {
         return $this->post($user, $channel)
-            && ($this->isWorkspaceAdmin($user) || $user->isMentor());
+            && ($this->isWorkspaceAdmin($user, $this->kantorChannel($channel)) || $user->isMentor());
+    }
+
+    private function kantorChannel(Channel $channel): ?int
+    {
+        return $channel->workspace_id === null ? $channel->tenant_id : $channel->workspace?->tenant_id;
     }
 
     private function isChannelMember(User $user, Channel $channel): bool

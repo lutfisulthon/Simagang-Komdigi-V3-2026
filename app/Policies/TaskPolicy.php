@@ -191,7 +191,7 @@ class TaskPolicy
     {
         $workspace = $task->workspace;
 
-        if ($this->isWorkspaceAdmin($user)) {
+        if ($this->isWorkspaceAdmin($user, $workspace->tenant_id)) {
             return ! $workspace->is_archived;
         }
 
@@ -200,7 +200,7 @@ class TaskPolicy
 
     private function canViewWorkspace(User $user, Workspace $workspace): bool
     {
-        if ($this->isWorkspaceAdmin($user)) {
+        if ($this->memantau($user, $workspace->tenant_id)) {
             return true;
         }
 

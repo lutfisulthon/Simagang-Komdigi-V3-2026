@@ -38,7 +38,7 @@ class AttachmentController extends Controller
         ]);
 
         $workspace = Workspace::findOrFail($data['workspace_id']);
-        $this->authorize('view', $workspace);
+        $this->authorize('upload', $workspace);
         abort_if($workspace->is_archived, 403, 'Workspace sudah diarsipkan. Berkas tidak bisa diunggah.');
 
         $attachment = $this->attachments->upload($request->file('file'), $request->user(), $workspace->id);

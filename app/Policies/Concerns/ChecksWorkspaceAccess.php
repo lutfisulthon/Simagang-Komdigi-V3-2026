@@ -2,6 +2,7 @@
 
 namespace App\Policies\Concerns;
 
+use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
@@ -16,16 +17,27 @@ trait ChecksWorkspaceAccess
     /** @var array<string, string|null> */
     private array $roleCache = [];
 
-    /** Admin modul Workspace: super_admin dan admin_full. */
-    protected function isWorkspaceAdmin(User $user): bool
+    /**
+     * Pemantau: boleh membuka workspace kantor ini tanpa menjadi anggota. Admin untuk BBLSDM,
+     * akun industri untuk kantornya sendiri (hanya membaca). Data tanpa kantor ikut BBLSDM.
+     */
+    protected function memantau(User $user, ?int $tenantId): bool
     {
-        return $user->isSuperAdmin() || $user->isAdminFull();
+        $kantor = $user->kantorPantauan();
+
+        return $kantor !== null && $kantor === (int) ($tenantId ?? Tenant::pusat()?->id);
     }
 
-    /** Role Institusi dan Industri belum mendapat akses di fase ini. */
+    /** Admin modul Workspace (super_admin dan admin_full), hanya untuk workspace BBLSDM sendiri. */
+    protected function isWorkspaceAdmin(User $user, ?int $tenantId): bool
+    {
+        return ! $user->isIndustri() && $this->memantau($user, $tenantId);
+    }
+
+    /** Role Institusi tidak mendapat akses. */
     protected function canUseWorkspace(User $user): bool
     {
-        return $this->isWorkspaceAdmin($user) || $user->isMentor() || $user->isIntern();
+        return $user->kantorPantauan() !== null || $user->isMentor() || $user->isIntern();
     }
 
     /** Role user di workspace (owner/mentor/member/viewer); null jika bukan anggota aktif. */

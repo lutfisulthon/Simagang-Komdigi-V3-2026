@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Industri;
 use App\Models\Intern;
+use App\Models\Task;
 use App\Models\Tenant;
+use App\Models\Workspace;
 use Illuminate\Http\Request;
 
 class AdminMonitoringIndustriController extends Controller
@@ -79,6 +81,18 @@ class AdminMonitoringIndustriController extends Controller
             'alumni' => (clone $baseQuery)->where('is_active', false)->count(),
         ];
 
-        return view('admin.monitoring.industri.show', compact('industri', 'interns', 'stats'));
+        // Isi workspace kantor lain tidak dibuka untuk admin BBLSDM; cukup angka rekapnya.
+        $aktif = Workspace::where('tenant_id', $industri->tenant_id ?? 0)->where('is_archived', false)->pluck('id');
+        $tugas = Task::whereIn('workspace_id', $aktif)
+            ->selectRaw("count(*) as total, sum(case when status = 'done' then 1 else 0 end) as selesai, sum(case when " . Task::lateSql() . ' then 1 else 0 end) as terlambat')
+            ->toBase()->first();
+        $rekapTugas = [
+            'kelompok' => $aktif->count(),
+            'total' => (int) $tugas->total,
+            'selesai' => (int) $tugas->selesai,
+            'terlambat' => (int) $tugas->terlambat,
+        ];
+
+        return view('admin.monitoring.industri.show', compact('industri', 'interns', 'stats', 'rekapTugas'));
     }
 }

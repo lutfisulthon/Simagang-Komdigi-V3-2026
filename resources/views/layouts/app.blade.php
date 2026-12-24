@@ -6,13 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('layouts.partials.theme-head', ['splash' => true])
     @php
-        // Workspace: aktif untuk admin (super_admin/admin_full), mentor, dan intern bila route-nya terdaftar.
+        // Workspace: aktif untuk admin (super_admin/admin_full), mentor, intern, dan akun industri yang disetujui (hanya memantau).
         $wsUser = auth()->user();
         $wsRole = match (true) {
             ! $wsUser => null,
             $wsUser->isSuperAdmin() || $wsUser->isAdminFull() => 'admin',
             $wsUser->isMentor() => 'mentor',
             $wsUser->isIntern() => 'intern',
+            $wsUser->kantorPantauan() !== null => 'industri',
             default => null,
         };
         $wsEnabled = $wsRole !== null && Route::has('workspace.index');

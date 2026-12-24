@@ -9,6 +9,7 @@ use App\Models\Mentor;
 use App\Models\Message;
 use App\Models\Task;
 use App\Models\Team;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Collection;
@@ -36,7 +37,7 @@ class WorkspaceInsightService
             return $this->internSummary($user, $user->intern);
         }
 
-        abort_unless($user->isMentor() || $user->isSuperAdmin() || $user->isAdminFull(), 403);
+        abort_unless($user->isMentor() || $user->kantorPantauan() !== null, 403);
 
         return $this->mentorSummary($user);
     }
@@ -126,11 +127,11 @@ class WorkspaceInsightService
 
     private function mentorSummary(User $user): array
     {
-        $isAdmin = $user->isSuperAdmin() || $user->isAdminFull();
+        $kantor = $user->kantorPantauan();
 
         $scope = fn () => Task::query()->whereHas('workspace', fn ($w) => $w
             ->where('is_archived', false)
-            ->when(! $isAdmin, fn ($q) => $q->whereHas('members', fn ($m) => $m
+            ->when($kantor !== null, fn ($q) => Tenant::saringKantor($q, $kantor), fn ($q) => $q->whereHas('members', fn ($m) => $m
                 ->where('users.id', $user->id)
                 ->where('workspace_members.role', 'mentor')
                 ->whereNull('workspace_members.left_at'))));
@@ -205,14 +206,14 @@ class WorkspaceInsightService
         ];
     }
 
-    /** Id workspace aktif yang dibimbing mentor (admin: semua), dasar widget progres dan beban kerja. */
+    /** Id workspace aktif yang dibimbing mentor (admin dan akun industri: semua di kantornya), dasar widget progres dan beban kerja. */
     private function managedWorkspaceIds(User $user)
     {
-        $isAdmin = $user->isSuperAdmin() || $user->isAdminFull();
+        $kantor = $user->kantorPantauan();
 
         return Workspace::query()
             ->where('is_archived', false)
-            ->when(! $isAdmin, fn ($q) => $q->whereHas('members', fn ($m) => $m
+            ->when($kantor !== null, fn ($q) => Tenant::saringKantor($q, $kantor), fn ($q) => $q->whereHas('members', fn ($m) => $m
                 ->where('users.id', $user->id)
                 ->where('workspace_members.role', 'mentor')
                 ->whereNull('workspace_members.left_at')))
@@ -293,30 +294,37 @@ class WorkspaceInsightService
     // ------------------------------------------------------------------ Monitoring (admin)
 
     /**
-     * Progres per intern dan rekap per unit kerja.
+     * Progres per intern dan rekap per unit kerja di satu kantor.
      *
-     * @param  array<int, int>  $internIds  kosong = semua intern yang punya tugas
+     * @param  array<int, int>  $internIds  kosong = semua intern yang punya tugas; milik kantor lain diabaikan
      */
-    public function progress(array $internIds): array
+    public function progress(array $internIds, int $kantor): array
     {
+        $milikKantor = Tenant::saringKantor(Intern::query(), $kantor)
+            ->when($internIds, fn ($q) => $q->whereIn('id', $internIds))
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $diminta = array_values(array_intersect($internIds, $milikKantor));
+
         $late = 'sum(case when ' . Task::lateSql('t.') . ' then 1 else 0 end)';
 
         $rows = DB::table('task_assignees as ta')
             ->join('tasks as t', 't.id', '=', 'ta.task_id')
             ->whereNull('t.deleted_at')
-            ->when($internIds, fn ($q) => $q->whereIn('ta.intern_id', $internIds))
+            ->whereIn('ta.intern_id', $milikKantor)
             ->groupBy('ta.intern_id')
             ->selectRaw("ta.intern_id, count(*) as total, sum(case when t.status = 'done' then 1 else 0 end) as done, sum(case when t.status = 'review' then 1 else 0 end) as review, {$late} as late")
             ->get()
             ->keyBy('intern_id');
 
+        $ids = $internIds ? $diminta : $rows->keys()->all();
+
         // Tautan ke kelompok aktif intern; yang belum berkelompok ke Space pribadinya.
         $spaces = $this->groups->homeWorkspaces(
-            Intern::whereIn('id', $internIds ?: $rows->keys()->all())->get(),
+            Intern::whereIn('id', $ids)->get(),
             activeOnly: false
         );
 
-        $interns = collect($internIds ?: $rows->keys()->all())->mapWithKeys(function ($id) use ($rows, $spaces) {
+        $interns = collect($ids)->mapWithKeys(function ($id) use ($rows, $spaces) {
             $r = $rows[$id] ?? null;
             $url = isset($spaces[$id]) ? route('workspace.show', $spaces[$id]) : null;
 
@@ -330,11 +338,11 @@ class WorkspaceInsightService
             ]];
         });
 
-        return ['interns' => (object) $interns->all(), 'teams' => $this->teamRecap()];
+        return ['interns' => (object) $interns->all(), 'teams' => $this->teamRecap($kantor)];
     }
 
     /** @return array<int, array> rekap tugas per unit kerja dengan mentor yang belum memberi tugas minggu ini */
-    private function teamRecap(): array
+    private function teamRecap(int $kantor): array
     {
         $teamOf = 'coalesce(w.team_id, i.team_id)';
 
@@ -369,7 +377,7 @@ class WorkspaceInsightService
             ->get()
             ->groupBy('team_id');
 
-        return Team::orderBy('name')->get()->map(function (Team $team) use ($stats, $groups, $idle) {
+        return Tenant::saringKantor(Team::query(), $kantor)->orderBy('name')->get()->map(function (Team $team) use ($stats, $groups, $idle) {
             $group = $stats[$team->id] ?? collect();
             $byStatus = collect(TaskStatus::cases())->mapWithKeys(fn (TaskStatus $s) => [$s->value => (int) ($group->firstWhere('status', $s->value)->total ?? 0)]);
 
@@ -385,11 +393,11 @@ class WorkspaceInsightService
 
     // ------------------------------------------------------------------ detail intern dan rekap
 
-    /** Mentor pembimbing intern ini, atau admin. */
+    /** Mentor pembimbing intern ini, atau admin / akun industri di kantornya. */
     public function canViewIntern(User $user, Intern $intern): bool
     {
-        if ($user->isSuperAdmin() || $user->isAdminFull()) {
-            return true;
+        if (($kantor = $user->kantorPantauan()) !== null) {
+            return $kantor === (int) ($intern->tenant_id ?? Tenant::pusat()?->id);
         }
 
         return $user->isMentor() && $user->mentor && $intern->mentor_id === $user->mentor->id;

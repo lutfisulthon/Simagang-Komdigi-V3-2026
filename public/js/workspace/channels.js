@@ -800,7 +800,7 @@
                 // Boleh bereaksi bila boleh mengirim pesan; #pengumuman juga boleh walau intern tidak bisa posting.
                 get canReact() {
                     const c = this.channel;
-                    return !!c && !c.is_archived && !this.$store.wsChat.readOnly && (c.can.post || c.type === 'announcement');
+                    return !!c && !c.is_archived && !this.$store.wsChat.readOnly && c.can.react !== false && (c.can.post || c.type === 'announcement');
                 },
 
                 // Toggle optimistis; server mengembalikan daftar reaksi terbaru pesan itu.

@@ -58,7 +58,7 @@
 
     const cfg = WS.config || {};
     const user = cfg.user || {};
-    const role = user.role; // 'mentor' | 'intern' | 'admin'
+    const role = user.role; // 'mentor' | 'intern' | 'admin' | 'industri' (hanya memantau)
     const LS_KEY = 'ws-onboarding:' + (user.id || 'anon');
 
     // ---------- Penyimpanan ----------
@@ -188,6 +188,7 @@
         mentor: 'Lewat menu Workspace, Anda membuat kelompok, memberi tugas, dan menilai hasil anak bimbingan.',
         intern: 'Lewat menu Workspace, Anda melihat dan mengerjakan tugas dari mentor, lalu mengirimnya untuk dinilai.',
         admin: 'Lewat menu Workspace, Anda memantau semua kelompok dan progres tugasnya.',
+        industri: 'Lewat menu Workspace, Anda memantau semua kelompok di kantor Anda beserta progres tugasnya.',
     };
 
     const TOURS = [
@@ -209,7 +210,7 @@
             match: () => path() === '/workspace',
             steps: () => [
                 role === 'mentor' && { el: () => byText('.ws-hero-btn', 'Buat kelompok'), title: 'Buat kelompok', text: 'Mulai dari sini: beri nama, pilih warna, dan pilih anak bimbingan sebagai anggota.', side: 'bottom' },
-                role === 'admin' && { el: () => visible('input[type="search"][name="q"]'), title: 'Cari kelompok', text: 'Cari kelompok berdasarkan nama atau anggota, lalu saring per unit atau mentor.', side: 'bottom' },
+                (role === 'admin' || role === 'industri') && { el: () => visible('input[type="search"][name="q"]'), title: 'Cari kelompok', text: 'Cari kelompok berdasarkan nama atau anggota, lalu saring per unit atau mentor.', side: 'bottom' },
                 { el: () => visible('a.ws-card'), title: 'Kartu kelompok', text: 'Tiap kartu menampilkan progres tugas, tugas yang menunggu review atau terlambat, dan anggotanya. Klik "Buka" untuk masuk.', side: 'top' },
             ],
         },
@@ -223,8 +224,8 @@
                 { el: () => visible('#ws-panel-channel .ws-composer'), title: 'Tulis pesan', text: 'Enter untuk kirim, Shift+Enter untuk baris baru. Ketik @ untuk menyebut anggota atau # untuk merujuk tugas. Lampirkan file lewat ikon klip.', side: 'top' },
                 { el: () => visible('#ws-panel-channel [aria-label="Cari pesan"]'), title: 'Cari pesan', text: 'Cari pesan lama di channel ini, termasuk balasan di thread.', side: 'bottom' },
                 { el: () => visible('#ws-panel-channel [aria-label^="Pesan disematkan"]'), title: 'Pesan disematkan', text: 'Pesan penting yang disematkan mentor dikumpulkan di sini.', side: 'bottom' },
-                { el: () => visible('#ws-panel-channel [aria-label="Opsi channel"]'), title: 'Opsi channel', text: role === 'intern' ? 'Bisukan channel bila terlalu ramai. Pesan tetap bisa dibaca kapan saja.' : 'Bisukan channel, ubah info, atau arsipkan channel.', side: 'left' },
-                { el: null, title: 'Aksi pada pesan', text: 'Arahkan kursor ke sebuah pesan untuk memberi reaksi, membalas di thread, menyalin, atau mengedit dan menghapus pesan Anda sendiri.' },
+                role !== 'industri' && { el: () => visible('#ws-panel-channel [aria-label="Opsi channel"]'), title: 'Opsi channel', text: role === 'intern' ? 'Bisukan channel bila terlalu ramai. Pesan tetap bisa dibaca kapan saja.' : 'Bisukan channel, ubah info, atau arsipkan channel.', side: 'left' },
+                role !== 'industri' && { el: null, title: 'Aksi pada pesan', text: 'Arahkan kursor ke sebuah pesan untuk memberi reaksi, membalas di thread, menyalin, atau mengedit dan menghapus pesan Anda sendiri.' },
             ],
         },
         {
@@ -234,7 +235,7 @@
             steps: () => {
                 const bl = (sel) => visible('#ws-panel-backlog ' + sel);
                 const btn = (text) => byText('#ws-panel-backlog button', text);
-                const staff = role !== 'intern';
+                const staff = role !== 'intern' && role !== 'industri';
                 return [
                     {
                         el: () => bl('[data-tour="bl-intro"]'), title: 'Backlog dan sprint',
@@ -295,7 +296,7 @@
                 { el: () => visible('[data-tour="task-checklist"]'), title: 'Checklist', text: 'Langkah kecil di dalam tugas. Centang yang sudah selesai; persentasenya tampil di kartu.', side: 'top' },
                 { el: () => visible('[data-tour="task-comments"]'), title: 'Komentar', text: 'Diskusi khusus tugas ini. Tekan Ctrl+Enter untuk mengirim.', side: 'top' },
                 { el: () => visible('[data-tour="task-history"]'), title: 'Riwayat', text: 'Siapa mengubah apa dan kapan pada tugas ini.', side: 'top' },
-                { el: () => visible('[data-tour="task-menu"]'), title: 'Menu lain', text: role === 'intern' ? 'Salin link untuk membagikan tugas ini.' : 'Salin link, edit, atau hapus tugas.', side: 'left' },
+                { el: () => visible('[data-tour="task-menu"]'), title: 'Menu lain', text: role === 'intern' || role === 'industri' ? 'Salin link untuk membagikan tugas ini.' : 'Salin link, edit, atau hapus tugas.', side: 'left' },
             ],
         },
     ];

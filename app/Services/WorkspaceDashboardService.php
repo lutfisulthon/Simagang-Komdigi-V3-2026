@@ -7,6 +7,7 @@ use App\Models\Intern;
 use App\Models\Mentor;
 use App\Models\Task;
 use App\Models\Team;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -78,10 +79,10 @@ class WorkspaceDashboardService
     }
 
     /**
-     * Rekap admin per tim: jumlah tugas per status, tugas terlambat, dan mentor yang
+     * Rekap satu kantor per tim: jumlah tugas per status, tugas terlambat, dan mentor yang
      * belum memberi tugas minggu ini.
      */
-    public function adminRecap(): array
+    public function adminRecap(int $kantor): array
     {
         $team = 'coalesce(w.team_id, i.team_id)';
 
@@ -90,11 +91,12 @@ class WorkspaceDashboardService
             ->leftJoin('interns as i', 'i.id', '=', 'w.intern_id')
             ->whereNull('t.deleted_at')
             ->where('w.is_archived', false)
+            ->tap(fn ($q) => Tenant::saringKantor($q, $kantor, 'w.tenant_id'))
             ->groupByRaw("$team, t.status")
             ->selectRaw("$team as team_id, t.status, count(*) as total, sum(case when t.status != 'done' and t.due_at < ? then 1 else 0 end) as overdue", [now()])
             ->get();
 
-        $teams = Team::pluck('name', 'id');
+        $teams = Tenant::saringKantor(Team::query(), $kantor)->pluck('name', 'id');
 
         $perTeam = $rows->groupBy('team_id')->map(function (Collection $group, $teamId) use ($teams) {
             $byStatus = collect(TaskStatus::cases())->mapWithKeys(fn (TaskStatus $s) => [$s->value => (int) ($group->firstWhere('status', $s->value)->total ?? 0)]);
@@ -109,7 +111,7 @@ class WorkspaceDashboardService
 
         $weekStart = now()->startOfWeek();
 
-        $idleMentors = Mentor::query()
+        $idleMentors = Tenant::saringKantor(Mentor::query(), $kantor)
             ->where('is_active', true)
             ->whereNotNull('user_id')
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))

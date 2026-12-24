@@ -11,6 +11,7 @@ use App\Models\Task;
 use App\Models\TaskActivity;
 use App\Models\TaskLabel;
 use App\Models\Team;
+use App\Models\Tenant;
 use App\Models\Workspace;
 use App\Services\GroupService;
 use App\Services\WorkspaceDeadlineService;
@@ -42,9 +43,11 @@ class WorkspacePageController extends Controller
 
         $user = $request->user();
         $gate = Gate::forUser($user);
-        $isAdmin = $user->isSuperAdmin() || $user->isAdminFull();
+        // Admin dan akun industri melihat semua kelompok di kantornya; mentor dan intern hanya yang diikuti.
+        $kantor = $user->kantorPantauan();
+        $isAdmin = $kantor !== null;
 
-        $base = Workspace::query()->when(! $isAdmin, fn ($q) => $q->whereHas(
+        $base = Workspace::query()->when($isAdmin, fn ($q) => Tenant::saringKantor($q, $kantor), fn ($q) => $q->whereHas(
             'members',
             fn ($m) => $m->where('users.id', $user->id)->whereNull('workspace_members.left_at')
         ));
@@ -117,9 +120,9 @@ class WorkspacePageController extends Controller
             'sort' => $sort,
             'attention' => $attention,
             'ungrouped' => $this->ungrouped($user),
-            'teams' => $isAdmin ? Team::orderBy('name')->get(['id', 'name'])->toArray() : [],
+            'teams' => $isAdmin ? Tenant::saringKantor(Team::query(), $kantor)->orderBy('name')->get(['id', 'name'])->toArray() : [],
             'mentors' => $isAdmin
-                ? Mentor::whereNotNull('user_id')->orderBy('name')->get(['user_id', 'name'])
+                ? Tenant::saringKantor(Mentor::whereNotNull('user_id'), $kantor)->orderBy('name')->get(['user_id', 'name'])
                     ->map(fn ($m) => ['id' => $m->user_id, 'name' => $m->name])->all()
                 : [],
             'can' => [
@@ -148,7 +151,7 @@ class WorkspacePageController extends Controller
 
         $user = $request->user();
         $gate = Gate::forUser($user);
-        $isManager = $user->isSuperAdmin() || $user->isAdminFull() || $user->isMentor();
+        $isManager = ! $user->isIndustri() && ($user->kantorPantauan() !== null || $user->isMentor());
 
         $canSprints = $gate->allows('manageSprints', $workspace);
 
@@ -235,7 +238,7 @@ class WorkspacePageController extends Controller
         }
 
         $teamId = $this->labelTeamId($task->workspace);
-        $isManager = $user->isSuperAdmin() || $user->isAdminFull() || $user->isMentor();
+        $isManager = ! $user->isIndustri() && ($user->kantorPantauan() !== null || $user->isMentor());
 
         return view('workspace.tasks.show', [
             'task' => $detail,

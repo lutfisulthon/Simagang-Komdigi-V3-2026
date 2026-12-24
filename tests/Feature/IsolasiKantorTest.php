@@ -74,15 +74,16 @@ class IsolasiKantorTest extends TestCase
 
         $this->assertSame(1, $this->internJ->user->notifications()->where('data->kind', 'announcement')->count());
         $this->assertSame(0, $this->ahmad->user->notifications()->where('data->kind', 'announcement')->count());
-        $this->actingAs($this->admin)->getJson("/workspace/channels/{$papua->id}/messages")->assertOk();
+        $this->actingAs($this->admin)->getJson("/workspace/channels/{$papua->id}/messages")->assertForbidden();
+        $this->actingAs($this->pengelola)->getJson("/workspace/channels/{$papua->id}/messages")->assertOk();
     }
 
     public function test_workspace_hanya_menampilkan_pengumuman_kantornya(): void
     {
-        $ids = fn ($ws) => collect(app(\App\Services\WorkspacePresenter::class)->channels($ws, $this->admin))->where('type', 'announcement')->pluck('id')->all();
+        $ids = fn ($ws, $u) => collect(app(\App\Services\WorkspacePresenter::class)->channels($ws, $u))->where('type', 'announcement')->pluck('id')->all();
 
-        $this->assertSame([$this->pengumuman($this->jayapura)->id], $ids($this->internSpace($this->internJ)));
-        $this->assertSame([$this->pengumuman(Tenant::pusat())->id], $ids($this->wsGta));
+        $this->assertSame([$this->pengumuman($this->jayapura)->id], $ids($this->internSpace($this->internJ), $this->pengelola));
+        $this->assertSame([$this->pengumuman(Tenant::pusat())->id], $ids($this->wsGta, $this->admin));
     }
 
     // ── Notifikasi pengelola ──

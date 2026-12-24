@@ -5,7 +5,7 @@
     tab: 'mulai' | 'alur' | 'fitur' | 'kamus' | 'faq'
     topic: id istilah di $terms (otomatis membuka tab Kamus dan menyorot istilahnya).
     feature: id bagian di $features (otomatis membuka tab Fitur dan membuka bagiannya).
-    Props: $role = 'mentor' | 'intern' | 'admin'.
+    Props: $role = 'mentor' | 'intern' | 'admin' | 'industri' (hanya memantau).
 --}}
 @props(['role' => 'intern'])
 
@@ -140,11 +140,11 @@
             'id' => 'rekap', 'icon' => 'fa-chart-pie', 'title' => 'Nilai, rekap, dan laporan',
             'items' => [
                 ['t' => 'Di halaman Laporan Akhir, rekap tugas Workspace dapat disertakan, dan tombol "Isi ke kolom Kegiatan" menuliskan ringkasannya untuk Anda.', 'roles' => ['intern']],
-                ['t' => 'Halaman detail anak magang dan laporan akhir memiliki tautan ke Rekap Tugas. Di sana klik "Cetak / Simpan PDF" untuk mencetak atau menyimpannya.', 'roles' => ['mentor', 'admin']],
+                ['t' => 'Halaman detail anak magang dan laporan akhir memiliki tautan ke Rekap Tugas. Di sana klik "Cetak / Simpan PDF" untuk mencetak atau menyimpannya.', 'roles' => ['mentor', 'admin', 'industri']],
                 ['t' => 'Rekap Tugas berisi jumlah tugas selesai, persentase tepat waktu, serta nilai rata-rata, tertinggi, dan terendah.'],
                 ['t' => 'Saat mengisi nilai sertifikat, nilai tugas Workspace ditampilkan sebagai bahan pertimbangan saja. Nilai sertifikat tetap Anda isi sendiri.', 'roles' => ['mentor']],
                 ['t' => 'Nilai tugas terlihat oleh mentor saat menilai sertifikat sebagai bahan pertimbangan. Nilai sertifikat tetap ditentukan mentor.', 'roles' => ['intern']],
-                ['t' => 'Halaman Monitoring menampilkan rekap tugas tiap kelompok.', 'roles' => ['admin']],
+                ['t' => 'Halaman Monitoring menampilkan rekap tugas tiap kelompok.', 'roles' => ['admin', 'industri']],
             ],
         ],
         [
@@ -190,14 +190,14 @@
         ['roles' => ['intern'], 'q' => 'Kenapa saya tidak bisa membuat tugas?', 'a' => 'Tugas dibuat oleh mentor. Anak magang hanya dapat menambah tugas bila ditunjuk sebagai Ketua Sprint, dan hanya ke sprint yang ia pimpin.'],
         ['roles' => ['intern'], 'q' => 'Apakah nilai tugas masuk ke sertifikat?', 'a' => 'Nilai tugas ditampilkan ke mentor sebagai bahan pertimbangan saat menilai sertifikat. Nilai sertifikat tetap ditentukan mentor.'],
         ['roles' => ['intern', 'mentor'], 'q' => 'Kartu saya tidak muncul di Board.', 'a' => 'Board hanya menampilkan tugas di sprint yang sedang berjalan. Tugas lain ada di tab Backlog sampai sprint-nya dimulai, dan semua tugas dapat dicari di tab List.'],
-        ['roles' => ['admin'], 'q' => 'Kenapa tidak ada tombol "Buat kelompok"?', 'a' => 'Kelompok dibuat oleh mentor untuk anak bimbingannya. Admin memantau semua kelompok.'],
+        ['roles' => ['admin', 'industri'], 'q' => 'Kenapa tidak ada tombol "Buat kelompok"?', 'a' => 'Kelompok dibuat oleh mentor untuk anak bimbingannya. Anda memantau semua kelompok di kantor Anda.'],
         ['roles' => ['mentor'], 'q' => 'Bisakah anggota dikeluarkan dari kelompok?', 'a' => 'Saat ini anggota tidak dapat dikeluarkan. Anggota baru dapat ditambahkan lewat menu Kelola di halaman kelompok.'],
         ['roles' => ['mentor'], 'q' => 'Apa yang terjadi pada tugas yang belum selesai saat sprint ditutup?', 'a' => 'Anda memilih tujuannya: kembali ke Backlog atau dipindah ke sprint berikutnya.'],
         ['roles' => ['mentor', 'admin'], 'q' => 'Kenapa sprint tidak bisa dihapus?', 'a' => 'Hanya sprint yang belum dimulai yang dapat dihapus. Sprint yang sedang berjalan diselesaikan lewat "Selesaikan sprint".'],
         ['roles' => ['mentor', 'admin'], 'q' => 'Sprint sudah ditutup, tetapi masih ada yang perlu dikerjakan.', 'a' => 'Klik "Buka kembali" pada sprint tersebut di Backlog. Ini hanya bisa dilakukan bila tidak ada sprint lain yang sedang berjalan.'],
         ['roles' => ['mentor', 'admin'], 'q' => 'Anak magang tidak bisa mengirim tugas yang terlambat.', 'a' => 'Buka tugasnya lalu klik "Perpanjang deadline". Setelah itu anak magang dapat mengirim hasilnya ke Review.'],
         ['roles' => ['mentor', 'admin'], 'q' => 'Apa yang terjadi saat kelompok ditandai selesai magang?', 'a' => 'Kelompok pindah ke bagian Selesai magang dan menjadi hanya baca. Tugas, diskusi, dan nilai tetap tersimpan dan masih dapat dibuka.'],
-        ['roles' => ['mentor', 'admin'], 'q' => 'Di mana mencetak rekap tugas seorang anak magang?', 'a' => 'Buka halaman detail anak magang atau laporan akhirnya, lalu klik tautan rekap tugas. Di halaman rekap, klik "Cetak / Simpan PDF".'],
+        ['roles' => ['mentor', 'admin', 'industri'], 'q' => 'Di mana mencetak rekap tugas seorang anak magang?', 'a' => 'Buka halaman detail anak magang atau laporan akhirnya, lalu klik tautan rekap tugas. Di halaman rekap, klik "Cetak / Simpan PDF".'],
         ['q' => 'Apa beda Backlog dan Board?', 'a' => 'Backlog adalah tempat merencanakan tugas ke sprint. Board adalah tempat mengerjakan tugas sprint yang sedang berjalan.'],
         ['q' => 'Tugas tanpa deadline tampil di mana?', 'a' => 'Di Backlog. Tugas yang sudah masuk sprint mengikuti tanggal akhir sprint, dan baru tampil di Timeline bila punya deadline.'],
         ['q' => 'Bagaimana membagikan tugas ke orang lain?', 'a' => 'Buka detail tugas, klik menu titik tiga, lalu "Salin link". Di chat, Anda juga bisa mengetik # untuk merujuk tugas.'],
@@ -240,7 +240,7 @@
                 <span class="ws-guide__ico"><i class="fas fa-circle-question"></i></span> Panduan penggunaan
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-                {{ $isMentor ? 'Untuk mentor' : ($isIntern ? 'Untuk anak magang' : 'Untuk admin') }} · Workspace
+                {{ $isMentor ? 'Untuk mentor' : ($isIntern ? 'Untuk anak magang' : ($role === 'industri' ? 'Untuk pengelola kantor' : 'Untuk admin')) }} · Workspace
             </p>
         </x-slot:header>
 

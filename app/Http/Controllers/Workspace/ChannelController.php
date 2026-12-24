@@ -23,7 +23,7 @@ class ChannelController extends Controller
 
     /**
      * Channel milik user beserta jumlah pesan belum dibaca (untuk badge dan polling).
-     * Admin yang memberi ?workspace_id= melihat semua channel workspace itu.
+     * Admin dan akun industri yang memberi ?workspace_id= melihat semua channel workspace kantornya (sesuai ChannelPolicy).
      */
     public function index(Request $request): JsonResponse
     {
@@ -35,10 +35,11 @@ class ChannelController extends Controller
         ]);
 
         $user = $request->user();
-        $seesAll = ($user->isSuperAdmin() || $user->isAdminFull()) && ! empty($p['workspace_id']);
+        $pantauan = $user->kantorPantauan();
+        $seesAll = $pantauan !== null && ! empty($p['workspace_id']);
 
         $channels = Channel::query()
-            ->with('workspace:id,type,name,is_archived')
+            ->with('workspace:id,tenant_id,type,name,is_archived')
             ->when(! $seesAll, fn ($q) => $q->whereHas('members', fn ($m) => $m->where('users.id', $user->id)))
             ->when($p['workspace_id'] ?? null, fn ($q, $id) => $q->where('workspace_id', $id))
             ->when(empty($p['include_archived']), fn ($q) => $q->where('is_archived', false))
@@ -47,7 +48,9 @@ class ChannelController extends Controller
             ->get();
 
         // Setara ChannelPolicy::view, tapi keanggotaan workspace dicek sekali (bukan per channel).
-        if (! $user->isSuperAdmin() && ! $user->isAdminFull()) {
+        if ($pantauan !== null) {
+            $channels = $channels->filter(fn (Channel $c) => $user->can('view', $c));
+        } else {
             $workspaceIds = DB::table('workspace_members')
                 ->where('user_id', $user->id)
                 ->whereNull('left_at')

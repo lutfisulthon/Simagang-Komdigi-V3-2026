@@ -22,18 +22,18 @@ class InsightController extends Controller
         return response()->json($this->insights->summary($request->user()));
     }
 
-    /** Monitoring admin: progres per intern dan rekap per unit kerja. */
+    /** Monitoring admin dan akun industri: progres per intern dan rekap per unit kerja di kantornya sendiri. */
     public function progress(Request $request): JsonResponse
     {
-        $user = $request->user();
-        abort_unless($user->isSuperAdmin() || $user->isAdminFull(), 403);
+        $kantor = $request->user()->kantorPantauan();
+        abort_if($kantor === null, 403);
 
         $data = $request->validate([
             'intern_ids' => ['nullable', 'array', 'max:500'],
             'intern_ids.*' => ['integer'],
         ]);
 
-        return response()->json($this->insights->progress(array_map('intval', $data['intern_ids'] ?? [])));
+        return response()->json($this->insights->progress(array_map('intval', $data['intern_ids'] ?? []), $kantor));
     }
 
     /** Tab tugas di detail intern: admin dan mentor pembimbingnya. */

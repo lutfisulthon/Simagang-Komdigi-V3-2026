@@ -411,7 +411,7 @@ class WorkspacePresenter
             // Channel workspace ini dan #pengumuman kantornya sendiri.
             ->where(fn ($q) => $q->where('workspace_id', $workspace->id)
                 ->orWhere(fn ($g) => $g->whereNull('workspace_id')->where('tenant_id', $workspace->tenant_id ?? Tenant::pusat()?->id)))
-            ->where(fn ($q) => $viewer->isSuperAdmin() || $viewer->isAdminFull()
+            ->where(fn ($q) => $viewer->kantorPantauan() !== null
                 ? $q
                 : $q->whereHas('members', fn ($m) => $m->where('users.id', $viewer->id)))
             ->orderBy('workspace_id')
@@ -478,6 +478,7 @@ class WorkspacePresenter
             'is_muted' => (bool) ($extra['muted'] ?? false),
             'can' => [
                 'post' => $gate->allows('post', $c),
+                'react' => $gate->allows('react', $c),
                 'manage' => $gate->allows('archive', $c),
                 'pin' => $gate->allows('moderate', $c),
             ],

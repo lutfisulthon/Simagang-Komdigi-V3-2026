@@ -16,7 +16,8 @@ class ChannelUnreadService
      */
     public function counts(User $user, array $channelIds): array
     {
-        if (! $channelIds) {
+        // Akun industri hanya memantau (bukan anggota), jadi tidak punya penanda baca.
+        if (! $channelIds || $user->isIndustri()) {
             return [];
         }
 

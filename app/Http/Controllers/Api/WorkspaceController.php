@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Intern;
 use App\Models\Task;
 use App\Models\TaskLabel;
+use App\Models\Tenant;
 use App\Models\Workspace;
 use App\Services\WorkspacePresenter;
 use Illuminate\Http\JsonResponse;
@@ -30,10 +31,10 @@ class WorkspaceController extends Controller
         $this->authorize('viewAny', Workspace::class);
 
         $user = $request->user();
-        $isAdmin = $user->isSuperAdmin() || $user->isAdminFull();
+        $kantor = $user->kantorPantauan();
 
         $workspaces = Workspace::query()
-            ->when(! $isAdmin, fn ($q) => $q->whereHas(
+            ->when($kantor !== null, fn ($q) => Tenant::saringKantor($q, $kantor), fn ($q) => $q->whereHas(
                 'members',
                 fn ($m) => $m->where('users.id', $user->id)->whereNull('workspace_members.left_at')
             ))
@@ -56,7 +57,7 @@ class WorkspaceController extends Controller
 
         $user = $request->user();
         $gate = Gate::forUser($user);
-        $isManager = $user->isSuperAdmin() || $user->isAdminFull() || $user->isMentor();
+        $isManager = ! $user->isIndustri() && ($user->kantorPantauan() !== null || $user->isMentor());
 
         // Sama dengan halaman web: intern hanya boleh membuat tugas bila memimpin sprint yang belum selesai.
         $leadsSprint = $user->isIntern() && $user->intern && $workspace->type !== 'intern'

@@ -15,19 +15,25 @@ class WorkspacePolicy
         return $this->canUseWorkspace($user);
     }
 
-    /** Admin: semua tim. Mentor dan intern: workspace tempat mereka menjadi anggota aktif. */
+    /** Admin dan akun industri: semua tim di kantornya. Mentor dan intern: workspace tempat mereka menjadi anggota aktif. */
     public function view(User $user, Workspace $workspace): bool
     {
-        if ($this->isWorkspaceAdmin($user)) {
+        if ($this->memantau($user, $workspace->tenant_id)) {
             return true;
         }
 
         return $this->canUseWorkspace($user) && $this->isMember($user, $workspace);
     }
 
+    /** Mengunggah berkas sebelum ditautkan: semua yang boleh melihat, kecuali akun industri (hanya memantau). */
+    public function upload(User $user, Workspace $workspace): bool
+    {
+        return ! $user->isIndustri() && $this->view($user, $workspace);
+    }
+
     public function create(User $user): bool
     {
-        return $this->isWorkspaceAdmin($user);
+        return ! $user->isIndustri() && $user->kantorPantauan() !== null;
     }
 
     /**
@@ -56,7 +62,7 @@ class WorkspacePolicy
             return false;
         }
 
-        return $this->isWorkspaceAdmin($user) || $workspace->mentor_user_id === $user->id;
+        return $this->isWorkspaceAdmin($user, $workspace->tenant_id) || $workspace->mentor_user_id === $user->id;
     }
 
     /** Tambah anggota kelompok: mentor pemilik saja. */
@@ -67,6 +73,6 @@ class WorkspacePolicy
 
     public function archive(User $user, Workspace $workspace): bool
     {
-        return $this->isWorkspaceAdmin($user);
+        return $this->isWorkspaceAdmin($user, $workspace->tenant_id);
     }
 }

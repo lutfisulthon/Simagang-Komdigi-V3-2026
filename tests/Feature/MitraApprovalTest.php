@@ -161,8 +161,8 @@ class MitraApprovalTest extends TestCase
         [$user, $industri] = $this->makeKantor('Kantor Mati');
         $industri->update(['is_active' => false]);
 
-        $this->actingAs($user)->get('/industri/dashboard')->assertForbidden();
-        auth()->logout();
+        $this->actingAs($user)->get('/industri/dashboard')->assertRedirect(route('login'))->assertSessionHasErrors('email');
+        $this->assertGuest();
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertSessionHasErrors('email');
         $this->assertGuest();
     }

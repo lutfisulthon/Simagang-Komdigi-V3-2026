@@ -265,6 +265,9 @@
                 <span class="page-chip">Total: {{ $stats['total'] }}</span>
                 <span class="page-chip">Aktif: {{ $stats['active'] }}</span>
                 <span class="page-chip">Alumni: {{ $stats['alumni'] }}</span>
+                <span class="page-chip">Workspace aktif: {{ $rekapTugas['kelompok'] }}</span>
+                <span class="page-chip">Tugas selesai: {{ $rekapTugas['selesai'] }} dari {{ $rekapTugas['total'] }}</span>
+                <span class="page-chip">Tugas terlambat: {{ $rekapTugas['terlambat'] }}</span>
             </div>
 
             {{-- ── FILTER PANEL ── --}}

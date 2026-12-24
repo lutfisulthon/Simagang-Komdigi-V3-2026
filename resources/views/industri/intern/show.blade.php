@@ -214,6 +214,9 @@
         {{-- RIGHT: Absensi + Logbook ── --}}
         <div class="lg:col-span-2 space-y-5">
 
+            {{-- Tugas di Workspace (hanya baca) --}}
+            <x-workspace.intern-tasks :intern-id="$intern->id" class="anim-4" />
+
             {{-- Riwayat Absensi ── --}}
             <div class="panel anim-4">
                 <div class="section-header">
@@ -335,7 +338,7 @@
                                 Dikirim {{ $intern->finalReport->submitted_at->format('d F Y, H:i') }}
                             </p>
                         </div>
-                        <a href="{{ route('admin.report.show', $intern->finalReport) }}" class="cta-btn">
+                        <a href="{{ route('industri.report.show', $intern->finalReport) }}" class="cta-btn">
                             Lihat Laporan
                             <i class="fas fa-arrow-right text-xs"></i>
                         </a>
