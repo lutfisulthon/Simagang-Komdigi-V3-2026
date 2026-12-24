@@ -84,9 +84,9 @@
                                     <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded font-semibold">B+ = 80-84</span>
                                     <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded font-semibold">B = 70-79</span>
                                     <span class="px-2 py-1 bg-cyan-100 text-cyan-800 rounded font-semibold">C+ = 65-69</span>
-                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded font-semibold">C = 60-64</span>
-                                    <span class="px-2 py-1 bg-orange-100 text-orange-800 rounded font-semibold">D = 50-59</span>
-                                    <span class="px-2 py-1 bg-red-100 text-red-800 rounded font-semibold">E = 0-49</span>
+                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded font-semibold">C = 55-64</span>
+                                    <span class="px-2 py-1 bg-orange-100 text-orange-800 rounded font-semibold">D = 40-54</span>
+                                    <span class="px-2 py-1 bg-red-100 text-red-800 rounded font-semibold">E = 0-39</span>
                                 </div>
                             </div>
                         </div>

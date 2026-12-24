@@ -76,12 +76,12 @@
                                             = 65-69</span>
                                         <span
                                             class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded font-semibold text-center">C
-                                            = 60-64</span>
+                                            = 55-64</span>
                                         <span
                                             class="px-2 py-1 bg-orange-100 text-orange-800 rounded font-semibold text-center">D
-                                            = 50-59</span>
+                                            = 40-54</span>
                                         <span class="px-2 py-1 bg-red-100 text-red-800 rounded font-semibold text-center">E
-                                            = 0-49</span>
+                                            = 0-39</span>
                                     </div>
                                 </div>
                             </div>

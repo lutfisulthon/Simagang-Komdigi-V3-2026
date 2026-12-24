@@ -280,7 +280,7 @@ P("body", f'''
 {steps("Buka <b>Laporan Akhir</b>; saring menurut anak magang atau status.", "Klik <b>Detail</b>, baca laporan melalui kolom <b>File</b>.", "Isi <b>Nilai</b> 0 sampai 100 dan catatan (opsional), klik <b>Simpan Nilai</b>, lalu konfirmasi. Predikat: A = 85–100, B = 70–84, C = 0–69.")}
 {hasil("laporan berstatus Disetujui dengan nilai dan predikat. Nilai diberikan satu kali; perubahan status laporan selanjutnya dilakukan admin.")}
 <h3>Cara Menerbitkan Sertifikat dan Nilai</h3>
-{steps("Pada daftar <b>Laporan Akhir</b>, klik ikon <b>Penilaian sertifikat</b> pada peserta.", "Isi tanggal terbit dan nilai 0 sampai 100 untuk enam aspek: disiplin dan kehadiran, tanggung jawab, kerja sama dan komunikasi, kemampuan teknis, etika kerja, serta inisiatif dan kreativitas.", "Simpan. Jumlah mikro skill disetujui terhitung otomatis; nomor sertifikat dibuat otomatis (CERT-tahun-urutan).")}
+{steps("Buka menu <b>Sertifikat</b>, lalu klik <b>Isi Nilai</b> pada peserta.", "Isi tanggal terbit dan nilai 0 sampai 100 untuk enam aspek: disiplin dan kehadiran, tanggung jawab, kerja sama dan komunikasi, kemampuan teknis, etika kerja, serta inisiatif dan kreativitas.", "Simpan. Jumlah mikro skill disetujui terhitung otomatis; nomor sertifikat dibuat otomatis (CERT-tahun-urutan).")}
 {hasil("sertifikat dapat dicetak. Sejak tanggal terbit tiba, nilainya tidak dapat diubah lagi.")}
 <h3>Cara Menyematkan Pengumuman di Chat Publik</h3>
 {steps("Buka <b>Chat Publik</b>, aktifkan ikon <b>megafon</b> pada kotak pesan.", "Pilih masa sematan <b>7 hari</b> atau <b>30 hari</b>, tulis pesan, lalu <b>Kirim</b>.")}
@@ -367,7 +367,7 @@ P("body", f'''
     ["Logbook", "Uraian maks 1.000 karakter; foto opsional (JPG/PNG, maks 2 MB); dapat diubah atau dihapus penulisnya."],
     ["Laporan akhir", "Satu laporan per peserta: PDF/DOC/DOCX maks 10 MB; maks 3 berkas proyek (maks 100 MB) dan 3 tautan; testimoni 20 sampai 1.000 karakter."],
     ["Nilai laporan", "Nilai 0–100 dari mentor: A = 85–100, B = 70–84, C = 0–69. Aplikasi tidak menetapkan nilai minimal kelulusan."],
-    ["Nilai sertifikat", "Enam aspek bernilai 0–100: A ≥ 85, B+ 80–84, B 70–79, C+ 65–69, C 60–64, D 50–59, E &lt; 50."],
+    ["Nilai sertifikat", "Enam aspek bernilai 0–100: A ≥ 85, B+ 80–84, B 70–79, C+ 65–69, C 55–64, D 40–54, E &lt; 40."],
 ], "sm")}
 {h2("B", "Keamanan Akun dan Data Pribadi")}
 <ul class="tight"><li>Kata sandi minimal 8 karakter dan bersifat rahasia; jangan dibagikan atau memakai akun orang lain.</li><li>Sesi masuk berakhir otomatis bila lama tidak aktif (saat ini 120 menit); <b>Logout</b> bila memakai komputer bersama.</li><li>Foto dan dokumen absensi tersimpan tertutup dan hanya dibuka bagi pihak berwenang. Foto absensi lebih dari 3 bulan dapat dibersihkan admin lewat <b>Sanitasi Foto</b>; data absensinya tetap ada.</li><li>Unggah hanya berkas yang berkaitan dengan magang; data peserta dipakai untuk penyelenggaraan magang saja.</li></ul>
