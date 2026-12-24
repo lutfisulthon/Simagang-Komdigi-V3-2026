@@ -19,20 +19,7 @@ class AdminDashboardController extends Controller
         $nowWita = TimeService::now();
         $today   = $nowWita->toDateString();
 
-        $komdigi = \App\Models\Tenant::industriPusat();
-
-        $baseInternQuery = Intern::where(function ($q) use ($komdigi) {
-            $q->whereNull('pengajuan_detail_id')
-                // ATAU pengajuannya sudah terhapus (lowongan dihapus sebelum FK diubah ke RESTRICT):
-                // tetap ditampilkan supaya peserta tidak hilang dari halaman admin.
-                ->orWhereDoesntHave('pengajuanDetail');
-
-            if ($komdigi) {
-                $q->orWhereHas('pengajuanDetail.pengajuan.lowongan', function ($query) use ($komdigi) {
-                    $query->where('industri_id', $komdigi->id);
-                });
-            }
-        });
+        $baseInternQuery = Intern::pesertaKantorIni();
 
         $activeInterns = (clone $baseInternQuery)->where('is_active', true)->count();
         $totalInterns  = (clone $baseInternQuery)->count();

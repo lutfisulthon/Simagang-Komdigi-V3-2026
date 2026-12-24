@@ -86,6 +86,7 @@
                                 <div class="font-bold text-gray-800 line-clamp-2">
                                     {{ $session->title ?? 'Materi Belum Diisi' }}
                                 </div>
+                                <x-nama-kantor :id="$session->tenant_id" />
 
                                 <div class="text-sm text-gray-400 mt-1 line-clamp-2">
                                     {{ $session->description ? \Illuminate\Support\Str::limit($session->description, 70) : 'Tidak ada deskripsi' }}

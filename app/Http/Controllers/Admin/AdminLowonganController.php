@@ -261,7 +261,7 @@ class AdminLowonganController extends Controller
      */
     private function lowonganBalai(Builder $query): Builder
     {
-        return $query->where('industri_id', $this->kantorAdmin()?->industri_id ?? 0);
+        return Tenant::semuaKantor() ? $query : $query->where('industri_id', $this->kantorAdmin()?->industri_id ?? 0);
     }
 
     /**

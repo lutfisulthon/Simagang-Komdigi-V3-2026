@@ -98,6 +98,7 @@
                                                     {{ $l->intern->name }}
                                                 </span>
                                             </div>
+                                            <x-nama-kantor :id="$l->tenant_id" />
                                         </td>
 
                                         {{-- Institusi --}}

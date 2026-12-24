@@ -22,27 +22,13 @@ class AdminMonitoringController extends Controller
      * 1. Tidak punya pengajuan (didaftarkan manual oleh admin)
      * 2. ATAU pengajuannya lewat lowongan BBLSDM Komdigi Makassar
      */
-    private function adminInternScope($query, $komdigi)
+    private function adminInternScope($query)
     {
-        return $query->where(function ($q) use ($komdigi) {
-            $q->whereNull('pengajuan_detail_id')
-                // ATAU pengajuannya sudah terhapus (lowongan dihapus sebelum FK diubah ke RESTRICT):
-                // tetap ditampilkan supaya peserta tidak hilang dari halaman admin.
-                ->orWhereDoesntHave('pengajuanDetail');
-
-            if ($komdigi) {
-                $q->orWhereHas('pengajuanDetail.pengajuan.lowongan', function ($lq) use ($komdigi) {
-                    $lq->where('industri_id', $komdigi->id);
-                });
-            }
-        });
+        return $query->pesertaKantorIni();
     }
 
     public function index(Request $request)
     {
-        // ── Ambil industri BBLSDM Komdigi (milik admin) ──────────────────
-        $komdigi = \App\Models\Tenant::industriPusat();
-
         // ── Parse bulan ──────────────────────────────────────────────────
         $rawMonth = $request->input('month', Carbon::now()->format('Y-m-01'));
         $rawStatus = $request->input('status', 'all');
@@ -74,7 +60,7 @@ class AdminMonitoringController extends Controller
 
         // ── Intern masuk bulan ini ────────────────────────────────────────
         $internsMasuk = $this->adminInternScope(
-                Intern::query(), $komdigi
+                Intern::query()
             )
             ->whereYear('start_date', $year)
             ->whereMonth('start_date', $mon)
@@ -84,7 +70,7 @@ class AdminMonitoringController extends Controller
 
         // ── Intern keluar (rencana, berdasarkan end_date) ─────────────────
         $internsKeluar = $this->adminInternScope(
-                Intern::query(), $komdigi
+                Intern::query()
             )
             ->whereYear('end_date', $year)
             ->whereMonth('end_date', $mon)
@@ -94,7 +80,7 @@ class AdminMonitoringController extends Controller
 
         // ── Intern aktif bulan ini ────────────────────────────────────────
         $internsAktif = $this->adminInternScope(
-                Intern::query(), $komdigi
+                Intern::query()
             )
             ->where('is_active', true)
             ->whereDate('start_date', '<=', $endOfMonth)
@@ -105,7 +91,7 @@ class AdminMonitoringController extends Controller
 
         // ── Akan pelepasan (aktif, end_date di bulan ini) ─────────────────
         $internsAkanPelepasan = $this->adminInternScope(
-                Intern::query(), $komdigi
+                Intern::query()
             )
             ->where('is_active', true)
             ->whereYear('end_date', $year)
@@ -116,7 +102,7 @@ class AdminMonitoringController extends Controller
 
         // ── Pelepasan (sudah tidak aktif, updated_at di bulan ini) ────────
         $internsPelepasan = $this->adminInternScope(
-                Intern::query(), $komdigi
+                Intern::query()
             )
             ->where('is_active', false)
             ->whereYear('updated_at', $year)
@@ -127,12 +113,12 @@ class AdminMonitoringController extends Controller
 
         // ── Query dasar untuk tabel aktif & alumni ────────────────────────
         $activeQuery = $this->adminInternScope(
-                Intern::with(['mentor', 'user'])->where('is_active', true), $komdigi
+                Intern::with(['mentor', 'user'])->where('is_active', true)
             )
             ->whereDate('start_date', '<=', $endOfMonth->toDateString());
 
         $alumniQuery = $this->adminInternScope(
-                Intern::with(['mentor', 'user'])->where('is_active', false), $komdigi
+                Intern::with(['mentor', 'user'])->where('is_active', false)
             );
 
         // ── Terapkan filter tambahan ──────────────────────────────────────
@@ -220,7 +206,7 @@ class AdminMonitoringController extends Controller
 
         // ── Rencana pelepasan bulan ini ───────────────────────────────────
         $releasedThisMonth = $this->adminInternScope(
-                Intern::query(), $komdigi
+                Intern::query()
             )
             ->whereYear('end_date', $year)
             ->whereMonth('end_date', $mon)
@@ -260,19 +246,19 @@ class AdminMonitoringController extends Controller
             })->values();
 
         // ── Statistik bulan terpilih ──────────────────────────────────────
-        $masukCount = $this->adminInternScope(Intern::query(), $komdigi)
+        $masukCount = $this->adminInternScope(Intern::query())
             ->whereYear('start_date', $year)
             ->whereMonth('start_date', $mon)
             ->count();
 
-        $keluarCount = $this->adminInternScope(Intern::query(), $komdigi)
+        $keluarCount = $this->adminInternScope(Intern::query())
             ->where('is_active', true)
             ->whereNotNull('end_date')
             ->whereYear('end_date', $year)
             ->whereMonth('end_date', $mon)
             ->count();
 
-        $aktifCount = $this->adminInternScope(Intern::query(), $komdigi)
+        $aktifCount = $this->adminInternScope(Intern::query())
             ->where('is_active', true)
             ->count();
 
@@ -284,18 +270,18 @@ class AdminMonitoringController extends Controller
             $checkMon      = $checkMonth->month;
             $endOfCheckMonth = $checkMonth->copy()->endOfMonth();
 
-            $masuk = $this->adminInternScope(Intern::query(), $komdigi)
+            $masuk = $this->adminInternScope(Intern::query())
                 ->whereYear('start_date', $checkYear)
                 ->whereMonth('start_date', $checkMon)
                 ->count();
 
-            $keluar = $this->adminInternScope(Intern::query(), $komdigi)
+            $keluar = $this->adminInternScope(Intern::query())
                 ->where('is_active', false)
                 ->whereYear('updated_at', $checkYear)
                 ->whereMonth('updated_at', $checkMon)
                 ->count();
 
-            $aktif = $this->adminInternScope(Intern::query(), $komdigi)
+            $aktif = $this->adminInternScope(Intern::query())
                 ->where('is_active', true)
                 ->where('start_date', '<=', $endOfCheckMonth)
                 ->count();
@@ -311,7 +297,7 @@ class AdminMonitoringController extends Controller
         // ── Komposisi Aktif vs Alumni (potret status apa adanya, tidak dibatasi
         // bulan seperti tabel di atas — tapi tetap ikut filter mentor/kampus/tim/cari
         // kalau sedang dipakai, supaya grafik konsisten dengan apa yang sedang dilihat admin).
-        $compositionBase = $this->adminInternScope(Intern::query(), $komdigi);
+        $compositionBase = $this->adminInternScope(Intern::query());
         if ($selectedMentor !== null && $selectedMentor !== '') {
             $compositionBase->where('mentor_id', $selectedMentor);
         }
@@ -349,14 +335,14 @@ class AdminMonitoringController extends Controller
         $mentors = Mentor::where('is_active', true)->orderBy('name')->get();
         $teams = Team::orderBy('name')->get();
 
-        $topInstitutions = $this->adminInternScope(Intern::query(), $komdigi)
+        $topInstitutions = $this->adminInternScope(Intern::query())
             ->select('institution', DB::raw('count(*) as total'))
             ->groupBy('institution')
             ->orderBy('total', 'desc')
             ->take(10)
             ->get();
 
-        $topInstitutionsThisMonth = $this->adminInternScope(Intern::query(), $komdigi)
+        $topInstitutionsThisMonth = $this->adminInternScope(Intern::query())
             ->whereYear('start_date', $year)
             ->whereMonth('start_date', $mon)
             ->select('institution', DB::raw('count(*) as total'))
@@ -365,7 +351,7 @@ class AdminMonitoringController extends Controller
             ->take(10)
             ->get();
 
-        $institutions = $this->adminInternScope(Intern::query(), $komdigi)
+        $institutions = $this->adminInternScope(Intern::query())
             ->select('institution')
             ->whereNotNull('institution')
             ->distinct()
@@ -421,8 +407,7 @@ class AdminMonitoringController extends Controller
             return response()->json(['active' => [], 'alumni' => []]);
         }
 
-        $komdigi = \App\Models\Tenant::industriPusat();
-        $base = $this->adminInternScope(Intern::query(), $komdigi)->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $q . '%'));
+        $base = $this->adminInternScope(Intern::query())->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $q . '%'));
 
         $map = fn ($rows) => $rows->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'institution' => $i->institution])->values();
 

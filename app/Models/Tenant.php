@@ -103,6 +103,12 @@ class Tenant extends Model
         return $user->tenant_id;
     }
 
+    /** Benar bila penyaring kantor sedang dimatikan, mis. super admin melihat semua kantor. */
+    public static function semuaKantor(): bool
+    {
+        return static::$tanpaPenyaring;
+    }
+
     /** Tenant pusat (BBLSDM). */
     public static function pusat(): ?self
     {

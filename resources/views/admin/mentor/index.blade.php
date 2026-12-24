@@ -168,6 +168,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                             {{ $mentor->name }}
                                             <div class="text-xs text-gray-500">{{ $mentor->email ?? '-' }}</div>
+                                            <x-nama-kantor :id="$mentor->tenant_id" />
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                             {{ $teams->get($mentor->team_id)->name ?? '-' }}</td>

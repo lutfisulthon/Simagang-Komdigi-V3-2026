@@ -28,24 +28,8 @@ class AdminInternController extends Controller
 
     public function index(Request $request)
     {
-        // Ambil ID industri BBLSDM Komdigi Makassar (milik admin)
-        $komdigi = \App\Models\Tenant::industriPusat();
-
         $baseQuery = Intern::with(['user', 'mentor', 'teamRelation'])
-            ->where(function ($q) use ($komdigi) {
-                // Peserta yang tidak punya pengajuan (didaftarkan manual oleh admin)
-                $q->whereNull('pengajuan_detail_id')
-                    // ATAU pengajuannya sudah terhapus (lowongan dihapus sebelum FK diubah ke RESTRICT):
-                    // tetap ditampilkan supaya peserta tidak hilang dari halaman admin.
-                    ->orWhereDoesntHave('pengajuanDetail');
-
-                // ATAU peserta yang pengajuannya lewat lowongan BBLSDM Komdigi
-                if ($komdigi) {
-                    $q->orWhereHas('pengajuanDetail.pengajuan.lowongan', function ($query) use ($komdigi) {
-                        $query->where('industri_id', $komdigi->id);
-                    });
-                }
-            });
+            ->pesertaKantorIni();
 
         // Daftar kampus untuk dropdown filter: diambil sebelum filter lain diterapkan,
         // supaya pilihannya tetap lengkap walau sedang menyaring tim/mentor/kampus tertentu.
@@ -152,19 +136,7 @@ class AdminInternController extends Controller
             return response()->json(['active' => [], 'alumni' => []]);
         }
 
-        $komdigi = \App\Models\Tenant::industriPusat();
-
-        $base = Intern::where(function ($query) use ($komdigi) {
-                $query->whereNull('pengajuan_detail_id')
-                    // ATAU pengajuannya sudah terhapus (lowongan dihapus sebelum FK diubah ke RESTRICT):
-                    // tetap ditampilkan supaya peserta tidak hilang dari halaman admin.
-                    ->orWhereDoesntHave('pengajuanDetail');
-                if ($komdigi) {
-                    $query->orWhereHas('pengajuanDetail.pengajuan.lowongan', function ($lq) use ($komdigi) {
-                        $lq->where('industri_id', $komdigi->id);
-                    });
-                }
-            })
+        $base = Intern::pesertaKantorIni()
             ->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $q . '%'));
 
         $map = fn ($rows) => $rows->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'institution' => $i->institution])->values();

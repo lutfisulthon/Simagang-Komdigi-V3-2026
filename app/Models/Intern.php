@@ -45,6 +45,28 @@ class Intern extends Model
         'has_agreed_data_consent' => 'boolean',
     ];
 
+    /**
+     * Peserta kantor yang sedang ditampilkan di halaman admin.
+     * Untuk BBLSDM: yang didaftarkan manual, yang pengajuannya sudah terhapus, atau yang
+     * diterima lewat lowongan BBLSDM. Kantor lain cukup disaring TenantScope.
+     */
+    public function scopePesertaKantorIni($query)
+    {
+        $kantor = Tenant::scopeId();
+
+        if (Tenant::semuaKantor() || ($kantor !== null && $kantor !== Tenant::pusat()?->id)) {
+            return $query;
+        }
+
+        $industri = Tenant::industriPusat();
+
+        return $query->where(fn ($q) => $q
+            ->whereNull('pengajuan_detail_id')
+            ->orWhereDoesntHave('pengajuanDetail')
+            ->when($industri, fn ($w) => $w->orWhereHas('pengajuanDetail.pengajuan.lowongan',
+                fn ($l) => $l->where('industri_id', $industri->id))));
+    }
+
     public function getNameAttribute($value)
     {
         if (!empty($value)) {

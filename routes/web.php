@@ -591,6 +591,10 @@ Route::put('/sharing-session/{sharingSession}/update-materi', [SharingSessionCon
 Route::middleware(['auth', 'admin', 'tenant-pusat'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+    // Super admin: pilih kantor yang datanya ditampilkan (kantor lain hanya bisa dilihat)
+    Route::post('/kantor-dilihat', \App\Http\Controllers\Admin\AdminKantorDilihatController::class)
+        ->middleware('role:super_admin')->withoutMiddleware('tenant-pusat')->name('kantor-dilihat');
+
     Route::resource(
     'sharing-session',
     AdminSharingSessionController::class

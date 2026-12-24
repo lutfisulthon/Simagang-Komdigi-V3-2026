@@ -156,6 +156,7 @@
                                                     {{ $pengajuan->institusi->nama_institusi }}
                                                 </p>
                                             </div>
+                                            <x-nama-kantor :id="$pengajuan->tenant_id" />
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <div>

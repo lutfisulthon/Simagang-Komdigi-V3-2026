@@ -312,3 +312,11 @@ a.sb-user:hover { background: #eff6ff; }
 
 .sb-help { position: relative; }
 .sb-help.has-new::after { content: "Baru"; margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .03em; }
+
+/* Pilihan kantor super admin (layouts/partials/kantor-dilihat) */
+.kantor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; font-size: 13px; color: #475569; background: #fff; border-bottom: 1px solid #e6ebf3; }
+.kantor-bar--lihat { background: #fffbeb; border-bottom-color: #fde68a; }
+.kantor-bar label { font-weight: 600; }
+.kantor-bar select { max-width: 100%; padding: 6px 32px 6px 10px; font-size: 13px; font-weight: 600; color: #1e293b; background-color: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+.kantor-bar__info { color: #92400e; }
+.nama-kantor { margin-top: 2px; font-size: 12px; font-weight: 500; color: #2563eb; white-space: normal; }

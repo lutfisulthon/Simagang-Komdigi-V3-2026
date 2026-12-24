@@ -322,6 +322,7 @@
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="text-sm font-medium text-gray-900">{{ $intern->name }}</div>
                                                 <div class="text-xs text-gray-500" style="white-space:normal;min-width:150px;">{{ $intern->institution }}</div>
+                                                <x-nama-kantor :id="$intern->tenant_id" />
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 @if ($intern->is_active)
@@ -456,6 +457,7 @@
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="text-sm font-medium text-gray-900">{{ $intern->name }}</div>
                                                 <div class="text-xs text-gray-500" style="white-space:normal;min-width:150px;">{{ $intern->institution }}</div>
+                                                <x-nama-kantor :id="$intern->tenant_id" />
                                             </td>
                                             <td class="px-6 py-4 text-sm text-gray-600">
                                                 {{ $intern->mentor ? $intern->mentor->name : '-' }}

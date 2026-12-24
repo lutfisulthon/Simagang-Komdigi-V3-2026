@@ -18,20 +18,7 @@ class AdminReportController extends Controller
 
     private function adminInternIds(): \Illuminate\Support\Collection
     {
-        $komdigi = \App\Models\Tenant::industriPusat();
-
-        return Intern::where(function ($q) use ($komdigi) {
-            $q->whereNull('pengajuan_detail_id')
-                // ATAU pengajuannya sudah terhapus (lowongan dihapus sebelum FK diubah ke RESTRICT):
-                // tetap ditampilkan supaya peserta tidak hilang dari halaman admin.
-                ->orWhereDoesntHave('pengajuanDetail');
-
-            if ($komdigi) {
-                $q->orWhereHas('pengajuanDetail.pengajuan.lowongan', function ($lq) use ($komdigi) {
-                    $lq->where('industri_id', $komdigi->id);
-                });
-            }
-        })->pluck('id');
+        return Intern::pesertaKantorIni()->pluck('id');
     }
 
     public function index(Request $request)

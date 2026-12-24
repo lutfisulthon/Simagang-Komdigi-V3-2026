@@ -121,6 +121,7 @@
                                             {{ ($teams->currentPage() - 1) * $teams->perPage() + $loop->iteration }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $team->name }}
+                                            <x-nama-kantor :id="$team->tenant_id" />
                                         </td>
                                         <td class="px-6 py-4 text-center whitespace-nowrap text-sm font-medium">
                                             <a href="{{ route('admin.team.edit', $team) }}"

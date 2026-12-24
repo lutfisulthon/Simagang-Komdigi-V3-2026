@@ -171,6 +171,7 @@
                                         <div class="text-xs text-gray-500">
                                             {{ $row->institution }}
                                         </div>
+                                        <x-nama-kantor :id="$row->tenant_id" />
                                     </div>
                                 </div>
 

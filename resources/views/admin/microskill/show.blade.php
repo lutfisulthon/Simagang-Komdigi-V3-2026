@@ -53,6 +53,7 @@
                                             @endif
                                             <div>
                                                 <p class="cell-name">{{ $s->intern->name }}</p>
+                                                <x-nama-kantor :id="$s->tenant_id" />
                                             </div>
                                         </div>
                                     </td>

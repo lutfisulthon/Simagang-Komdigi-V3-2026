@@ -655,6 +655,7 @@
                                                 <div>
                                                     <span class="font-semibold text-gray-900 text-sm">{{ $intern->name }}</span>
                                                     <div class="text-gray-500" style="font-size:12px;">{{ $intern->user->email }}</div>
+                                                    <x-nama-kantor :id="$intern->tenant_id" />
                                                 </div>
                                             </div>
                                         </td>
@@ -757,6 +758,7 @@
                                                 <div>
                                                     <span class="font-semibold text-gray-700 text-sm">{{ $intern->name }}</span>
                                                     <div class="text-gray-500" style="font-size:12px;">{{ $intern->user->email }}</div>
+                                                    <x-nama-kantor :id="$intern->tenant_id" />
                                                 </div>
                                             </div>
                                         </td>
