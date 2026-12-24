@@ -428,13 +428,7 @@
                                             placeholder="Contoh: Frontend Developer"
                                             class="form-input">
                                     </div>
-                                    <div>
-                                        <label class="form-label">Divisi</label>
-                                        <input type="text" name="divisi" id="divisi"
-                                            value="{{ old('divisi', $lowongan->divisi) }}"
-                                            placeholder="Masukkan nama divisi"
-                                            class="form-input">
-                                    </div>
+                                    <x-pilih-divisi :teams="$teams" :lowongan="$lowongan" :url-tim="route('industri.team.create')" />
                                 </div>
                             </div>
 
@@ -662,7 +656,7 @@
                 const values = {
                     judul:        fields.judul.value.trim(),
                     posisi:       fields.posisi.value.trim(),
-                    divisi:       fields.divisi.value,
+                    divisi:       fields.divisi.value ? fields.divisi.selectedOptions[0].text.trim() : '',
                     deskripsi:    fields.deskripsi.value.trim(),
                     requirements: fields.requirements.value.trim(),
                     fasilitas:    fields.fasilitas.value.trim(),

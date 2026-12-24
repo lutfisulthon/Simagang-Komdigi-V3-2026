@@ -17,6 +17,20 @@ class Team extends Model
 
     protected $fillable = ['name'];
 
+    /** Lowongan menyimpan salinan nama tim di kolom divisi (tanpa foreign key), jadi disamakan di sini. */
+    protected static function booted(): void
+    {
+        $lowongan = fn (Team $team) => Lowongan::withoutGlobalScope(Scopes\TenantScope::class)->where('team_id', $team->id);
+
+        static::updated(function (Team $team) use ($lowongan) {
+            if ($team->wasChanged('name')) {
+                $lowongan($team)->update(['divisi' => $team->name]);
+            }
+        });
+
+        static::deleted(fn (Team $team) => $lowongan($team)->update(['team_id' => null]));
+    }
+
     public function mentors()
     {
         return $this->hasMany(Mentor::class);

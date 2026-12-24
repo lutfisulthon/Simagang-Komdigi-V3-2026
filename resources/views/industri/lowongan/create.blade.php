@@ -86,19 +86,7 @@
                                             placeholder="Contoh: Frontend Developer" class="form-input">
                                     </div>
 
-                                    <div>
-                                        <label class="form-label">
-                                            Divisi
-                                        </label>
-
-                                        <input
-                                            type="text"
-                                            name="divisi"
-                                            class="form-input"
-                                            placeholder="Masukkan nama divisi"
-                                            value="{{ old('divisi') }}"
->
-                                    </div>
+                                    <x-pilih-divisi :teams="$teams" :url-tim="route('industri.team.create')" />
 
                                 </div>
 

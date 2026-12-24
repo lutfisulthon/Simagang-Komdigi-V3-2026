@@ -423,22 +423,7 @@
                                             placeholder="Contoh: Frontend Developer"
                                             class="form-input">
                                     </div>
-                                    <div>
-                                        <label class="form-label">Tim / Bagian</label>
-                                        <select name="divisi" id="divisi" class="form-input">
-                                            <option value="" {{ old('divisi', $lowongan->divisi) == '' ? 'selected' : '' }}>Pilih Tim / Bagian</option>
-                                            @if(isset($teams) && $teams->count())
-                                                @foreach($teams as $team)
-                                                    <option value="{{ $team->name }}"
-                                                        {{ old('divisi', $lowongan->divisi) == $team->name ? 'selected' : '' }}>
-                                                        {{ $team->name }}
-                                                    </option>
-                                                @endforeach
-                                            @else
-                                                <option disabled>Tidak ada tim terdaftar</option>
-                                            @endif
-                                        </select>
-                                    </div>
+                                    <x-pilih-divisi :teams="$teams" :lowongan="$lowongan" :url-tim="route('admin.team.create')" />
                                 </div>
                             </div>
 
@@ -666,7 +651,7 @@
                 const values = {
                     judul:        fields.judul.value.trim(),
                     posisi:       fields.posisi.value.trim(),
-                    divisi:       fields.divisi.value,
+                    divisi:       fields.divisi.value ? fields.divisi.selectedOptions[0].text.trim() : '',
                     deskripsi:    fields.deskripsi.value.trim(),
                     requirements: fields.requirements.value.trim(),
                     fasilitas:    fields.fasilitas.value.trim(),

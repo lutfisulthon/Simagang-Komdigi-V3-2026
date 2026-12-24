@@ -9,7 +9,6 @@ use App\Models\Industri;
 use App\Models\Team;
 use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Validation\Rule;
 
 class AdminLowonganController extends Controller
 {
@@ -136,7 +135,7 @@ class AdminLowonganController extends Controller
         $request->validate([
             'judul_lowongan'      => 'required|string|max:255',
             'posisi_magang'       => 'required|string|max:255',
-            'team_id'             => ['required', $this->timBalai('id')],
+            'team_id'             => ['required', Tenant::adaDiKantorIni('teams')],
             'deskripsi_pekerjaan' => 'required|string',
             'requirements'        => 'required|string',
             'fasilitas'           => 'required|string',
@@ -144,7 +143,7 @@ class AdminLowonganController extends Controller
             'status'              => 'required|in:aktif,nonaktif',
         ], [
             'required' => ':attribute wajib diisi.',
-        ]);
+        ], ['team_id' => 'Divisi (Tim/Bagian)']);
 
         // Simpan lowongan
         $team = Team::find($request->team_id);
@@ -208,7 +207,7 @@ class AdminLowonganController extends Controller
         $request->validate([
             'judul_lowongan'      => 'required|string|max:255',
             'posisi_magang'       => 'required|string|max:255',
-            'divisi'              => ['required', 'string', 'max:255', $this->timBalai('name')],
+            'team_id'             => ['required', Tenant::adaDiKantorIni('teams')],
             'deskripsi_pekerjaan' => 'required|string',
             'requirements'        => 'required|string',
             'fasilitas'           => 'required|string',
@@ -216,11 +215,12 @@ class AdminLowonganController extends Controller
             'status'              => 'required|in:aktif,nonaktif',
         ], [
             'required' => ':attribute wajib diisi.',
-        ]);
+        ], ['team_id' => 'Divisi (Tim/Bagian)']);
         $lowongan->update([
             'judul_lowongan'      => $request->judul_lowongan,
             'posisi_magang'       => $request->posisi_magang,
-            'divisi'              => $request->divisi,
+            'team_id'             => $request->team_id,
+            'divisi'              => Team::find($request->team_id)?->name,
             'deskripsi_pekerjaan' => $request->deskripsi_pekerjaan,
             'requirements'        => $request->requirements,
             'fasilitas'           => $request->fasilitas,
@@ -262,15 +262,6 @@ class AdminLowonganController extends Controller
     private function lowonganBalai(Builder $query): Builder
     {
         return $query->where('industri_id', $this->kantorAdmin()?->industri_id ?? 0);
-    }
-
-    /** Aturan validasi: tim harus ada dan (bagi admin balai) milik balainya sendiri. */
-    private function timBalai(string $kolom)
-    {
-        $rule = Rule::exists('teams', $kolom);
-        $tenantId = Tenant::currentId();
-
-        return $tenantId === null ? $rule : $rule->where('tenant_id', $tenantId);
     }
 
     /**

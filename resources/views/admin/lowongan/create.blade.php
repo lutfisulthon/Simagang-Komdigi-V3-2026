@@ -464,19 +464,7 @@
                                             class="form-input">
                                     </div>
 
-                                    <div>
-                                        <label class="form-label">Tim / Bagian</label>
-                                        <select name="team_id" id="team_id" class="form-input">
-                                            <option value="" {{ old('team_id') == '' ? 'selected' : '' }}>Pilih Tim / Bagian</option>
-                                            @if(isset($teams) && $teams->count())
-                                                @foreach($teams as $team)
-                                                    <option value="{{ $team->id }}" {{ old('team_id') == $team->id ? 'selected' : '' }}>{{ $team->name }}</option>
-                                                @endforeach
-                                            @else
-                                                <option disabled>Tidak ada tim terdaftar</option>
-                                            @endif
-                                        </select>
-                                    </div>
+                                    <x-pilih-divisi :teams="$teams" :url-tim="route('admin.team.create')" />
                                 </div>
                             </div>
 
@@ -720,7 +708,7 @@
             function updatePreview() {
                 const judul = val(fields.judul) || 'Belum diisi';
                 const posisi = val(fields.posisi) || 'Posisi belum diisi';
-                const divisi = val(fields.divisi) || 'Divisi belum diisi';
+                const divisi = val(fields.divisi) ? fields.divisi.selectedOptions[0].text.trim() : 'Divisi belum diisi';
                 const kuota = val(fields.kuota) || '0';
                 const status = val(fields.status) || 'aktif';
 
