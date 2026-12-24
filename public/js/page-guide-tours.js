@@ -29,11 +29,11 @@
     //  UMUM (semua peran)
     // =====================================================================
 
-    T('chat', ['^/chat-publik$'], 'Chat Publik', 'Ruang obrolan bersama untuk semua pengguna yang sudah login: mentor, peserta, institusi, industri, dan admin.', [
+    T('chat', ['^/chat-publik$'], 'Chat Publik', 'Ruang obrolan kantor Anda: mentor, peserta magang, dan admin. Kantor lain punya ruangnya sendiri.', [
         S('.pcl__top', 'Cari orang atau pesan', 'Ketik nama untuk menemukan seseorang, atau kata untuk mencari pesan. Hasilnya bisa diklik untuk melompat ke pesannya.', 'right'),
-        S('#pc-chips', 'Saring menurut peran', 'Tampilkan hanya mentor, peserta, institusi, industri, atau admin. Klik "Semua" untuk kembali.', 'right'),
+        S('#pc-chips', 'Saring menurut peran', 'Tampilkan hanya mentor, peserta, atau admin. Klik "Semua" untuk kembali.', 'right'),
         S('#pc-people', 'Orang di ruang ini', 'Daftar yang pernah berpesan, lengkap dengan peran dan pesan terakhirnya. Klik satu nama untuk melompat ke pesannya.', 'right'),
-        S('.pcp__head', 'Ruang Bersama', 'Menampilkan jumlah yang sedang online dan beberapa orang yang terakhir berpesan.', 'bottom'),
+        S('.pcp__head', 'Ruang kantor', 'Menampilkan nama kantor, jumlah yang sedang online dan beberapa orang yang terakhir berpesan.', 'bottom'),
         S('#pc-pinwrap', 'Pengumuman tersemat', 'Pengumuman penting dari mentor tampil di sini. Klik bilahnya untuk melompat ke pesan aslinya, atau panah di kanan untuk daftar lengkap dengan sisa waktunya.', 'bottom'),
         S('#pc-list', 'Percakapan', 'Pesan terbaru ada di bawah. Pesan yang panjang dilipat: klik "Selengkapnya" untuk membacanya utuh. Tombol panah bawah membawa Anda kembali ke pesan terbaru.', 'left'),
         S('#pc-compose', 'Menulis pesan', 'Ketik pesan di kotak. Tombol Enter membuat baris baru; pesan terkirim saat Anda menekan tombol Kirim. Ikon senyum menyisipkan emoji.', 'top'),

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PublicChatMember;
 use App\Models\PublicChatMessage;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Support\PublicChat;
 use Illuminate\Http\RedirectResponse;
@@ -19,8 +20,13 @@ class AdminPublicChatController extends Controller
         $status = in_array($request->query('status'), ['visible', 'hidden', 'pinned'], true) ? $request->query('status') : 'all';
         $q = trim((string) $request->query('q', ''));
 
-        $messages = PublicChatMessage::query()
-            ->with(['user.roles', 'hiddenBy'])
+        // Admin mengawasi ruang semua kantor; ?kantor=<id> membatasi ke satu ruang.
+        $kantors = Tenant::orderBy('nama_tenant')->pluck('nama_tenant', 'id');
+        $kantorId = $kantors->has($request->integer('kantor')) ? $request->integer('kantor') : null;
+        $pesan = fn () => $kantorId ? PublicChat::pesan($kantorId) : PublicChatMessage::query();
+
+        $messages = $pesan()
+            ->with(['user.roles', 'hiddenBy', 'tenant'])
             ->when($status === 'visible', fn ($query) => $query->visible())
             ->when($status === 'hidden', fn ($query) => $query->whereNotNull('hidden_at'))
             ->when($status === 'pinned', fn ($query) => $query->activePins())
@@ -46,11 +52,13 @@ class AdminPublicChatController extends Controller
             'mutedIds' => $mutedIds,
             'status' => $status,
             'q' => $q,
+            'kantors' => $kantors,
+            'kantorId' => $kantorId,
             'counts' => [
-                'all' => PublicChatMessage::count(),
-                'visible' => PublicChatMessage::visible()->count(),
-                'hidden' => PublicChatMessage::whereNotNull('hidden_at')->count(),
-                'pinned' => PublicChatMessage::activePins()->count(),
+                'all' => $pesan()->count(),
+                'visible' => $pesan()->visible()->count(),
+                'hidden' => $pesan()->whereNotNull('hidden_at')->count(),
+                'pinned' => $pesan()->activePins()->count(),
             ],
         ]);
     }
@@ -60,9 +68,9 @@ class AdminPublicChatController extends Controller
         $wasPinned = $message->isPinned();
         $message->forceFill(['hidden_at' => now(), 'hidden_by' => $request->user()->id])->save();
 
-        PublicChat::broadcast('message.hidden', ['id' => (string) $message->id]);
+        PublicChat::broadcast($message->kantorId(), 'message.hidden', ['id' => (string) $message->id]);
         if ($wasPinned) {
-            PublicChat::broadcast('pins.changed');
+            PublicChat::broadcast($message->kantorId(), 'pins.changed');
         }
 
         return back()->with('success', 'Pesan disembunyikan dari Chat Publik.');
@@ -72,7 +80,7 @@ class AdminPublicChatController extends Controller
     {
         $message->forceFill(['hidden_at' => null, 'hidden_by' => null])->save();
         if ($message->isPinned()) {
-            PublicChat::broadcast('pins.changed');
+            PublicChat::broadcast($message->kantorId(), 'pins.changed');
         }
 
         return back()->with('success', 'Pesan ditampilkan kembali.');
@@ -81,7 +89,7 @@ class AdminPublicChatController extends Controller
     public function unpin(PublicChatMessage $message): RedirectResponse
     {
         $message->forceFill(['pinned_at' => null, 'pinned_until' => null])->save();
-        PublicChat::broadcast('pins.changed');
+        PublicChat::broadcast($message->kantorId(), 'pins.changed');
 
         return back()->with('success', 'Sematan pengumuman dicabut.');
     }

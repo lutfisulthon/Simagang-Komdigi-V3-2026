@@ -13,6 +13,7 @@
 > | Test seluruh daftar uji di bagian 6 | `tests/Feature/PublicChatTest.php` |
 >
 > Keputusan implementasi:
+> - **Satu ruang per kantor.** Pesan, pengumuman (maks. 3 per kantor), jumlah online, dan belum dibaca hanya dari kantor user (`users.tenant_id`; akun tanpa kantor memakai ruang BBLSDM). Pesan kantor lain → `404`. Moderasi admin tetap melihat semua kantor, saring dengan `?kantor=<id>`.
 > - `GET` selalu mengirim `unread` (penanda dibaca disimpan per user di server). Frontend menambahkan `viewing=1` saat halaman chat sedang dibaca, dan membuka `/chat-publik` juga menandai semua pesan sebagai dibaca.
 > - "User nonaktif" = profil peserta/mentor/institusi/industri dengan `is_active = false`: ditolak `403` untuk membaca dan menulis, dan skrip chat tidak dimuat. User yang dibungkam admin tetap bisa membaca tetapi `POST` ditolak `403` beserta pesannya.
 > - Tautan hanya boleh dari admin dan mentor (`links_allowed_roles`); peran lain ditolak `422`.
@@ -20,7 +21,7 @@
 >
 > ### Realtime: cara menjalankan
 >
-> - Channel privat `public-chat` (otorisasi di `routes/channels.php`: user login yang tidak nonaktif). Event (`app/Events/PublicChatEvent.php`):
+> - Channel privat per kantor: `public-chat` untuk BBLSDM, `public-chat.{tenantId}` untuk kantor lain. Namanya dikirim di respons `GET` (`channel`); aplikasi mobile sebaiknya memakai nilai itu. Otorisasi di `routes/channels.php`. Event (`app/Events/PublicChatEvent.php`):
 >   `message.created` `{ message }` (bila payload > 8 KB hanya `{ id }`), `pins.changed` (sinyal), `message.hidden` `{ id }`.
 > - Event dikirim langsung tanpa queue. Bila server Reverb mati, galat hanya dicatat di log, pesan tetap tersimpan, dan klien memakai polling.
 > - Browser memakai pusher-js + laravel-echo yang dihost sendiri (`public/vendor/echo`). Halaman yang memuat Workspace memakai koneksi Workspace yang sama.
@@ -114,7 +115,7 @@ Mentor dapat menyematkan **pesannya sendiri** sebagai pengumuman di bagian atas 
 |---|---|
 | Lama sematan | hanya `7` atau `30` hari; berakhir otomatis pada `pinned_until` (server tidak lagi menyertakannya di `pins` setelah lewat). |
 | Siapa yang boleh menyematkan | hanya peran `mentor`, dan hanya pesan miliknya (`user_id` = user login). Selain itu → `403`. |
-| Batas | maksimal **3 pengumuman aktif** sekaligus (seluruh ruang). Melebihi → `422` dengan `message` yang ditampilkan apa adanya, mis. "Maksimal 3 pengumuman aktif. Hapus salah satu dulu." |
+| Batas | maksimal **3 pengumuman aktif** sekaligus per kantor. Melebihi → `422` dengan `message` yang ditampilkan apa adanya, mis. "Maksimal 3 pengumuman aktif. Hapus salah satu dulu." |
 | Menghapus | kapan saja oleh penulisnya (mentor yang sama). Yang dihapus hanya sematannya; pesan tetap ada di obrolan. |
 
 - `POST /public-chat/messages/{id}/pin` dengan `{ "days": 7 }` atau `{ "days": 30 }` → `200` `{ "pins": [...] }` (daftar aktif terbaru).

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicChat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -44,7 +45,7 @@ class PublicChatMember extends Model
     {
         return static::firstOrCreate(
             ['user_id' => $user->id],
-            ['last_read_id' => (int) PublicChatMessage::max('id')],
+            ['last_read_id' => (int) PublicChat::pesan(PublicChat::kantorId($user))->max('id')],
         );
     }
 }

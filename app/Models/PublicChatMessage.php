@@ -17,7 +17,7 @@ class PublicChatMessage extends Model
         return ['user'];
     }
 
-    protected $fillable = ['user_id', 'text', 'pinned_at', 'pinned_until'];
+    protected $fillable = ['tenant_id', 'user_id', 'text', 'pinned_at', 'pinned_until'];
 
     protected $casts = [
         'pinned_at' => 'datetime',
@@ -43,6 +43,12 @@ class PublicChatMessage extends Model
     public function scopeActivePins(Builder $query): Builder
     {
         return $query->visible()->whereNotNull('pinned_at')->where('pinned_until', '>', now());
+    }
+
+    /** Kantor pemilik ruang tempat pesan ini berada. */
+    public function kantorId(): int
+    {
+        return (int) ($this->tenant_id ?? Tenant::pusat()?->id);
     }
 
     public function isPinned(): bool

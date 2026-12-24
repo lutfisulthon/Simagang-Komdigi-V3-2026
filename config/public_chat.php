@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Pengaturan Chat Publik (ruang obrolan untuk semua pengguna yang login).
+| Pengaturan Chat Publik (satu ruang per kantor, untuk admin, mentor, dan peserta magang).
 | Kontrak API: docs/public-chat-backend.md.
 */
 return [

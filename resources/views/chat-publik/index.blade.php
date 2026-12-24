@@ -1,7 +1,7 @@
 {{--
-    Halaman Chat Publik: ruang obrolan bersama untuk semua pengguna yang sudah login (admin, mentor, peserta, institusi, industri).
+    Halaman Chat Publik: satu ruang obrolan per kantor untuk admin, mentor, dan peserta magang.
     Tata letak dua panel (struktur mirip aplikasi chat): kiri pencarian + daftar orang di ruang, kanan percakapan dengan bilah pengumuman tersemat.
-    Data saat ini contoh di browser (lihat docs/public-chat-backend.md). Perilaku: public/js/public-chat.js, gaya: public/css/public-chat.css.
+    Kontrak data: docs/public-chat-backend.md. Perilaku: public/js/public-chat.js, gaya: public/css/public-chat.css.
 --}}
 @extends('layouts.app')
 
@@ -31,7 +31,7 @@
 
                 <div id="pc-rules" class="pc-rules" role="note">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 2 4 5v6c0 5 3.400 9.300 8 11 4.600-1.700 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-                    <span>Obrolan ini terlihat oleh seluruh pengguna SIMAGANG yang sudah login. Jangan bagikan kata sandi atau data pribadi.</span>
+                    <span>Obrolan ini terlihat oleh semua mentor dan peserta magang di kantor ini, serta admin. Jangan bagikan kata sandi atau data pribadi.</span>
                     <button type="button" id="pc-rules-x" aria-label="Sembunyikan aturan">×</button>
                 </div>
 
@@ -48,7 +48,7 @@
                         <svg viewBox="0 0 36 36" fill="none"><rect x="14" y="2.5" width="19" height="13.5" rx="6.5" fill="#fff" opacity=".5"/><path d="M9 9.5h13a6 6 0 0 1 6 6v6.5a6 6 0 0 1-6 6h-6.6l-5.5 4.4a.8.8 0 0 1-1.3-.62V28A6 6 0 0 1 3 22v-6.500a6 6 0 0 1 6-6Z" fill="#fff"/><circle cx="10.500" cy="19" r="1.900" fill="#2563eb"/><circle cx="16" cy="19" r="1.900" fill="#2563eb"/><circle cx="21.500" cy="19" r="1.900" fill="#2563eb"/></svg>
                     </span>
                     <div class="pcp__head-txt">
-                        <h1>Ruang Bersama</h1>
+                        <h1>{{ $kantor?->nama_tenant ?? 'Ruang Bersama' }}</h1>
                         <p><span class="pc-dot" aria-hidden="true"></span><span id="pc-online">0 online</span><span id="pc-members" class="pcp__members"></span></p>
                     </div>
                     <button type="button" id="pc-hsearch" class="pcp__iconbtn" aria-label="Cari orang atau pesan" title="Cari">

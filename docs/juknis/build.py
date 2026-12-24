@@ -117,7 +117,7 @@ TERMS = [
     ("Sharing Session", "Sesi berbagi pengetahuan terjadwal dengan materi dan form evaluasi."),
     ("Laporan Akhir", "Laporan penutup magang yang diunggah peserta dan dinilai mentor (nilai 0 sampai 100)."),
     ("Alumni", "Peserta yang telah dinyatakan selesai (dilepas) dari magang."),
-    ("Chat Publik", "Ruang obrolan bersama untuk semua pengguna yang sudah login."),
+    ("Chat Publik", "Ruang obrolan tiap kantor untuk mentor, peserta magang, dan admin."),
     ("SIMA", "Asisten tanya jawab (chatbot) yang menjawab berdasarkan dokumen pengetahuan."),
 ]
 P("body", f'''
@@ -160,12 +160,12 @@ P("body", f'''
     ["Mentor", "Membimbing, membuat kelompok dan tugas, menilai.", "Dashboard, Chat Publik, Workspace, Anak Bimbingan, Absensi, Logbook, Laporan Akhir, Mikro Skill"],
     ["Admin", "Mengelola data master, lowongan, pengajuan, dan memantau seluruh peserta.", "Seluruh menu pengelolaan dan monitoring"],
     ["Super Admin", "Seperti Admin, ditambah mengelola akun admin dan basis pengetahuan AI.", "Menu Admin + Admin dan Manajemen AI RAG"],
-    ["Institusi", "Mengajukan peserta dan memantau peserta serta nilainya.", "Dashboard, Chat Publik, Lowongan, Pengajuan, Peserta, Absensi, Logbook, Mikro Skill, Nilai"],
-    ["Industri", "Membuka lowongan, memproses pengajuan, dan memantau peserta di perusahaannya.", "Dashboard, Chat Publik, Lowongan, Pengajuan, Peserta, Absensi, Logbook, Mikro Skill, Laporan"],
+    ["Institusi", "Mengajukan peserta dan memantau peserta serta nilainya.", "Dashboard, Lowongan, Pengajuan, Peserta, Absensi, Logbook, Mikro Skill, Nilai"],
+    ["Industri", "Membuka lowongan, memproses pengajuan, dan memantau peserta di perusahaannya.", "Dashboard, Lowongan, Pengajuan, Peserta, Absensi, Logbook, Mikro Skill, Laporan"],
 ], "sm")}
 {h2("E", "Cara Masuk dan Mendapat Bantuan")}
 {steps("Buka alamat SIMAGANG di peramban, lalu masuk dengan <b>email</b> dan <b>kata sandi</b> yang diberikan admin. Lupa kata sandi? Klik <b>Lupa Password?</b> pada halaman masuk.", "Aplikasi membuka <b>Dashboard</b> sesuai peran Anda. Menu lain ada di sisi kiri.", "Di setiap halaman, klik <b>Panduan penggunaan</b> di dasar menu kiri, lalu <b>Mulai tutorial halaman ini</b> untuk disorot langkah demi langkah. Klik <b>Buku Manual</b> untuk membaca atau mengunduh dokumen ini.", "Setelah selesai, klik <b>Logout</b>. Sesi masuk berakhir sendiri bila lama tidak aktif (saat ini 120 menit).")}
-<div class="note"><b>Chat Publik.</b> Seluruh pengguna yang sudah masuk dapat mengobrol di sini. Fitur ini masih dalam tahap pengembangan: sementara ini pesan belum disimpan di server pusat. Hormati etika pada Bab V bagian D.</div>
+<div class="note"><b>Chat Publik.</b> Mentor, peserta magang, dan admin mengobrol di ruang kantornya masing-masing; pesan kantor lain tidak terlihat. Pesan dihapus otomatis setelah 30 hari. Hormati etika pada Bab V bagian C.</div>
 ''')
 
 # ======================================================================
@@ -386,7 +386,7 @@ P("body", f'''
     ["Tutorial tidak muncul sendiri.", "Klik Panduan penggunaan di menu kiri, lalu Mulai tutorial halaman ini."],
 ], "sm")}
 {h2("E", "Bantuan")}
-<ul class="tight"><li><b>Di dalam aplikasi:</b> tombol <b>Panduan penggunaan</b> (tutorial tiap halaman) dan asisten <b>SIMA</b>.</li><li><b>Mentor:</b> untuk pertanyaan tugas, absensi, dan logbook.</li><li><b>Admin BBLSDM Komdigi Makassar:</b> untuk akun, data, dan kendala aplikasi; dapat dihubungi lewat <b>Chat Publik</b>.</li></ul>
+<ul class="tight"><li><b>Di dalam aplikasi:</b> tombol <b>Panduan penggunaan</b> (tutorial tiap halaman) dan asisten <b>SIMA</b>.</li><li><b>Mentor:</b> untuk pertanyaan tugas, absensi, dan logbook.</li><li><b>Admin BBLSDM Komdigi Makassar:</b> untuk akun, data, dan kendala aplikasi; peserta dan mentor BBLSDM dapat menghubunginya lewat <b>Chat Publik</b>.</li></ul>
 ''')
 
 # ======================================================================

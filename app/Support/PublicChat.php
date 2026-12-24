@@ -4,7 +4,9 @@ namespace App\Support;
 
 use App\Events\PublicChatEvent;
 use App\Models\PublicChatMessage;
+use App\Models\Tenant;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /** Aturan bersama Chat Publik: peran tampilan, akses, dan pembersihan teks. */
 class PublicChat
@@ -87,22 +89,40 @@ class PublicChat
         );
     }
 
+    /** Kantor yang ruang obrolannya dipakai user ini. Akun tanpa kantor (mis. super admin) memakai ruang BBLSDM. */
+    public static function kantorId(User $user): int
+    {
+        return (int) ($user->tenant_id ?? Tenant::pusat()?->id);
+    }
+
+    /** Pesan di ruang satu kantor (pesan lama tanpa kantor ikut BBLSDM). */
+    public static function pesan(int $kantorId): Builder
+    {
+        return Tenant::saringKantor(PublicChatMessage::query(), $kantorId);
+    }
+
+    /** Nama channel realtime ruang kantor. BBLSDM tetap "public-chat" agar aplikasi mobile yang sudah terpasang tidak putus. */
+    public static function channel(int $kantorId): string
+    {
+        return $kantorId === (int) Tenant::pusat()?->id ? 'public-chat' : 'public-chat.' . $kantorId;
+    }
+
     /**
-     * Kirim event realtime. Kegagalan (mis. server Reverb mati) hanya dicatat di log:
+     * Kirim event realtime ke ruang satu kantor. Kegagalan (mis. server Reverb mati) hanya dicatat di log:
      * pesan tetap tersimpan dan klien tetap menerimanya lewat polling.
      */
-    public static function broadcast(string $type, array $payload = []): void
+    public static function broadcast(int $kantorId, string $type, array $payload = []): void
     {
         // Tanpa return: PendingBroadcast dikirim saat objeknya dibuang, jadi harus terjadi di dalam rescue.
-        rescue(function () use ($type, $payload) {
-            broadcast(new PublicChatEvent($type, $payload));
+        rescue(function () use ($kantorId, $type, $payload) {
+            broadcast(new PublicChatEvent(self::channel($kantorId), $type, $payload));
         });
     }
 
-    /** Seluruh pengumuman aktif, terbaru disematkan lebih dulu. */
-    public static function pins(): array
+    /** Seluruh pengumuman aktif di ruang kantor, terbaru disematkan lebih dulu. */
+    public static function pins(int $kantorId): array
     {
-        return PublicChatMessage::activePins()
+        return self::pesan($kantorId)->activePins()
             ->with('user.roles')
             ->orderByDesc('pinned_at')
             ->orderByDesc('id')

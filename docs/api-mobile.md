@@ -22,7 +22,7 @@ Tanda **[BARU]** = ditambahkan pada pembaruan Desember 2026.
 | POST | `/profile/fcm-token` | Simpan token push notification |
 | GET | `/sharing-sessions` · `/sharing-sessions/{id}` | Jadwal sharing session |
 | POST | `/sharing-sessions/{id}/update-materi` | Isi materi (narasumber) / dokumentasi (moderator) |
-| GET/POST | `/public-chat/messages` · `POST/DELETE /public-chat/messages/{id}/pin` | Chat publik |
+| GET/POST | `/public-chat/messages` · `POST/DELETE /public-chat/messages/{id}/pin` | Chat publik ruang kantor user. Channel realtime: pakai `channel` dari respons `GET` (tambahkan awalan `private-`) |
 | * | `/workspace/...` | Kelompok, tugas, sprint, channel, pesan (sama dengan web) |
 | GET | `/realtime/config` · POST `/broadcasting/auth` | Realtime (Reverb) |
 | GET | `/notifications` **[BARU]** | Notifikasi in-app. Query: `per_page` (maks 50), `page`, `filter=unread`, `category=task\|sprint\|group\|mention\|announcement\|intern`. Balasan: `unread_count`, `data[]` (`id, type, title, body, url, actor, read_at, created_at`), `meta` |

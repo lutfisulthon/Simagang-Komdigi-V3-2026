@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PublicChatMember;
 use App\Models\PublicChatMessage;
+use App\Models\Tenant;
 use App\Support\PublicChat;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,16 +14,17 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Chat Publik untuk semua pengguna yang login. Kontrak JSON: docs/public-chat-backend.md.
+ * Chat Publik: satu ruang per kantor (PublicChat::kantorId). Kontrak JSON: docs/public-chat-backend.md.
  * Identitas penulis selalu diambil dari sesi login, bukan dari isi permintaan.
  */
 class PublicChatController extends Controller
 {
     public function page(Request $request)
     {
-        $this->markRead(PublicChatMember::for($request->user()));
+        $user = $request->user();
+        $this->markRead(PublicChatMember::for($user), PublicChat::kantorId($user));
 
-        return view('chat-publik.index');
+        return view('chat-publik.index', ['kantor' => Tenant::find(PublicChat::kantorId($user))]);
     }
 
     /** GET /public-chat/messages?after=<id>[&viewing=1] */
@@ -34,10 +36,11 @@ class PublicChatController extends Controller
         ]);
 
         $user = $request->user();
+        $kantorId = PublicChat::kantorId($user);
         $member = PublicChatMember::for($user);
         $this->touch($member);
 
-        $query = PublicChatMessage::visible()->with('user.roles');
+        $query = PublicChat::pesan($kantorId)->visible()->with('user.roles');
         if (isset($data['after'])) {
             $messages = $query->where('id', '>', (int) $data['after'])
                 ->orderBy('id')
@@ -48,18 +51,21 @@ class PublicChatController extends Controller
         }
 
         if ($request->boolean('viewing')) {
-            $this->markRead($member);
+            $this->markRead($member, $kantorId);
         }
 
-        $unread = PublicChatMessage::visible()
+        $unread = PublicChat::pesan($kantorId)->visible()
             ->where('id', '>', $member->last_read_id)
             ->where('user_id', '!=', $user->id)
             ->count();
 
         return response()->json([
             'messages' => $messages->map->toChatArray()->all(),
-            'online' => PublicChatMember::where('last_active_at', '>=', now()->subSeconds(config('public_chat.online_window')))->count(),
-            'pins' => PublicChat::pins(),
+            'online' => PublicChatMember::where('last_active_at', '>=', now()->subSeconds(config('public_chat.online_window')))
+                ->whereHas('user', fn ($q) => Tenant::saringKantor($q, $kantorId))
+                ->count(),
+            'pins' => PublicChat::pins($kantorId),
+            'channel' => PublicChat::channel($kantorId),
             'unread' => min($unread, 99),
         ]);
     }
@@ -68,6 +74,7 @@ class PublicChatController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
+        $kantorId = PublicChat::kantorId($user);
         $role = PublicChat::roleOf($user);
         $member = PublicChatMember::for($user);
 
@@ -109,24 +116,25 @@ class PublicChatController extends Controller
 
         $days = $request->integer('pin_days');
         $message = $days
-            ? $this->withPinLock(function () use ($user, $text, $days) {
-                $this->ensurePinSlot();
+            ? $this->withPinLock($kantorId, function () use ($user, $kantorId, $text, $days) {
+                $this->ensurePinSlot($kantorId);
 
                 return PublicChatMessage::create([
+                    'tenant_id' => $kantorId,
                     'user_id' => $user->id,
                     'text' => $text,
                     'pinned_at' => now(),
                     'pinned_until' => now()->addDays($days),
                 ]);
             })
-            : PublicChatMessage::create(['user_id' => $user->id, 'text' => $text]);
+            : PublicChatMessage::create(['tenant_id' => $kantorId, 'user_id' => $user->id, 'text' => $text]);
 
         $message->load('user.roles');
         $data = $message->toChatArray();
 
-        PublicChat::broadcast('message.created', ['message' => $data]);
+        PublicChat::broadcast($kantorId, 'message.created', ['message' => $data]);
         if ($days) {
-            PublicChat::broadcast('pins.changed');
+            PublicChat::broadcast($kantorId, 'pins.changed');
         }
 
         return response()->json(['message' => $data], 201);
@@ -135,8 +143,9 @@ class PublicChatController extends Controller
     /** POST /public-chat/messages/{id}/pin  { days: 7|30 } */
     public function pin(Request $request, string $id): JsonResponse
     {
-        $message = $this->findVisible($id);
         $user = $request->user();
+        $kantorId = PublicChat::kantorId($user);
+        $message = $this->findVisible($id, $kantorId);
 
         if (PublicChat::roleOf($user) !== 'mentor' || (int) $message->user_id !== (int) $user->id) {
             return response()->json(['message' => 'Hanya mentor penulis yang dapat menyematkan pesannya.'], 403);
@@ -146,47 +155,48 @@ class PublicChatController extends Controller
             'days' => ['required', 'integer', Rule::in(config('public_chat.pin_days'))],
         ], ['days.in' => 'Lama sematan hanya 7 atau 30 hari.'])['days'];
 
-        $this->withPinLock(function () use ($message, $days) {
-            $this->ensurePinSlot($message->id);
+        $this->withPinLock($kantorId, function () use ($message, $kantorId, $days) {
+            $this->ensurePinSlot($kantorId, $message->id);
             $message->forceFill(['pinned_at' => now(), 'pinned_until' => now()->addDays($days)])->save();
         });
-        PublicChat::broadcast('pins.changed');
+        PublicChat::broadcast($kantorId, 'pins.changed');
 
-        return response()->json(['pins' => PublicChat::pins()]);
+        return response()->json(['pins' => PublicChat::pins($kantorId)]);
     }
 
     /** DELETE /public-chat/messages/{id}/pin */
     public function unpin(Request $request, string $id): JsonResponse
     {
-        $message = $this->findVisible($id);
+        $kantorId = PublicChat::kantorId($request->user());
+        $message = $this->findVisible($id, $kantorId);
 
         if ((int) $message->user_id !== (int) $request->user()->id) {
             return response()->json(['message' => 'Hanya penulis yang dapat menghapus pengumuman ini.'], 403);
         }
 
         $message->forceFill(['pinned_at' => null, 'pinned_until' => null])->save();
-        PublicChat::broadcast('pins.changed');
+        PublicChat::broadcast($kantorId, 'pins.changed');
 
-        return response()->json(['pins' => PublicChat::pins()]);
+        return response()->json(['pins' => PublicChat::pins($kantorId)]);
     }
 
-    private function findVisible(string $id): PublicChatMessage
+    private function findVisible(string $id, int $kantorId): PublicChatMessage
     {
         abort_unless(ctype_digit($id), 404);
 
-        return PublicChatMessage::visible()->findOrFail((int) $id);
+        return PublicChat::pesan($kantorId)->visible()->findOrFail((int) $id);
     }
 
     /** Kunci agar dua permintaan bersamaan tidak melewati batas jumlah pengumuman aktif. */
-    private function withPinLock(callable $callback): mixed
+    private function withPinLock(int $kantorId, callable $callback): mixed
     {
-        return Cache::lock('public-chat:pin', 10)->block(5, fn () => DB::transaction($callback));
+        return Cache::lock('public-chat:pin:' . $kantorId, 10)->block(5, fn () => DB::transaction($callback));
     }
 
-    private function ensurePinSlot(?int $exceptId = null): void
+    private function ensurePinSlot(int $kantorId, ?int $exceptId = null): void
     {
         $max = (int) config('public_chat.max_pins');
-        $active = PublicChatMessage::activePins()
+        $active = PublicChat::pesan($kantorId)->activePins()
             ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))
             ->count();
 
@@ -197,9 +207,9 @@ class PublicChatController extends Controller
         }
     }
 
-    private function markRead(PublicChatMember $member): void
+    private function markRead(PublicChatMember $member, int $kantorId): void
     {
-        $latest = (int) PublicChatMessage::max('id');
+        $latest = (int) PublicChat::pesan($kantorId)->max('id');
         if ($latest > $member->last_read_id) {
             $member->forceFill(['last_read_id' => $latest])->save();
         }

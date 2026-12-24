@@ -31,7 +31,13 @@ Broadcast::channel('announcements.{tenantId}', function ($user, $tenantId) {
     return $channel !== null && $user->can('view', $channel);
 });
 
-// Chat Publik: admin, mentor, dan peserta magang yang aktif (sama dengan middleware public-chat).
+// Chat Publik: admin, mentor, dan peserta magang yang aktif (sama dengan middleware public-chat), hanya ruang kantornya.
+// "public-chat" = ruang BBLSDM, "public-chat.{id}" = ruang kantor lain (lihat PublicChat::channel).
 Broadcast::channel('public-chat', function ($user) {
-    return \App\Support\PublicChat::canAccess($user);
+    return \App\Support\PublicChat::canAccess($user)
+        && \App\Support\PublicChat::channel(\App\Support\PublicChat::kantorId($user)) === 'public-chat';
+});
+Broadcast::channel('public-chat.{kantorId}', function ($user, $kantorId) {
+    return \App\Support\PublicChat::canAccess($user)
+        && \App\Support\PublicChat::kantorId($user) === (int) $kantorId;
 });

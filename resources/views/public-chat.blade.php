@@ -20,6 +20,7 @@
         user: @js(['id' => (string) $pcUser->id, 'name' => (string) $pcUser->name, 'role' => \App\Support\PublicChat::roleOf($pcUser)]),
         // Realtime (Reverb) bila aktif; null = hanya polling.
         realtime: @js(\App\Support\Realtime::clientConfig()),
+        channel: @js(\App\Support\PublicChat::channel(\App\Support\PublicChat::kantorId($pcUser))),
         authEndpoint: @js(url('/broadcasting/auth')),
     });
 </script>

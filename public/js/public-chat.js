@@ -640,7 +640,7 @@
         pollTimer = setTimeout(async () => { await refresh(); schedule(); }, ms);
     }
 
-    // ---------- Realtime (Laravel Reverb, channel privat "public-chat") ----------
+    // ---------- Realtime (Laravel Reverb, channel privat ruang kantor: cfg.channel) ----------
     // Event: message.created { message } atau { id } bila pesan terlalu besar, pins.changed (sinyal), message.hidden { id }.
     // Bila websocket putus atau tidak tersedia, polling biasa tetap berjalan.
     let live = false;
@@ -691,7 +691,7 @@
         // Halaman yang memuat Workspace sudah punya koneksi Reverb: pakai bersama, jangan buka koneksi kedua.
         const shared = window.WS && window.WS.realtime;
         if (shared && shared.driver === 'reverb') {
-            Object.keys(handlers).forEach((ev) => shared.subscribe('public-chat', ev, handlers[ev]));
+            Object.keys(handlers).forEach((ev) => shared.subscribe(cfg.channel || 'public-chat', ev, handlers[ev]));
             window.addEventListener('ws-realtime-status', (e) => setLive(e.detail === 'connected'));
             setLive(shared.isLive());
             return;
@@ -712,7 +712,7 @@
                 let connected = false;
                 let subscribed = false;
                 const sync = () => setLive(connected && subscribed);
-                const channel = echo.private('public-chat');
+                const channel = echo.private(cfg.channel || 'public-chat');
                 Object.keys(handlers).forEach((ev) => channel.listen('.' + ev, handlers[ev]));
                 channel.subscribed(() => { subscribed = true; sync(); });
                 channel.error(() => { subscribed = false; sync(); });

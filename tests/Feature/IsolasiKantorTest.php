@@ -188,6 +188,62 @@ class IsolasiKantorTest extends TestCase
         $this->artisan('attendance:mark-alfa', ['--zona' => 'Mars/Phobos'])->assertFailed();
     }
 
+    // ── Chat Publik ──
+
+    public function test_chat_publik_dipisah_per_kantor(): void
+    {
+        $kirim = function (User $u, string $teks, array $lain = []) {
+            $this->travel(1)->seconds();
+
+            return $this->actingAs($u)->postJson('/public-chat/messages', ['text' => $teks] + $lain);
+        };
+        $isi = fn (User $u) => $this->actingAs($u)->getJson('/public-chat/messages')->assertOk();
+        $admin = $this->admin;
+        $isi($this->internJ->user);
+        $isi($this->ahmad->user);
+
+        $papua = $kirim($this->mentorJ->user, 'Halo Papua', ['pin_days' => 7])->assertCreated()->json('message.id');
+        $pusat = $kirim($this->rudy->user, 'Halo Makassar')->assertCreated()->json('message.id');
+        $kirim($admin, 'Dari admin')->assertCreated();
+
+        $j = $isi($this->internJ->user)->assertJsonPath('unread', 1)->assertJsonCount(1, 'pins')->assertJsonPath('online', 1)
+            ->assertJsonPath('channel', 'public-chat.' . $this->jayapura->id);
+        $this->assertSame(['Halo Papua'], $j->json('messages.*.text'));
+        $m = $isi($this->ahmad->user)->assertJsonPath('unread', 2)->assertJsonCount(0, 'pins')->assertJsonPath('channel', 'public-chat');
+        $this->assertSame(['Halo Makassar', 'Dari admin'], $m->json('messages.*.text'));
+
+        // Batas 3 pengumuman dihitung per kantor, dan pesan kantor lain tidak dapat disentuh.
+        foreach ([1, 2] as $i) {
+            $kirim($this->mentorJ->user, "Info {$i}", ['pin_days' => 7])->assertCreated();
+        }
+        $kirim($this->mentorJ->user, 'Info 3', ['pin_days' => 7])->assertUnprocessable();
+        $this->actingAs($this->rudy->user)->postJson("/public-chat/messages/{$pusat}/pin", ['days' => 7])->assertOk()->assertJsonCount(1, 'pins');
+        $this->postJson("/public-chat/messages/{$papua}/pin", ['days' => 7])->assertNotFound();
+
+        $this->actingAs($this->internJ->user)->get('/chat-publik')->assertOk()->assertSee('Kantor Jayapura');
+
+        // Admin memoderasi semua ruang dan dapat menyaring per kantor; sinyalnya hanya ke ruang pesan itu.
+        $this->actingAs($admin)->get('/admin/chat-publik')->assertSee('Halo Papua')->assertSee('Halo Makassar');
+        $this->get("/admin/chat-publik?kantor={$this->jayapura->id}")->assertSee('Halo Papua')->assertDontSee('Halo Makassar');
+        \Illuminate\Support\Facades\Event::fake([\App\Events\PublicChatEvent::class]);
+        $this->post("/admin/chat-publik/messages/{$papua}/hide")->assertRedirect();
+        \Illuminate\Support\Facades\Event::assertDispatched(\App\Events\PublicChatEvent::class,
+            fn ($e) => $e->broadcastOn()->name === 'private-public-chat.' . $this->jayapura->id);
+    }
+
+    public function test_channel_realtime_chat_publik_hanya_untuk_kantornya(): void
+    {
+        config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.key' => 'k',
+            'broadcasting.connections.reverb.secret' => 's', 'broadcasting.connections.reverb.app_id' => '1']);
+        require base_path('routes/channels.php');
+        $masuk = fn (User $u, string $ch) => $this->actingAs($u)
+            ->post('/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => 'private-' . $ch])->status();
+        $papua = 'public-chat.' . $this->jayapura->id;
+
+        $this->assertSame([200, 403], [$masuk($this->internJ->user, $papua), $masuk($this->internJ->user, 'public-chat')]);
+        $this->assertSame([403, 200], [$masuk($this->ahmad->user, $papua), $masuk($this->ahmad->user, 'public-chat')]);
+    }
+
     // ── Sertifikat ──
 
     private function sertifikat(Intern $intern): Certificate

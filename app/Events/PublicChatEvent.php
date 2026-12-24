@@ -6,7 +6,7 @@ use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 
 /**
- * Event realtime Chat Publik di channel privat "public-chat".
+ * Event realtime Chat Publik di channel privat ruang kantornya (PublicChat::channel).
  *  - message.created  { message } (pesan lengkap; bila terlalu besar hanya { id } dan klien memuat lewat polling)
  *  - pins.changed     {}          (sinyal: klien memuat ulang daftar pengumuman)
  *  - message.hidden   { id }      (pesan disembunyikan moderator: klien menghapusnya dari layar)
@@ -18,6 +18,7 @@ class PublicChatEvent implements ShouldBroadcastNow
     private const MAX_PAYLOAD = 8000;
 
     public function __construct(
+        public string $channel,
         public string $type,
         public array $payload = [],
     ) {
@@ -28,7 +29,7 @@ class PublicChatEvent implements ShouldBroadcastNow
 
     public function broadcastOn(): PrivateChannel
     {
-        return new PrivateChannel('public-chat');
+        return new PrivateChannel($this->channel);
     }
 
     public function broadcastAs(): string
