@@ -19,11 +19,9 @@ class InternController extends Controller
         }
 
         return DB::table('interns')
-            ->join('users', 'users.id', '=', 'interns.user_id')
-            ->join('pengajuan_details', 'pengajuan_details.email', '=', 'users.email')
+            ->tap([\App\Models\Intern::class, 'gabungPengajuan'])
             ->join('pengajuans', 'pengajuans.id', '=', 'pengajuan_details.pengajuan_id')
             ->where('pengajuans.institusi_id', $institusi->id)
-            ->where('interns.is_active', true)
             ->pluck('interns.id');
     }
 
@@ -52,6 +50,7 @@ class InternController extends Controller
 
         $interns = $query
             ->withCount(['attendances', 'logbooks', 'microSkills'])
+            ->orderByDesc('is_active')
             ->orderBy(\App\Models\User::select('name')->whereColumn('users.id', 'interns.user_id'))
             ->paginate(15)
             ->withQueryString();

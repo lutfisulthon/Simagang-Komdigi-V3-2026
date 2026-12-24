@@ -31,7 +31,7 @@
                                         <option value="{{ $intern->id }}"
                                             @selected(request('intern_id') == $intern->id)>
 
-                                            {{ $intern->name }}
+                                            {{ $intern->name }}{{ $intern->is_active ? '' : ' (Alumni)' }}
 
                                         </option>
                                     @endforeach
@@ -342,7 +342,7 @@
                                                 @endif
 
                                                 <span class="font-medium text-slate-800">
-                                                    {{ $intern->name }}
+                                                    {{ $intern->name }}{{ $intern->is_active ? '' : ' (Alumni)' }}
                                                 </span>
                                             </div>
                                         </td>

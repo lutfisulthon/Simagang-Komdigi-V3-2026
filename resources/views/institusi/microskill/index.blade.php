@@ -28,7 +28,7 @@
                                     <option value="">-- Semua Peserta Magang --</option>
                                     @foreach ($interns as $intern)
                                         <option value="{{ $intern->id }}" @selected(request('intern_id') == $intern->id)>
-                                            {{ $intern->name }}
+                                            {{ $intern->name }}{{ $intern->is_active ? '' : ' (Alumni)' }}
                                         </option>
                                     @endforeach
                                 </select>

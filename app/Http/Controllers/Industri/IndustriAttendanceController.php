@@ -22,12 +22,10 @@ class IndustriAttendanceController extends Controller
         }
 
         return DB::table('interns')
-            ->join('users', 'users.id', '=', 'interns.user_id')
-            ->join('pengajuan_details', 'pengajuan_details.email', '=', 'users.email')
+            ->tap([\App\Models\Intern::class, 'gabungPengajuan'])
             ->join('pengajuans', 'pengajuans.id', '=', 'pengajuan_details.pengajuan_id')
             ->join('lowongans', 'lowongans.id', '=', 'pengajuans.lowongan_id')
             ->where('lowongans.industri_id', $industri->id)
-            ->where('interns.is_active', true)
             ->distinct()
             ->pluck('interns.id');
     }
@@ -88,7 +86,7 @@ class IndustriAttendanceController extends Controller
                 : 0;
 
             return $intern;
-        })->sortBy('attendance_percentage');
+        })->sortBy([['is_active', 'desc'], ['attendance_percentage', 'asc']]);
 
         $todayAbsentInterns = collect();
 

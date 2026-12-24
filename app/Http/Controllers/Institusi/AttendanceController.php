@@ -23,11 +23,9 @@ class AttendanceController extends Controller
         }
 
         return DB::table('interns')
-            ->join('users', 'users.id', '=', 'interns.user_id')
-            ->join('pengajuan_details', 'pengajuan_details.email', '=', 'users.email')
+            ->tap([\App\Models\Intern::class, 'gabungPengajuan'])
             ->join('pengajuans', 'pengajuans.id', '=', 'pengajuan_details.pengajuan_id')
             ->where('pengajuans.institusi_id', $institusi->id)
-            ->where('interns.is_active', true)
             ->pluck('interns.id');
     }
 
@@ -95,13 +93,13 @@ class AttendanceController extends Controller
             $intern->attendance_percentage = $percentage;
 
             return $intern;
-        })->sortBy('attendance_percentage');
+        })->sortBy([['is_active', 'desc'], ['attendance_percentage', 'asc']]);
 
         // absen hari ini
         $todayAbsentInterns = collect();
 
         // Peserta kampus bisa tersebar di beberapa kantor; hari liburnya mengikuti kantor masing-masing.
-        $libur = $interns->pluck('tenant_id')->unique()
+        $libur = $interns->where('is_active', true)->pluck('tenant_id')->unique()
             ->mapWithKeys(fn ($id) => [(int) $id => HolidayService::getHolidayName($nowWita, $id)])
             ->filter();
         $namaKantor = Tenant::whereIn('id', $libur->keys())->pluck('nama_tenant', 'id');

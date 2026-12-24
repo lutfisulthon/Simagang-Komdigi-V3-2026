@@ -34,8 +34,7 @@ class MicroSkillSubmissionPolicy
 
             return $institusiId
                 ? DB::table('interns')
-                    ->join('users', 'users.id', '=', 'interns.user_id')
-                    ->join('pengajuan_details', 'pengajuan_details.email', '=', 'users.email')
+                    ->tap([\App\Models\Intern::class, 'gabungPengajuan'])
                     ->join('pengajuans', 'pengajuans.id', '=', 'pengajuan_details.pengajuan_id')
                     ->where('pengajuans.institusi_id', $institusiId)
                     ->where('interns.id', $submission->intern_id)
@@ -48,8 +47,7 @@ class MicroSkillSubmissionPolicy
 
             return $industriId
                 ? DB::table('interns')
-                    ->join('users', 'users.id', '=', 'interns.user_id')
-                    ->join('pengajuan_details', 'pengajuan_details.email', '=', 'users.email')
+                    ->tap([\App\Models\Intern::class, 'gabungPengajuan'])
                     ->join('pengajuans', 'pengajuans.id', '=', 'pengajuan_details.pengajuan_id')
                     ->join('lowongans', 'lowongans.id', '=', 'pengajuans.lowongan_id')
                     ->where('lowongans.industri_id', $industriId)

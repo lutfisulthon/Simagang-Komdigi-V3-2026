@@ -22,7 +22,7 @@
                                 <select name="intern_id" class="field-select">
                                     <option value="">Semua</option>
                                     @foreach ($interns as $intern)
-                                        <option value="{{ $intern->id }}" @selected(request('intern_id') == $intern->id)>{{ $intern->name }}
+                                        <option value="{{ $intern->id }}" @selected(request('intern_id') == $intern->id)>{{ $intern->name }}{{ $intern->is_active ? '' : ' (Alumni)' }}
                                         </option>
                                     @endforeach
                                 </select>

@@ -60,7 +60,7 @@
                     <i class="fas fa-table text-blue-200 text-base"></i>
                     <h2>Data Peserta Magang</h2>
                     <div class="table-actions">
-                        <span class="page-chip"><i class="fas fa-users"></i> {{ $interns->count() }} Peserta Magang</span>
+                        <span class="page-chip"><i class="fas fa-users"></i> {{ $interns->total() }} Peserta Magang</span>
                     </div>
                 </div>
                 <div class="panel-body">

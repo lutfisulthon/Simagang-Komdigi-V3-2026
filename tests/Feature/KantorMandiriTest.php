@@ -178,6 +178,78 @@ class KantorMandiriTest extends TestCase
         $this->put("/admin/lowongan/{$lowongan->id}", $this->isiLowongan())->assertSessionHasErrors('team_id');
     }
 
+    // ── Peserta dengan email akun berbeda dari email pengajuan ──
+
+    public function test_peserta_tetap_terdata_walau_email_akunnya_berbeda_dari_pengajuan(): void
+    {
+        $calon = $this->calon();
+        $kampus = User::where('name', 'Kampus Uji')->sole();
+        $this->peserta->forceFill(['pengajuan_detail_id' => $calon->id])->save();
+        $this->assertNotSame($calon->email, $this->peserta->user->email);
+        $logbook = \App\Models\Logbook::create(['intern_id' => $this->peserta->id, 'date' => now()->toDateString(), 'activity' => 'Belajar']);
+
+        $this->actingAs($this->pengelola)->get('/industri/dashboard')->assertOk()->assertViewHas('interns', fn ($i) => $i->pluck('id')->all() === [$this->peserta->id]);
+        $this->assertTrue($this->pengelola->can('view', $logbook));
+        foreach (['attendance', 'logbook', 'microskill', 'report'] as $menu) {
+            $this->get("/industri/{$menu}")->assertOk();
+        }
+
+        $this->actingAs($kampus)->get('/institusi/intern')->assertOk()->assertSee('Peserta Jakarta');
+        $this->assertTrue($kampus->can('view', $logbook));
+
+        // Data lama tanpa tautan tetap dicocokkan lewat email.
+        $calon->update(['email' => $this->peserta->user->email]);
+        $this->peserta->forceFill(['pengajuan_detail_id' => null])->save();
+        $this->actingAs($kampus)->get('/institusi/intern')->assertOk()->assertSee('Peserta Jakarta');
+    }
+
+    // ── Alumni ──
+
+    public function test_kampus_dan_industri_tetap_bisa_membuka_riwayat_alumni(): void
+    {
+        $calon = $this->calon();
+        $kampus = User::where('name', 'Kampus Uji')->sole();
+        $this->peserta->forceFill(['pengajuan_detail_id' => $calon->id, 'is_active' => false])->save();
+        $id = $this->peserta->id;
+        $hari = now()->toDateString();
+        $logbook = \App\Models\Logbook::create(['intern_id' => $id, 'date' => $hari, 'activity' => 'Kegiatan alumni']);
+        Attendance::create(['intern_id' => $id, 'date' => $hari, 'status' => 'hadir']);
+        \App\Models\FinalReport::create(['intern_id' => $id, 'file_path' => 'uji.pdf', 'file_name' => 'uji.pdf', 'status' => 'pending', 'submitted_at' => now()]);
+
+        $this->actingAs($kampus);
+        $this->get('/institusi/intern')->assertOk()->assertSee('Peserta Jakarta');
+        $this->get('/institusi/intern?status=alumni')->assertOk()->assertSee('Peserta Jakarta');
+        $this->get('/institusi/intern?status=active')->assertOk()->assertDontSee('Peserta Jakarta');
+
+        $sertifikat = \App\Models\Certificate::create(['intern_id' => $id, 'certificate_number' => 'UJI-1', 'issue_date' => $hari]);
+        \App\Models\CertificateScore::create(['certificate_id' => $sertifikat->id] + array_fill_keys(['discipline_attendance', 'responsibility', 'teamwork_communication', 'technical_skill', 'work_ethic', 'initiative_creativity', 'micro_skill'], 90));
+        $this->get('/institusi/sertifikat')->assertOk()->assertSee('Peserta Jakarta');
+        $this->get("/institusi/sertifikat/{$sertifikat->id}")->assertOk();
+
+        // Kampus lain tetap tidak bisa membuka data alumni ini.
+        $lain = $this->makeUser('institusi', 'Kampus Lain');
+        $this->institusi($lain);
+        $this->actingAs($lain)->get("/institusi/sertifikat/{$sertifikat->id}")->assertForbidden();
+        $this->get("/institusi/attendance/detail/{$id}")->assertForbidden();
+        $this->get('/institusi/intern?status=alumni')->assertOk()->assertDontSee('Peserta Jakarta');
+
+        foreach (['institusi' => $kampus, 'industri' => $this->pengelola] as $role => $akun) {
+            $this->actingAs($akun);
+            foreach (['attendance', 'logbook', 'microskill'] as $menu) {
+                $this->get("/{$role}/{$menu}")->assertOk()->assertSee('Peserta Jakarta (Alumni)');
+            }
+            $this->get("/{$role}/attendance")->assertViewHas('todayAbsentInterns', fn ($i) => $i->isEmpty());
+            $this->get("/{$role}/attendance/detail/{$id}")->assertOk();
+            $this->get("/{$role}/logbook/{$logbook->id}")->assertOk();
+        }
+
+        $this->get('/industri/report')->assertOk()->assertViewHas('reports', fn ($r) => $r->total() === 1);
+        $this->get('/industri/dashboard')->assertOk()
+            ->assertViewHas('interns', fn ($i) => $i->isEmpty())
+            ->assertViewHas('hadirHariIni', 0)
+            ->assertViewHas('laporanPending', 1);
+    }
+
     // ── Kantor nonaktif ──
 
     public function test_sesi_web_dan_login_kantor_nonaktif_ditolak(): void

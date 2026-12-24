@@ -62,27 +62,26 @@ class IndustriDashboardController extends Controller
             ->take(5)
             ->get();
 
-        // ── Peserta aktif (cara yang sama dengan menu Absensi/Logbook/Laporan: email di detail pengajuan) ──
+        // ── Peserta, termasuk alumni (cara yang sama dengan menu Absensi/Logbook/Laporan) ──
         $internIds = DB::table('interns')
-            ->join('users', 'users.id', '=', 'interns.user_id')
-            ->join('pengajuan_details', 'pengajuan_details.email', '=', 'users.email')
+            ->tap([\App\Models\Intern::class, 'gabungPengajuan'])
             ->join('pengajuans', 'pengajuans.id', '=', 'pengajuan_details.pengajuan_id')
             ->join('lowongans', 'lowongans.id', '=', 'pengajuans.lowongan_id')
             ->where('lowongans.industri_id', $industri->id)
-            ->where('interns.is_active', true)
             ->distinct()
             ->pluck('interns.id');
 
         if ($internIds->isNotEmpty()) {
             $today = TimeService::now()->toDateString();
 
-            $data['interns'] = Intern::with('user')->whereIn('id', $internIds)->get()
+            $data['interns'] = Intern::with('user')->whereIn('id', $internIds)->where('is_active', true)->get()
                 ->sortBy(fn ($i) => $i->user->name ?? $i->name)->values();
-            $data['attendancesToday'] = Attendance::whereIn('intern_id', $internIds)
+            $data['attendancesToday'] = Attendance::whereIn('intern_id', $data['interns']->pluck('id'))
                 ->whereDate('date', $today)
                 ->get()
                 ->keyBy('intern_id');
             $data['hadirHariIni'] = $data['attendancesToday']->where('status', 'hadir')->count();
+            // Laporan alumni yang belum dinilai tetap dihitung, sama dengan isi menu Laporan.
             $data['laporanPending'] = FinalReport::whereIn('intern_id', $internIds)->where('status', 'pending')->count();
         }
 

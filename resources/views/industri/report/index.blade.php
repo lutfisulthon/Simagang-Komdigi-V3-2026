@@ -127,7 +127,7 @@
                                 @foreach ($interns as $intern)
                                     <option value="{{ $intern->id }}"
                                         {{ request('intern_id') == $intern->id ? 'selected' : '' }}>
-                                        {{ $intern->name }}
+                                        {{ $intern->name }}{{ $intern->is_active ? '' : ' (Alumni)' }}
                                     </option>
                                 @endforeach
                             </select>

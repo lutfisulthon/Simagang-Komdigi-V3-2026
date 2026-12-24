@@ -53,6 +53,20 @@ class Intern extends Model
         return $this->user ? $this->user->name : 'Tanpa Nama';
     }
 
+    /**
+     * Gabungkan query DB::table('interns') dengan pengajuan asalnya lewat pengajuan_detail_id.
+     * Email akun boleh berbeda dari email di pengajuan; pencocokan email hanya untuk data lama tanpa tautan.
+     */
+    public static function gabungPengajuan(\Illuminate\Database\Query\Builder $query): void
+    {
+        $query->join('users', 'users.id', '=', 'interns.user_id')
+            ->join('pengajuan_details', fn ($join) => $join
+                ->on('pengajuan_details.id', '=', 'interns.pengajuan_detail_id')
+                ->orOn(fn ($lama) => $lama
+                    ->whereNull('interns.pengajuan_detail_id')
+                    ->on('pengajuan_details.email', '=', 'users.email')));
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
