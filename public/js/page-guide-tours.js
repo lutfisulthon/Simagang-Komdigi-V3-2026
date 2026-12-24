@@ -29,9 +29,9 @@
     //  UMUM (semua peran)
     // =====================================================================
 
-    T('chat', ['^/chat-publik$'], 'Chat Publik', 'Ruang obrolan kantor Anda: mentor, peserta magang, dan admin. Kantor lain punya ruangnya sendiri.', [
+    T('chat', ['^/chat-publik$'], 'Chat Publik', 'Ruang obrolan kantor Anda: mentor, peserta magang, dan pengelola kantor. Kantor lain punya ruangnya sendiri.', [
         S('.pcl__top', 'Cari orang atau pesan', 'Ketik nama untuk menemukan seseorang, atau kata untuk mencari pesan. Hasilnya bisa diklik untuk melompat ke pesannya.', 'right'),
-        S('#pc-chips', 'Saring menurut peran', 'Tampilkan hanya mentor, peserta, atau admin. Klik "Semua" untuk kembali.', 'right'),
+        S('#pc-chips', 'Saring menurut peran', 'Tampilkan hanya mentor, peserta, atau pengelola. Klik "Semua" untuk kembali.', 'right'),
         S('#pc-people', 'Orang di ruang ini', 'Daftar yang pernah berpesan, lengkap dengan peran dan pesan terakhirnya. Klik satu nama untuk melompat ke pesannya.', 'right'),
         S('.pcp__head', 'Ruang kantor', 'Menampilkan nama kantor, jumlah yang sedang online dan beberapa orang yang terakhir berpesan.', 'bottom'),
         S('#pc-pinwrap', 'Pengumuman tersemat', 'Pengumuman penting dari mentor tampil di sini. Klik bilahnya untuk melompat ke pesan aslinya, atau panah di kanan untuk daftar lengkap dengan sisa waktunya.', 'bottom'),

@@ -1,5 +1,5 @@
 {{--
-    Halaman Chat Publik: satu ruang obrolan per kantor untuk admin, mentor, dan peserta magang.
+    Halaman Chat Publik: satu ruang obrolan per kantor untuk admin, mentor, peserta magang, dan industri pengelola kantor.
     Tata letak dua panel (struktur mirip aplikasi chat): kiri pencarian + daftar orang di ruang, kanan percakapan dengan bilah pengumuman tersemat.
     Kontrak data: docs/public-chat-backend.md. Perilaku: public/js/public-chat.js, gaya: public/css/public-chat.css.
 --}}

@@ -96,7 +96,7 @@
                     <p class="text-xs text-slate-500 mt-1">Pesan lebih dari {{ config('public_chat.retention_days') }} hari dihapus otomatis.</p>
                 </div>
                 <div class="table-actions">
-                    @unless($batas)<a href="{{ route('public-chat.index') }}" class="page-btn"><i class="fas fa-comment-dots"></i> Buka Chat Publik</a>@endunless
+                    <a href="{{ route('public-chat.index') }}" class="page-btn"><i class="fas fa-comment-dots"></i> Buka Chat Publik</a>
                 </div>
             </div>
             <div class="overflow-x-auto">
@@ -116,7 +116,7 @@
                                 $isMuted = in_array($message->user_id, $mutedIds);
                                 // Akun industri tidak dapat mengubah pesan admin maupun tindakan admin.
                                 $bisaPesan = ! $batas || ($role !== 'admin' && ! $message->hiddenBy?->isAdmin());
-                                $bisaUser = ! $batas || ! in_array($message->user_id, $olehAdmin);
+                                $bisaUser = ! $message->user?->is(auth()->user()) && (! $batas || ! in_array($message->user_id, $olehAdmin));
                             @endphp
                             <tr style="vertical-align: top" class="{{ $message->hidden_at ? 'bg-slate-50' : 'hover:bg-slate-50' }} transition">
                                 <td class="px-5 py-4">

@@ -76,7 +76,7 @@ class PublicChatTest extends TestCase
         $this->assertSame(3, PublicChatMessage::count());
     }
 
-    public function test_institusi_dan_industri_tidak_dapat_memakai_chat_publik(): void
+    public function test_institusi_dan_industri_tanpa_kantor_tidak_dapat_memakai_chat_publik(): void
     {
         foreach ([$this->institusi, $this->industri] as $user) {
             $this->actingAs($user)->get('/chat-publik')->assertForbidden();

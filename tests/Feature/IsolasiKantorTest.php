@@ -253,13 +253,12 @@ class IsolasiKantorTest extends TestCase
         $this->post("{$url}/users/{$intern->id}/unmute")->assertRedirect();
         $this->assertFalse(\App\Models\PublicChatMember::for($intern)->isMuted());
 
-        // Kantor lain tidak tersentuh, dan tidak dapat mengirim pesan.
+        // Kantor lain tidak tersentuh.
         foreach (['hide', 'restore', 'unpin'] as $aksi) {
             $this->post("{$url}/messages/{$pusat->id}/{$aksi}")->assertNotFound();
         }
         $this->post("{$url}/users/{$this->ahmad->user_id}/mute", ['days' => 7])->assertNotFound();
         $this->post("{$url}/users/{$this->ahmad->user_id}/unmute")->assertNotFound();
-        $this->postJson('/public-chat/messages', ['text' => 'halo'])->assertForbidden();
 
         // Tindakan admin tidak dapat dibatalkan.
         $this->actingAs($this->admin)->post("/admin/chat-publik/messages/{$papua->id}/hide")->assertRedirect();
@@ -274,6 +273,26 @@ class IsolasiKantorTest extends TestCase
         }
     }
 
+    public function test_industri_ikut_mengobrol_di_ruang_kantornya(): void
+    {
+        \App\Models\PublicChatMessage::create(['user_id' => $this->ahmad->user_id, 'text' => 'Halo Makassar']);
+        $this->actingAs($this->pengelola)->get('/industri/dashboard')
+            ->assertSee(route('public-chat.index') . '"', false)->assertSee('window.PublicChatConfig', false);
+        $this->get('/chat-publik')->assertOk()->assertSee('Kantor Jayapura');
+        $this->postJson('/public-chat/messages', ['text' => 'Info: https://komdigi.go.id'])
+            ->assertCreated()->assertJsonPath('message.role', 'industri');
+
+        $isi = fn (User $u) => $this->actingAs($u)->getJson('/public-chat/messages')->assertOk()->json('messages.*.text');
+        $this->assertSame(['Info: https://komdigi.go.id'], $isi($this->pengelola));
+        $this->assertSame(['Info: https://komdigi.go.id'], $isi($this->internJ->user));
+        $this->assertSame(['Halo Makassar'], $isi($this->ahmad->user));
+
+        // Belum disetujui: tidak dapat masuk.
+        [$baru] = $this->makeKantor('Kantor Baru', status: 'menunggu');
+        $this->assertNotSame(200, $this->actingAs($baru)->get('/chat-publik')->status());
+        $this->postJson('/public-chat/messages', ['text' => 'halo'])->assertForbidden();
+    }
+
     public function test_channel_realtime_chat_publik_hanya_untuk_kantornya(): void
     {
         config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.key' => 'k',
@@ -284,6 +303,7 @@ class IsolasiKantorTest extends TestCase
         $papua = 'public-chat.' . $this->jayapura->id;
 
         $this->assertSame([200, 403], [$masuk($this->internJ->user, $papua), $masuk($this->internJ->user, 'public-chat')]);
+        $this->assertSame([200, 403], [$masuk($this->pengelola, $papua), $masuk($this->pengelola, 'public-chat')]);
         $this->assertSame([403, 200], [$masuk($this->ahmad->user, $papua), $masuk($this->ahmad->user, 'public-chat')]);
     }
 

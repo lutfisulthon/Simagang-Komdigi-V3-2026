@@ -24,8 +24,8 @@ class PublicChat
         };
     }
 
-    /** Peran yang boleh memakai Chat Publik. Institusi dan industri tidak termasuk. */
-    public const ALLOWED_ROLES = ['admin', 'mentor', 'intern'];
+    /** Peran yang boleh memakai Chat Publik. Institusi tidak termasuk; industri harus sudah disetujui (lihat canAccess). */
+    public const ALLOWED_ROLES = ['admin', 'mentor', 'intern', 'industri'];
 
     /** Boleh membaca dan menulis: peran termasuk ALLOWED_ROLES dan akunnya tidak nonaktif. */
     public static function canAccess(?User $user): bool
@@ -38,6 +38,11 @@ class PublicChat
 
         // roleOf memakai 'intern' sebagai bawaan, jadi peran intern dipastikan lagi di sini.
         if ($role === 'intern' && ! $user->isIntern()) {
+            return false;
+        }
+
+        // Akun industri = pengelola kantor: hanya yang sudah disetujui dan punya kantor.
+        if ($role === 'industri' && $user->kantorPantauan() === null) {
             return false;
         }
 

@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Chat Publik hanya untuk admin, mentor, dan peserta magang yang aktif (lihat PublicChat::canAccess). */
+/** Chat Publik hanya untuk admin, mentor, peserta magang, dan akun industri yang aktif (lihat PublicChat::canAccess). */
 class EnsurePublicChatAccess
 {
     public function handle(Request $request, Closure $next): Response
@@ -23,7 +23,7 @@ class EnsurePublicChatAccess
         }
 
         if (! PublicChat::canAccess($user)) {
-            abort(403, 'Chat Publik hanya untuk admin, mentor, dan peserta magang.');
+            abort(403, 'Chat Publik hanya untuk admin, mentor, peserta magang, dan industri yang sudah disetujui.');
         }
 
         return $next($request);

@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Pengaturan Chat Publik (satu ruang per kantor, untuk admin, mentor, dan peserta magang).
+| Pengaturan Chat Publik (satu ruang per kantor, untuk admin, mentor, peserta magang, dan industri pengelola kantor).
 | Kontrak API: docs/public-chat-backend.md.
 */
 return [
@@ -25,8 +25,8 @@ return [
     // saat realtime tersambung (60 detik, tab tidak aktif), kalau tidak user yang diam ikut dihitung offline.
     'online_window' => 90,
 
-    // Tautan (http, www, domain) hanya boleh dikirim admin dan mentor. Peran lain ditolak (cegah spam/phishing).
-    'links_allowed_roles' => ['admin', 'mentor'],
+    // Tautan (http, www, domain) hanya boleh dikirim admin, mentor, dan industri. Peran lain ditolak (cegah spam/phishing).
+    'links_allowed_roles' => ['admin', 'mentor', 'industri'],
 
     // Pesan lebih tua dari N hari dihapus oleh perintah public-chat:prune (pengumuman aktif tidak ikut dihapus).
     'retention_days' => (int) env('PUBLIC_CHAT_RETENTION_DAYS', 30),

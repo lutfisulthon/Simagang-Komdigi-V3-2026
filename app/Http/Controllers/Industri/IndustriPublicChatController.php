@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Support\PublicChat;
 
 /**
- * Akun industri membaca dan memoderasi ruang Chat Publik kantornya sendiri.
+ * Akun industri memoderasi ruang Chat Publik kantornya sendiri.
  * Tindakan admin BBLSDM (menyembunyikan pesan, membungkam) tidak dapat dibatalkan dari sini.
  */
 class IndustriPublicChatController extends AdminPublicChatController

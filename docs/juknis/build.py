@@ -117,7 +117,7 @@ TERMS = [
     ("Sharing Session", "Sesi berbagi pengetahuan terjadwal dengan materi dan form evaluasi."),
     ("Laporan Akhir", "Laporan penutup magang yang diunggah peserta dan dinilai mentor (nilai 0 sampai 100)."),
     ("Alumni", "Peserta yang telah dinyatakan selesai (dilepas) dari magang."),
-    ("Chat Publik", "Ruang obrolan tiap kantor untuk mentor, peserta magang, dan admin."),
+    ("Chat Publik", "Ruang obrolan tiap kantor untuk mentor, peserta magang, dan pengelola kantor."),
     ("SIMA", "Asisten tanya jawab (chatbot) yang menjawab berdasarkan dokumen pengetahuan."),
 ]
 P("body", f'''
@@ -161,11 +161,11 @@ P("body", f'''
     ["Admin", "Mengelola data master, lowongan, pengajuan, dan memantau seluruh peserta.", "Seluruh menu pengelolaan dan monitoring"],
     ["Super Admin", "Seperti Admin, ditambah mengelola akun admin dan basis pengetahuan AI.", "Menu Admin + Admin dan Manajemen AI RAG"],
     ["Institusi", "Mengajukan peserta dan memantau peserta serta nilainya.", "Dashboard, Lowongan, Pengajuan, Peserta, Absensi, Logbook, Mikro Skill, Nilai"],
-    ["Industri", "Membuka lowongan, memproses pengajuan, dan memantau peserta di perusahaannya.", "Dashboard, Lowongan, Pengajuan, Peserta, Absensi, Logbook, Mikro Skill, Laporan"],
+    ["Industri", "Membuka lowongan, memproses pengajuan, dan memantau peserta di perusahaannya.", "Dashboard, Chat Publik, Lowongan, Pengajuan, Peserta, Absensi, Logbook, Mikro Skill, Laporan"],
 ], "sm")}
 {h2("E", "Cara Masuk dan Mendapat Bantuan")}
 {steps("Buka alamat SIMAGANG di peramban, lalu masuk dengan <b>email</b> dan <b>kata sandi</b> yang diberikan admin. Lupa kata sandi? Klik <b>Lupa Password?</b> pada halaman masuk.", "Aplikasi membuka <b>Dashboard</b> sesuai peran Anda. Menu lain ada di sisi kiri.", "Di setiap halaman, klik <b>Panduan penggunaan</b> di dasar menu kiri, lalu <b>Mulai tutorial halaman ini</b> untuk disorot langkah demi langkah. Klik <b>Buku Manual</b> untuk membaca atau mengunduh dokumen ini.", "Setelah selesai, klik <b>Logout</b>. Sesi masuk berakhir sendiri bila lama tidak aktif (saat ini 120 menit).")}
-<div class="note"><b>Chat Publik.</b> Mentor, peserta magang, dan admin mengobrol di ruang kantornya masing-masing; pesan kantor lain tidak terlihat. Pesan dihapus otomatis setelah 30 hari. Hormati etika pada Bab V bagian C.</div>
+<div class="note"><b>Chat Publik.</b> Mentor, peserta magang, dan pengelola kantor (admin atau industri) mengobrol di ruang kantornya masing-masing; pesan kantor lain tidak terlihat. Pesan dihapus otomatis setelah 30 hari. Hormati etika pada Bab V bagian C.</div>
 ''')
 
 # ======================================================================
