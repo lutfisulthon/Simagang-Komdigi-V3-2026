@@ -41,14 +41,18 @@ class Tenant extends Model
         'email',
         'nomor_telepon',
         'zona_waktu',
+        'sertifikat_jenis',
         'sertifikat_template',
         'sertifikat_ttd',
+        'sertifikat_nama_ttd',
+        'sertifikat_jabatan_ttd',
         'is_active',
     ];
 
     /** Samakan dengan default kolom, agar model baru langsung punya nilai sebelum di-refresh. */
     protected $attributes = [
         'zona_waktu' => 'Asia/Makassar',
+        'sertifikat_jenis' => 'bawaan',
         'is_active'  => true,
     ];
 
@@ -114,6 +118,17 @@ class Tenant extends Model
         return ($pusat?->industri_id ? $semua()->find($pusat->industri_id) : null)
             // Cadangan: tenant pusat belum ditautkan ke data industrinya.
             ?? $semua()->where('nama_industri', $pusat?->nama_tenant ?? 'BBLSDM Komdigi Makassar')->orderBy('id')->first();
+    }
+
+    /** Data sertifikat kantor sudah lengkap menurut desain yang dipilih, jadi sertifikat pesertanya bisa dicetak. */
+    public function sertifikatSiap(): bool
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('local');
+        $ada = fn (?string $path) => $path && $disk->exists($path);
+
+        return $ada($this->sertifikat_ttd) && ($this->sertifikat_jenis === 'sendiri'
+            ? $ada($this->sertifikat_template)
+            : $this->sertifikat_nama_ttd && $this->sertifikat_jabatan_ttd);
     }
 
     /** Akun industri yang mengelola kantor ini. */

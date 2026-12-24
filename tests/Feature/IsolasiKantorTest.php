@@ -223,13 +223,14 @@ class IsolasiKantorTest extends TestCase
         $this->assertStringStartsWith('%PDF', $panduan);
 
         $template = UploadedFile::fake()->createWithContent('template.pdf', $panduan);
-        $this->actingAs($this->pengelola)->put('/industri/sertifikat', ['template' => $template])->assertSessionHasErrors('ttd');
+        $this->actingAs($this->pengelola)->put('/industri/sertifikat', ['jenis' => 'sendiri', 'template' => $template])->assertSessionHasErrors('ttd');
         $this->actingAs($this->pengelola)->put('/industri/sertifikat', [
+            'jenis' => 'sendiri',
             'template' => UploadedFile::fake()->createWithContent('rusak.pdf', "%PDF-1.4\nrusak"),
             'ttd' => UploadedFile::fake()->image('ttd.jpg', 50, 50),
         ])->assertSessionHasErrors('template');
         $this->actingAs($this->pengelola)->put('/industri/sertifikat', [
-            'template' => $template, 'ttd' => UploadedFile::fake()->image('ttd.jpg', 50, 50),
+            'jenis' => 'sendiri', 'template' => $template, 'ttd' => UploadedFile::fake()->image('ttd.jpg', 50, 50),
         ])->assertSessionHasNoErrors();
 
         $this->assertStringStartsWith("private/sertifikat/{$this->jayapura->id}/", $this->jayapura->fresh()->sertifikat_template);
@@ -240,5 +241,30 @@ class IsolasiKantorTest extends TestCase
         // BBLSDM tetap memakai berkas bawaan.
         $this->actingAs($this->admin);
         $this->assertStringStartsWith('%PDF', app(CertificatePdfService::class)->render($this->sertifikat($this->ahmad)));
+    }
+
+    public function test_sertifikat_desain_bawaan_wajib_ttd_nama_dan_jabatan(): void
+    {
+        Storage::fake('local');
+        $url = '/intern/certificates/' . $this->sertifikat($this->internJ)->id . '/print';
+        $ttd = fn () => UploadedFile::fake()->image('ttd.png', 120, 50);
+        $isi = ['jenis' => 'bawaan', 'nama_ttd' => 'Dr. Uji & Rekan', 'jabatan_ttd' => 'Kepala Kantor'];
+
+        $this->actingAs($this->pengelola)->get('/industri/sertifikat')->assertOk()->assertSee('name="nama_ttd"', false);
+        $this->put('/industri/sertifikat', $isi)->assertSessionHasErrors('ttd');
+        $this->put('/industri/sertifikat', ['jenis' => 'bawaan', 'ttd' => $ttd()])->assertSessionHasErrors(['nama_ttd', 'jabatan_ttd']);
+        $this->get('/industri/sertifikat/pratinjau')->assertRedirect();
+
+
+        $this->actingAs($this->pengelola)->put('/industri/sertifikat', $isi + ['ttd' => $ttd()])->assertSessionHasNoErrors();
+        $this->actingAs($this->pengelola);
+        $this->assertTrue($this->jayapura->fresh()->sertifikatSiap());
+        $this->get('/industri/sertifikat/pratinjau')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $this->actingAs($this->internJ->user)->get($url)->assertOk()->getContent());
+
+        // Pindah ke desain sendiri tanpa PDF ditolak; ttd yang sudah ada tidak perlu diunggah ulang.
+        $this->actingAs($this->pengelola)->put('/industri/sertifikat', ['jenis' => 'sendiri'])->assertSessionHasErrors('template')->assertSessionDoesntHaveErrors('ttd');
+        $this->put('/industri/sertifikat', ['nama_ttd' => 'Nama Baru'] + $isi)->assertSessionHasNoErrors();
+        $this->assertSame('Nama Baru', $this->jayapura->fresh()->sertifikat_nama_ttd);
     }
 }

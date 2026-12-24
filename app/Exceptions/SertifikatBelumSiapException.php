@@ -5,10 +5,10 @@ namespace App\Exceptions;
 use Exception;
 use Illuminate\Http\Request;
 
-/** Kantor belum mengunggah template atau tanda tangan sertifikatnya. */
+/** Tanda tangan, penanda tangan, atau template sertifikat kantor belum lengkap. */
 class SertifikatBelumSiapException extends Exception
 {
-    protected $message = 'Sertifikat belum bisa dicetak karena template atau tanda tangan kantor belum diunggah. Hubungi pengelola magang di kantor Anda.';
+    protected $message = 'Sertifikat belum bisa dicetak karena tanda tangan atau data sertifikat kantor belum lengkap. Hubungi pengelola magang di kantor Anda.';
 
     public function render(Request $request)
     {

@@ -25,16 +25,25 @@ class IndustriSertifikatController extends Controller
     {
         $tenant = $this->kantor();
 
-        $request->validate([
-            'template' => [$tenant->sertifikat_template ? 'nullable' : 'required', 'file', 'mimes:pdf', 'max:5120'],
-            'ttd' => [$tenant->sertifikat_ttd ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        $sendiri = $request->input('jenis') === 'sendiri';
+
+        $data = $request->validate([
+            'jenis' => ['required', 'in:bawaan,sendiri'],
+            'nama_ttd' => [$sendiri ? 'nullable' : 'required', 'string', 'max:100'],
+            'jabatan_ttd' => [$sendiri ? 'nullable' : 'required', 'string', 'max:120'],
+            'template' => [$sendiri && ! $tenant->sertifikat_template ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'ttd' => [$tenant->sertifikat_ttd ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png', 'max:2048', 'dimensions:max_width=4000,max_height=4000'],
         ], [
+            'jenis.required' => 'Pilih desain sertifikat.',
+            'nama_ttd.required' => 'Isi nama penanda tangan.',
+            'jabatan_ttd.required' => 'Isi jabatan penanda tangan.',
             'template.required' => 'Unggah template sertifikat (PDF).',
             'template.mimes' => 'Template harus berupa PDF.',
             'template.max' => 'Ukuran template maksimal 5 MB.',
             'ttd.required' => 'Unggah gambar tanda tangan.',
             'ttd.image' => 'Tanda tangan harus berupa gambar.',
             'ttd.mimes' => 'Tanda tangan harus JPG atau PNG.',
+            'ttd.dimensions' => 'Tanda tangan maksimal 4000 x 4000 piksel.',
             'ttd.max' => 'Ukuran tanda tangan maksimal 2 MB.',
         ]);
 
@@ -43,6 +52,12 @@ class IndustriSertifikatController extends Controller
                 'template' => 'PDF ini tidak bisa dibaca. Simpan ulang sebagai PDF versi 1.4 tanpa kata sandi, lalu coba lagi.',
             ]);
         }
+
+        $tenant->fill([
+            'sertifikat_jenis' => $data['jenis'],
+            'sertifikat_nama_ttd' => $data['nama_ttd'] ?? $tenant->sertifikat_nama_ttd,
+            'sertifikat_jabatan_ttd' => $data['jabatan_ttd'] ?? $tenant->sertifikat_jabatan_ttd,
+        ]);
 
         $lama = [];
         foreach (['template' => 'sertifikat_template', 'ttd' => 'sertifikat_ttd'] as $input => $kolom) {
@@ -54,7 +69,7 @@ class IndustriSertifikatController extends Controller
         $tenant->save();
         Storage::disk('local')->delete(array_filter($lama));
 
-        return redirect()->route('industri.sertifikat.edit')->with('success', 'Template sertifikat kantor disimpan.');
+        return redirect()->route('industri.sertifikat.edit')->with('success', 'Pengaturan sertifikat kantor disimpan.');
     }
 
     /** PDF contoh dengan data palsu, memakai berkas kantor ini. */
