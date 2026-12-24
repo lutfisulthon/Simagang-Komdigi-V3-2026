@@ -96,7 +96,6 @@
                                     <thead>
                                         <tr>
                                             <th>Institusi</th>
-                                            <th class="idash-sm-hide">Lowongan</th>
                                             <th class="idash-sm-hide">Peserta</th>
                                             <th>Status</th>
                                             <th></th>
@@ -109,9 +108,8 @@
                                                 <td>
                                                     <p class="m-name">{{ $p->institusi->nama_institusi ?? '-' }}</p>
                                                     <p class="m-meta">{{ $p->created_at?->locale('id')->translatedFormat('d M Y') }}</p>
-                                                    <p class="m-meta idash-sm-only">{{ $p->lowongan->judul_lowongan ?? '-' }} · {{ $p->details_count }} peserta</p>
+                                                    <p class="m-meta">{{ $p->lowongan->judul_lowongan ?? '-' }}<span class="idash-sm-only"> · {{ $p->details_count }} peserta</span></p>
                                                 </td>
-                                                <td class="idash-sm-hide"><span class="idash-clip">{{ $p->lowongan->judul_lowongan ?? '-' }}</span></td>
                                                 <td class="idash-sm-hide"><span class="mini-pill tone-blue"><i class="fas fa-users"></i> {{ $p->details_count }}</span></td>
                                                 <td><span class="s-badge {{ $st }}"><i class="fas {{ $si }}"></i> {{ $sl }}</span></td>
                                                 <td class="text-right">

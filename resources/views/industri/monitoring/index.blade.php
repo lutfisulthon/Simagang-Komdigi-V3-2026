@@ -306,11 +306,9 @@
                                     <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tl-lg">No</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">Nama</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">Status</th>
-                                    <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">Kampus</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">Mentor</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">Tugas</th>
-                                    <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">Tgl Mulai</th>
-                                    <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">Tgl Rencana Pelepasan</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">Periode</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tr-lg">Aksi</th>
                                 </tr>
                             </thead>
@@ -323,6 +321,7 @@
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="text-sm font-medium text-gray-900">{{ $intern->name }}</div>
+                                                <div class="text-xs text-gray-500" style="white-space:normal;min-width:150px;">{{ $intern->institution }}</div>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 @if ($intern->is_active)
@@ -342,7 +341,6 @@
                                                     </span>
                                                 @endif
                                             </td>
-                                            <td class="px-6 py-4 text-sm text-gray-600">{{ $intern->institution }}</td>
                                             <td class="px-6 py-4 text-sm text-gray-600">
                                                 {{ $intern->mentor ? $intern->mentor->name : '-' }}
                                             </td>
@@ -358,12 +356,10 @@
                                                 @endif
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                                {{ \Carbon\Carbon::parse($intern->start_date)->locale('id')->translatedFormat('d F Y') }}
+                                                <div title="Tanggal mulai">{{ \Carbon\Carbon::parse($intern->start_date)->locale('id')->translatedFormat('d M Y') }}</div>
+                                                <div class="text-xs text-gray-500" title="Rencana pelepasan">s/d {{ $intern->end_date ? \Carbon\Carbon::parse($intern->end_date)->locale('id')->translatedFormat('d M Y') : '-' }}</div>
                                             </td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                                {{ $intern->end_date ? \Carbon\Carbon::parse($intern->end_date)->locale('id')->translatedFormat('d F Y') : '-' }}
-                                            </td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 flex gap-2">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                                 <a href="{{ route('industri.intern.show', $intern->id) }}"
                                                     class="text-blue-600 hover:text-blue-900 inline-block transition-colors"
                                                     title="Lihat detail">
@@ -399,7 +395,7 @@
                                     @endforeach
                                 @else
                                     <tr>
-                                        <td colspan="9" class="px-6 py-12 text-center">
+                                        <td colspan="7" class="px-6 py-12 text-center">
                                             <div class="flex flex-col items-center justify-center text-gray-500">
                                                 <i class="fas fa-inbox text-5xl mb-3 text-gray-300"></i>
                                                 <p class="text-lg">Tidak ada data yang sesuai dengan filter Anda.</p>
@@ -445,10 +441,8 @@
                                 <tr class="bg-gray-50">
                                     <th class="px-6 py-4 text-left text-xs font-bold text-gray-900 uppercase tracking-wider rounded-tl-lg">No</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold text-gray-900 uppercase tracking-wider">Nama</th>
-                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-900 uppercase tracking-wider">Kampus</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold text-gray-900 uppercase tracking-wider">Mentor</th>
-                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-900 uppercase tracking-wider">Tgl Mulai</th>
-                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-900 uppercase tracking-wider">Tgl Rencana Pelepasan</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-900 uppercase tracking-wider">Periode</th>
                                     <th class="px-6 py-4 text-left text-xs font-bold text-gray-900 uppercase tracking-wider rounded-tr-lg">Aksi</th>
                                 </tr>
                             </thead>
@@ -461,18 +455,16 @@
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="text-sm font-medium text-gray-900">{{ $intern->name }}</div>
+                                                <div class="text-xs text-gray-500" style="white-space:normal;min-width:150px;">{{ $intern->institution }}</div>
                                             </td>
-                                            <td class="px-6 py-4 text-sm text-gray-600">{{ $intern->institution }}</td>
                                             <td class="px-6 py-4 text-sm text-gray-600">
                                                 {{ $intern->mentor ? $intern->mentor->name : '-' }}
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                                {{ \Carbon\Carbon::parse($intern->start_date)->locale('id')->translatedFormat('d F Y') }}
+                                                <div title="Tanggal mulai">{{ \Carbon\Carbon::parse($intern->start_date)->locale('id')->translatedFormat('d M Y') }}</div>
+                                                <div class="text-xs text-gray-500" title="Rencana pelepasan">s/d {{ $intern->end_date ? \Carbon\Carbon::parse($intern->end_date)->locale('id')->translatedFormat('d M Y') : '-' }}</div>
                                             </td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                                {{ $intern->end_date ? \Carbon\Carbon::parse($intern->end_date)->locale('id')->translatedFormat('d F Y') : '-' }}
-                                            </td>
-                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2 flex gap-2">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                                                 <a href="{{ route('industri.intern.show', $intern->id) }}"
                                                     class="text-blue-600 hover:text-blue-900 inline-block transition-colors"
                                                     title="Lihat detail">
@@ -494,7 +486,7 @@
                                     @endforeach
                                 @else
                                     <tr>
-                                        <td colspan="7" class="px-6 py-12 text-center">
+                                        <td colspan="5" class="px-6 py-12 text-center">
                                             <div class="flex flex-col items-center justify-center text-gray-500">
                                                 <i class="fas fa-box-open text-5xl mb-3 text-gray-300"></i>
                                                 <p class="text-lg">Belum ada alumni untuk filter saat ini.</p>

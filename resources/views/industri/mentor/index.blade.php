@@ -147,9 +147,6 @@
                                         Nama</th>
                                     <th
                                         class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
-                                        Email</th>
-                                    <th
-                                        class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
                                         Tim</th>
                                     <th
                                         class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
@@ -168,10 +165,10 @@
                             <tbody class="bg-white divide-y divide-gray-100">
                                 @forelse($mentors as $mentor)
                                     <tr class="hover:bg-gray-50/60">
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $mentor->name }}
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                            {{ $mentor->name }}
+                                            <div class="text-xs text-gray-500">{{ $mentor->email ?? '-' }}</div>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {{ $mentor->email ?? '-' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                             {{ $teams->get($mentor->team_id)->name ?? '-' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

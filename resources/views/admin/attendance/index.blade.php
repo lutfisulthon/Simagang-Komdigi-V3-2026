@@ -61,7 +61,7 @@
         }
 
         .table-min-w {
-            min-width: 1100px;
+            min-width: 880px;
             width: 100%;
             border-collapse: collapse;
         }
@@ -247,11 +247,7 @@
                                 <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
                                     Check In</th>
                                 <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
-                                    Foto Check In</th>
-                                <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
                                     Check Out</th>
-                                <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
-                                    Foto Check Out</th>
                                 <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
                                     Status Dokumen</th>
                                 <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
@@ -277,7 +273,7 @@
                                             Tidak Hadir
                                         </span>
                                     </td>
-                                    <td colspan="6" class="px-6 py-4 text-sm text-gray-400 italic text-center">
+                                    <td colspan="4" class="px-6 py-4 text-sm text-gray-400 italic text-center">
                                         Belum melakukan absensi hari ini
                                     </td>
                                 </tr>
@@ -311,40 +307,32 @@
                                         <div class="text-sm text-gray-600">
                                             {{ $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i') : '-' }}
                                         </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-center">
                                         @if ($attendance->photo_path)
                                             @php $photoUrl = route('admin.attendance.photo', ['filename' => basename($attendance->photo_path)]); @endphp
                                             @can('view', $attendance)
                                                 <img src="{{ $photoUrl }}" alt="Check In"
-                                                    class="w-12 h-12 object-cover rounded-lg border-2 border-blue-200 cursor-pointer hover:border-blue-400 transition-all"
+                                                    class="w-12 h-12 mt-1 mx-auto object-cover rounded-lg border-2 border-blue-200 cursor-pointer hover:border-blue-400 transition-all"
                                                     onclick="window.open('{{ $photoUrl }}','_blank')"
                                                     title="Klik untuk melihat full size" loading="lazy" decoding="async">
                                             @else
                                                 <span class="text-gray-400 text-xs">Tidak ada akses</span>
                                             @endcan
-                                        @else
-                                            <span class="text-gray-400">-</span>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-center">
                                         <div class="text-sm text-gray-600">
                                             {{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : '-' }}
                                         </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-center">
                                         @if ($attendance->photo_checkout)
                                             @php $photoUrl = route('admin.attendance.photo', ['filename' => basename($attendance->photo_checkout)]); @endphp
                                             @can('view', $attendance)
                                                 <img src="{{ $photoUrl }}" alt="Check Out"
-                                                    class="w-12 h-12 object-cover rounded-lg border-2 border-blue-200 cursor-pointer hover:border-blue-400 transition-all"
+                                                    class="w-12 h-12 mt-1 mx-auto object-cover rounded-lg border-2 border-blue-200 cursor-pointer hover:border-blue-400 transition-all"
                                                     onclick="window.open('{{ $photoUrl }}','_blank')"
                                                     title="Klik untuk melihat full size" loading="lazy" decoding="async">
                                             @else
                                                 <span class="text-gray-400 text-xs">Tidak ada akses</span>
                                             @endcan
-                                        @else
-                                            <span class="text-gray-400">-</span>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-center">
@@ -368,7 +356,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="9" class="px-6 py-8 text-center">
+                                    <td colspan="7" class="px-6 py-8 text-center">
                                         <div class="flex flex-col items-center justify-center text-gray-500">
                                             <i class="fas fa-inbox text-4xl mb-3 text-gray-300"></i>
                                             <p class="text-sm">Belum ada data absensi.</p>

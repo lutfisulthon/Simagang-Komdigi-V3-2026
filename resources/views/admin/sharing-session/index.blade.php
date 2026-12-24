@@ -59,16 +59,12 @@
             <table class="w-full">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Judul</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Jadwal</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Narasumber</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Moderator</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Lokasi</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Status Jadwal</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Status Materi</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Form Evaluasi</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Dokumentasi</th>
-                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase">Aksi</th>
+                        <th class="px-3 py-4 text-left text-xs font-bold text-gray-400 uppercase whitespace-nowrap">Judul</th>
+                        <th class="px-3 py-4 text-left text-xs font-bold text-gray-400 uppercase whitespace-nowrap">Jadwal & Lokasi</th>
+                        <th class="px-3 py-4 text-left text-xs font-bold text-gray-400 uppercase whitespace-nowrap">Pengisi</th>
+                        <th class="px-3 py-4 text-left text-xs font-bold text-gray-400 uppercase whitespace-nowrap">Status</th>
+                        <th class="px-3 py-4 text-left text-xs font-bold text-gray-400 uppercase whitespace-nowrap">Form & Dokumentasi</th>
+                        <th class="px-3 py-4 text-left text-xs font-bold text-gray-400 uppercase whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
 
@@ -86,114 +82,117 @@
                         @endphp
 
                         <tr class="hover:bg-blue-50/40 transition">
-                            <td class="px-6 py-5">
-                                <div class="font-bold text-gray-800">
+                            <td class="px-3 py-5 min-w-[180px]">
+                                <div class="font-bold text-gray-800 line-clamp-2">
                                     {{ $session->title ?? 'Materi Belum Diisi' }}
                                 </div>
 
-                                <div class="text-sm text-gray-400 mt-1">
+                                <div class="text-sm text-gray-400 mt-1 line-clamp-2">
                                     {{ $session->description ? \Illuminate\Support\Str::limit($session->description, 70) : 'Tidak ada deskripsi' }}
                                 </div>
                             </td>
 
-                            <td class="px-6 py-5 text-gray-600">
+                            <td class="px-3 py-5 text-gray-600 whitespace-nowrap">
                                 <div>
-                                    <i class="fas fa-calendar-alt text-blue-500 mr-2"></i>
-                                    {{ $session->session_date->format('d M Y') }}
+                                    <i class="fas fa-calendar-alt text-blue-500 w-4 text-center mr-2"></i>
+                                    {{ $session->session_date->locale('id')->translatedFormat('d M Y') }}
                                 </div>
 
                                 <div class="text-sm text-gray-400 mt-1">
-                                    <i class="fas fa-clock mr-2"></i>
+                                    <i class="fas fa-clock w-4 text-center mr-2"></i>
                                     {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }} {{ $session->label_zona_waktu }}
+                                </div>
+
+                                <div class="text-sm text-gray-400 mt-1">
+                                    <i class="fas fa-map-marker-alt text-orange-400 w-4 text-center mr-2"></i>
+                                    {{ $session->location ?? '-' }}
                                 </div>
                             </td>
 
-                            <td class="px-6 py-5 text-gray-600">
-                                <i class="fas fa-user-tie text-purple-500 mr-2"></i>
-                                {{ $session->speaker_name }}
+                            <td class="px-3 py-5 text-gray-600 whitespace-nowrap">
+                                <div class="space-y-1">
+                                    <div title="Narasumber">
+                                        <i class="fas fa-user-tie text-purple-500 w-4 text-center mr-2"></i>
+                                        {{ $session->speaker_name }}
+                                    </div>
+                                    <div title="Moderator">
+                                        <i class="fas fa-user-check text-indigo-500 w-4 text-center mr-2"></i>
+                                        {{ $session->moderator_name }}
+                                    </div>
+                                </div>
                             </td>
 
-                            <td class="px-6 py-5 text-gray-600">
-                                <i class="fas fa-user-check text-indigo-500 mr-2"></i>
-                                {{ $session->moderator_name }}
+                            <td class="px-3 py-5 whitespace-nowrap">
+                                <div class="flex flex-col items-start gap-1.5">
+                                    @if($session->session_date->isToday())
+                                        <span class="inline-block px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">
+                                            Hari Ini
+                                        </span>
+                                    @elseif($session->session_date->lt(today()))
+                                        <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold">
+                                            Selesai
+                                        </span>
+                                    @else
+                                        <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                                            Akan Datang
+                                        </span>
+                                    @endif
+
+                                    @if($session->material_status === 'lengkap')
+                                        <span class="inline-block px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">
+                                            Materi Sudah Diisi
+                                        </span>
+                                    @elseif($session->material_status === 'belum_lengkap')
+                                        <span class="inline-block px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-bold">
+                                            Materi Belum Lengkap
+                                        </span>
+                                    @else
+                                        <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold">
+                                            Materi Belum Diisi
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
 
-                            <td class="px-6 py-5 text-gray-600">
-                                <i class="fas fa-map-marker-alt text-orange-400 mr-2"></i>
-                                {{ $session->location ?? '-' }}
+                            <td class="px-3 py-5 whitespace-nowrap">
+                                <div class="flex flex-col items-start gap-1.5">
+                                    @if($bolehBukaForm)
+                                        <a href="{{ $session->evaluation_form_link }}"
+                                           target="_blank"
+                                           class="inline-flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                                            <i class="fas fa-external-link-alt text-xs"></i>
+                                            Buka Form
+                                        </a>
+                                    @elseif(!$materiLengkap)
+                                        <span class="inline-flex items-center justify-center gap-2 bg-red-50 text-red-600 border border-red-100 px-3 py-1.5 rounded-lg text-xs font-bold">
+                                            <i class="fas fa-file-circle-xmark text-xs"></i>
+                                            Materi Belum Diisi
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center justify-center gap-2 bg-gray-100 text-gray-500 border border-gray-100 px-3 py-1.5 rounded-lg text-xs font-bold">
+                                            <i class="fas fa-lock text-xs"></i>
+                                            Form Belum Dibuka
+                                        </span>
+                                    @endif
+
+                                    @if($session->documentation_photo_url)
+                                        <button type="button"
+                                                onclick="openDocumentationModal('{{ $session->id }}')"
+                                                class="inline-flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                                            <i class="fas fa-image text-xs"></i>
+                                            Lihat Foto
+                                        </button>
+                                    @else
+                                        <span class="inline-flex items-center justify-center gap-2 bg-gray-100 text-gray-500 px-3 py-1.5 rounded-lg text-xs font-bold">
+                                            <i class="fas fa-image text-xs"></i>
+                                            Foto Belum Ada
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
 
-                            <td class="px-6 py-5">
-                                @if($session->session_date->isToday())
-                                    <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold">
-                                        Hari Ini
-                                    </span>
-                                @elseif($session->session_date->lt(today()))
-                                    <span class="px-3 py-1 rounded-full bg-red-100 text-red-600 text-sm font-semibold">
-                                        Selesai
-                                    </span>
-                                @else
-                                    <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold">
-                                        Akan Datang
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td class="px-6 py-5">
-                                @if($session->material_status === 'lengkap')
-                                    <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">
-                                        Sudah Diisi
-                                    </span>
-                                @elseif($session->material_status === 'belum_lengkap')
-                                    <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-bold">
-                                        Materi Belum Lengkap
-                                    </span>
-                                @else
-                                    <span class="px-3 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold">
-                                        Belum Diisi
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td class="px-6 py-5">
-                                @if($bolehBukaForm)
-                                    <a href="{{ $session->evaluation_form_link }}"
-                                       target="_blank"
-                                       class="inline-flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 px-4 py-2 rounded-xl text-sm font-bold transition">
-                                        <i class="fas fa-external-link-alt text-xs"></i>
-                                        Buka Form
-                                    </a>
-                                @elseif(!$materiLengkap)
-                                    <span class="inline-flex items-center justify-center gap-2 bg-red-50 text-red-600 border border-red-100 px-4 py-2 rounded-xl text-sm font-bold">
-                                        <i class="fas fa-file-circle-xmark text-xs"></i>
-                                        Materi Belum Diisi
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center justify-center gap-2 bg-gray-100 text-gray-500 border border-gray-100 px-4 py-2 rounded-xl text-sm font-bold">
-                                        <i class="fas fa-lock text-xs"></i>
-                                        Belum Dibuka
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td class="px-6 py-5">
-                                @if($session->documentation_photo_url)
-                                    <button type="button"
-                                            onclick="openDocumentationModal('{{ $session->id }}')"
-                                            class="inline-flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 px-4 py-2 rounded-xl text-sm font-semibold transition">
-                                        <i class="fas fa-image"></i>
-                                        Lihat Foto
-                                    </button>
-                                @else
-                                    <span class="inline-flex items-center justify-center gap-2 bg-gray-100 text-gray-500 px-4 py-2 rounded-xl text-sm font-semibold">
-                                        <i class="fas fa-image"></i>
-                                        Belum Ada
-                                    </span>
-                                @endif
-                            </td>
-
-                            <td class="px-6 py-5">
-                                <div class="flex gap-2">
+                            <td class="px-3 py-5 whitespace-nowrap">
+                                <div class="flex flex-col gap-1.5">
                                     <a href="{{ route('admin.sharing-session.edit', $session) }}"
                                        class="w-9 h-9 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center"
                                        title="Edit jadwal">
@@ -216,7 +215,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="10" class="px-6 py-16 text-center text-gray-500">
+                            <td colspan="6" class="px-6 py-16 text-center text-gray-500">
                                 Belum ada jadwal sharing session.
                             </td>
                         </tr>

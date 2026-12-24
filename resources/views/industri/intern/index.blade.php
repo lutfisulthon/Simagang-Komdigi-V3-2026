@@ -233,6 +233,7 @@
         /* ── Pills ── */
         .pill {
             display: inline-flex;
+            white-space: nowrap;
             align-items: center;
             padding: 3px 10px;
             border-radius: 999px;
@@ -391,7 +392,6 @@
                             <thead>
                                 <tr>
                                     <th>Nama</th>
-                                    <th>Email</th>
                                     <th>Institusi</th>
                                     <th>Tim</th>
                                     <th>Mentor</th>
@@ -412,11 +412,13 @@
                                                         {{ strtoupper(substr($intern->name, 0, 1)) }}
                                                     </div>
                                                 @endif
-                                                <span class="font-semibold text-gray-900 text-sm">{{ $intern->name }}</span>
+                                                <div>
+                                                    <span class="font-semibold text-gray-900 text-sm">{{ $intern->name }}</span>
+                                                    <div class="text-gray-500" style="font-size:12px;">{{ $intern->user->email }}</div>
+                                                </div>
                                             </div>
                                         </td>
-                                        <td class="text-gray-500" style="font-size:12px;">{{ $intern->user->email }}</td>
-                                        <td class="text-gray-600" style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        <td class="text-gray-600" style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                                             {{ $intern->institution }}
                                         </td>
                                         <td>
@@ -464,7 +466,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7">
+                                        <td colspan="6">
                                             <div class="empty-state">
                                                 <i class="fas fa-inbox"></i>
                                                 <p>Belum ada peserta magang aktif.</p>
@@ -494,7 +496,6 @@
                             <thead>
                                 <tr>
                                     <th>Nama</th>
-                                    <th>Email</th>
                                     <th>Institusi</th>
                                     <th>Tim</th>
                                     <th>Mentor</th>
@@ -515,11 +516,13 @@
                                                         {{ strtoupper(substr($intern->name, 0, 1)) }}
                                                     </div>
                                                 @endif
-                                                <span class="font-semibold text-gray-700 text-sm">{{ $intern->name }}</span>
+                                                <div>
+                                                    <span class="font-semibold text-gray-700 text-sm">{{ $intern->name }}</span>
+                                                    <div class="text-gray-500" style="font-size:12px;">{{ $intern->user->email }}</div>
+                                                </div>
                                             </div>
                                         </td>
-                                        <td class="text-gray-400" style="font-size:12px;">{{ $intern->user->email }}</td>
-                                        <td class="text-gray-500" style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        <td class="text-gray-500" style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                                             {{ $intern->institution }}
                                         </td>
                                         <td>
@@ -548,7 +551,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6">
+                                        <td colspan="5">
                                             <div class="empty-state">
                                                 <i class="fas fa-inbox"></i>
                                                 <p>Belum ada data alumni.</p>
