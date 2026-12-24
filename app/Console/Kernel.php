@@ -16,6 +16,11 @@ class Kernel extends ConsoleKernel
             $schedule->command('attendance:mark-alfa', ['--zona' => $zona])
                 ->dailyAt('12:05')
                 ->timezone($zona);
+
+            // Lewat tanggal selesai = alumni, dijalankan pukul 00:05 waktu setempat.
+            $schedule->command('intern:mark-alumni', ['--zona' => $zona])
+                ->dailyAt('00:05')
+                ->timezone($zona);
         }
 
         $schedule->command('workspace:check-deadlines')

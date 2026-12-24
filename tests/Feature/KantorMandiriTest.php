@@ -250,6 +250,40 @@ class KantorMandiriTest extends TestCase
             ->assertViewHas('laporanPending', 1);
     }
 
+    public function test_peserta_otomatis_menjadi_alumni_setelah_tanggal_selesai(): void
+    {
+        $this->assertFalse($this->space->fresh()->is_archived);
+        $lain = $this->ahmad;
+        Intern::query()->update(['end_date' => '2026-12-31']);
+        $alumni = fn () => Intern::withoutGlobalScopes()->where('is_active', false)->pluck('id');
+
+        // Hari terakhir masih aktif.
+        Carbon::setTestNow(Carbon::parse('2026-12-31 23:00:00', 'Asia/Jakarta'));
+        $this->artisan('intern:mark-alumni', ['--zona' => 'Asia/Jakarta'])->assertSuccessful();
+        $this->assertCount(0, $alumni());
+
+        // 00:05 WITA = 23:05 WIB: BBLSDM sudah berganti hari, Jakarta belum.
+        Carbon::setTestNow(Carbon::parse('2027-01-01 00:05:00', 'Asia/Makassar'));
+        $this->artisan('intern:mark-alumni')->assertSuccessful();
+        $this->assertTrue($alumni()->contains($lain->id));
+        $this->assertFalse($alumni()->contains($this->peserta->id));
+
+        Carbon::setTestNow(Carbon::parse('2027-01-01 00:05:00', 'Asia/Jakarta'));
+        $this->artisan('intern:mark-alumni', ['--zona' => 'Asia/Jakarta'])->assertSuccessful();
+        $this->assertTrue($alumni()->contains($this->peserta->id));
+        $this->assertTrue($this->space->fresh()->is_archived);
+        $this->artisan('intern:mark-alumni', ['--zona' => 'Mars/Phobos'])->assertFailed();
+
+        // Diaktifkan lagi hanya bila tanggal selesainya diperpanjang.
+        $url = "/industri/monitoring/{$this->peserta->id}/mark-active";
+        $this->actingAs($this->pengelola)->post($url)->assertSessionHas('error');
+        $this->assertFalse($this->peserta->fresh()->is_active);
+        $this->peserta->fresh()->update(['end_date' => '2027-02-28']);
+        $this->post($url)->assertSessionHas('success');
+        $this->artisan('intern:mark-alumni')->assertSuccessful();
+        $this->assertTrue($this->peserta->fresh()->is_active);
+    }
+
     // ── Kantor nonaktif ──
 
     public function test_sesi_web_dan_login_kantor_nonaktif_ditolak(): void

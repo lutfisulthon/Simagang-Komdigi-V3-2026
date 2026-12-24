@@ -447,6 +447,11 @@ class AdminMonitoringController extends Controller
     public function markAsActive(Intern $intern)
     {
         try {
+            if ($intern->end_date && $intern->end_date->toDateString() < \App\Services\TimeService::now()->toDateString()) {
+                return redirect()->back()
+                    ->with('error', 'Tanggal selesai magang ' . $intern->name . ' sudah lewat. Perpanjang dulu tanggal selesainya di Edit Peserta, lalu centang status aktif.');
+            }
+
             $intern->update(['is_active' => true]);
             return redirect()->back()
                 ->with('success', 'Mahasiswa ' . $intern->name . ' berhasil ditandai sebagai aktif.');
