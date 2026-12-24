@@ -43,6 +43,13 @@ class AuthController extends Controller
             ], 403);
         }
 
+        if ($user->kantorDinonaktifkan()) {
+            return response()->json([
+                'success' => false,
+                'message' => \App\Http\Middleware\Authenticate::PESAN_NONAKTIF,
+            ], 403);
+        }
+
         $token = $user->createToken('mobile-app')->plainTextToken;
 
         return response()->json([

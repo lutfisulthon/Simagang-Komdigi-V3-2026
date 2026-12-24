@@ -116,6 +116,40 @@ class User extends Authenticatable
         return $this->hasRole('admin_full');
     }
 
+    /** Id kantor pantauan super admin (akun tanpa tenant), disimpan supaya tidak di-query berulang. */
+    protected ?int $idPusat = null;
+
+    /**
+     * Kantor yang isi workspace-nya boleh dipantau user ini tanpa menjadi anggota:
+     * admin untuk BBLSDM, akun industri (yang sudah disetujui) untuk kantornya sendiri, selain itu null.
+     */
+    public function kantorPantauan(): ?int
+    {
+        if ($this->isSuperAdmin() || $this->isAdminFull()) {
+            return $this->tenant_id ?? ($this->idPusat ??= Tenant::pusat()?->id);
+        }
+
+        if ($this->isIndustri() && $this->industri?->sudahDisetujui() && ! $this->industri->dinonaktifkan()) {
+            return $this->tenant_id;
+        }
+
+        return null;
+    }
+
+    /** Akun ini terkunci karena kantornya (atau akun mitranya sendiri) dinonaktifkan admin. */
+    public function kantorDinonaktifkan(): bool
+    {
+        if ($this->isAdmin()) {
+            return false;
+        }
+
+        if ($this->isIndustri() || $this->isInstitusi()) {
+            return (bool) \App\Services\MitraVerifikasiService::mitraMilik($this)?->dinonaktifkan();
+        }
+
+        return $this->tenant_id !== null && (bool) Tenant::find($this->tenant_id)?->dinonaktifkan();
+    }
+
     public function isAdminUserManager()
     {
         return $this->hasRole('admin_user_manager');

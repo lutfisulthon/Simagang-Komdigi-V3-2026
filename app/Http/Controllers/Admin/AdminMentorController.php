@@ -36,7 +36,7 @@ class AdminMentorController extends Controller
             'email' => ['nullable', 'string', 'email', 'max:255', 'unique:users,email'],
             'position' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
-            'team_id' => ['nullable', 'exists:teams,id'],
+            'team_id' => ['nullable', \App\Models\Tenant::adaDiKantorIni('teams')],
             'is_active' => ['boolean'],
             'password' => ['nullable', Password::defaults()],
         ]);
@@ -80,7 +80,7 @@ class AdminMentorController extends Controller
             'email' => ['nullable', 'string', 'email', 'max:255', 'unique:users,email,' . ($mentor->user_id ?? 'NULL')],
             'position' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
-            'team_id' => ['nullable', 'exists:teams,id'],
+            'team_id' => ['nullable', \App\Models\Tenant::adaDiKantorIni('teams')],
             'is_active' => ['boolean'],
             'password' => ['nullable', Password::defaults()],
         ]);

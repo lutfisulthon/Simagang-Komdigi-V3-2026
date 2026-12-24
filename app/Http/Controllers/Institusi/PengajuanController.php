@@ -128,7 +128,7 @@ class PengajuanController extends Controller
             // ==================================================
             if ($request->filled('lowongan_id')) {
 
-                $lowongan = Lowongan::find($request->lowongan_id);
+                $lowongan = Lowongan::dariKantorAktif()->find($request->lowongan_id);
 
                 if (!$lowongan) {
                     throw new \Exception('Lowongan tidak ditemukan.');

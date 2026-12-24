@@ -95,7 +95,7 @@ Route::get('/', function () {
         $totalPesertaAktif = ($totalPesertaAktif -  10) . '+';
     } 
 
-    $lowongans = \App\Models\Lowongan::semuaBalai()
+    $lowongans = \App\Models\Lowongan::semuaBalai()->dariKantorAktif()
         ->where('status_verifikasi', 'disetujui')
         ->where('status', 'dibuka')
         ->latest()
@@ -253,7 +253,7 @@ Route::get('/aktivitas/{activityPost:slug}', function (ActivityPost $activityPos
 
 Route::get('/daftar-lowongan', function () {
 
-    $lowongans = \App\Models\Lowongan::semuaBalai()
+    $lowongans = \App\Models\Lowongan::semuaBalai()->dariKantorAktif()
         ->where('status_verifikasi', 'disetujui')
         ->where('status', 'dibuka')
         ->latest()

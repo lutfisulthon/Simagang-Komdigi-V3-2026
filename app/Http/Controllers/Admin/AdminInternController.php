@@ -214,7 +214,7 @@ class AdminInternController extends Controller
             'phone' => ['nullable', 'string', 'max:255'],
             'institution' => ['required', 'string', 'max:255'],
             'purpose' => ['nullable', 'string', 'in:Magang,KKN Profesi,PKL,Praktek Industri,Magang Industri,Guru Magang Industri,Job on Training'],
-            'mentor_id' => ['required', 'exists:mentors,id'],
+            'mentor_id' => ['required', \App\Models\Tenant::adaDiKantorIni('mentors')],
             'pengajuan_detail_id' => ['nullable', 'exists:pengajuan_details,id'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],
@@ -223,6 +223,34 @@ class AdminInternController extends Controller
             'hard_skill' => ['nullable', 'string'],
             'soft_skill' => ['nullable', 'string'],
         ]);
+
+        // Diperiksa sebelum akun dibuat, supaya penolakan tidak meninggalkan akun tanpa data peserta.
+        $mentor = Mentor::with('team')->find($validated['mentor_id']);
+
+        if (!$mentor) {
+            return back()->withErrors(['mentor_id' => 'Mentor tidak ditemukan.']);
+        }
+
+        if (!empty($validated['pengajuan_detail_id'])) {
+            $calon = PengajuanDetail::with(['pengajuan.lowongan.team'])->find($validated['pengajuan_detail_id']);
+
+            // Pengajuan tersaring per kantor: kosong berarti calon ini milik kantor lain.
+            if (! $calon?->pengajuan) {
+                return back()->withErrors(['pengajuan_detail_id' => 'Calon peserta tidak ditemukan di kantor ini.'])->withInput();
+            }
+
+            $targetTeamId = $calon?->pengajuan?->lowongan?->team_id;
+
+            if ($targetTeamId && !$mentor->team) {
+                return back()->withErrors(['mentor_id' => 'Mentor ini belum memiliki tim.'])->withInput();
+            }
+
+            if ($targetTeamId && (int) $mentor->team_id !== (int) $targetTeamId) {
+                return back()->withErrors([
+                    'mentor_id' => 'Mentor harus sesuai dengan tim penempatan calon peserta magang.'
+                ])->withInput();
+            }
+        }
 
         $user = User::forceCreate([
             'name' => $validated['name'],
@@ -289,27 +317,6 @@ class AdminInternController extends Controller
             $institution = $validated['custom_institution'];
         }
 
-        $mentor = Mentor::with('team')->find($validated['mentor_id']);
-
-        if (!$mentor) {
-            return back()->withErrors(['mentor_id' => 'Mentor tidak ditemukan.']);
-        }
-
-        if (!empty($validated['pengajuan_detail_id'])) {
-            $calon = PengajuanDetail::with(['pengajuan.lowongan.team'])->find($validated['pengajuan_detail_id']);
-            $targetTeamId = $calon?->pengajuan?->lowongan?->team_id;
-
-            if ($targetTeamId && !$mentor->team) {
-                return back()->withErrors(['mentor_id' => 'Mentor ini belum memiliki tim.'])->withInput();
-            }
-
-            if ($targetTeamId && (int) $mentor->team_id !== (int) $targetTeamId) {
-                return back()->withErrors([
-                    'mentor_id' => 'Mentor harus sesuai dengan tim penempatan calon peserta magang.'
-                ])->withInput();
-            }
-        }
-
         Intern::create([
             'user_id' => $user->id,
             'name' => $validated['name'],
@@ -374,7 +381,7 @@ class AdminInternController extends Controller
             'phone' => ['nullable', 'string', 'max:255'],
             'institution' => ['required', 'string', 'max:255'],
             'purpose' => ['nullable', 'string', 'in:Magang,KKN Profesi,PKL,Praktek Industri,Magang Industri,Guru Magang Industri,Job on Training'],
-            'mentor_id' => ['required', 'exists:mentors,id'],
+            'mentor_id' => ['required', \App\Models\Tenant::adaDiKantorIni('mentors')],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],
             'photo' => ['nullable', 'image', 'max:2048'],

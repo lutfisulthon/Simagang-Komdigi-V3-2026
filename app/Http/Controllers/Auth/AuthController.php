@@ -142,10 +142,10 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::clear($throttleKey);
 
-            if (\App\Services\MitraVerifikasiService::mitraMilik(Auth::user())?->dinonaktifkan()) {
+            if (Auth::user()->kantorDinonaktifkan()) {
                 Auth::logout();
 
-                return back()->withErrors(['email' => 'Akun mitra ini dinonaktifkan. Hubungi admin SIMAGANG.'])->onlyInput('email');
+                return back()->withErrors(['email' => \App\Http\Middleware\Authenticate::PESAN_NONAKTIF])->onlyInput('email');
             }
 
             $request->session()->regenerate();

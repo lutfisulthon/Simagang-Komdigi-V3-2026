@@ -85,7 +85,7 @@ class AdminCertificateController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'intern_id' => 'required|exists:interns,id',
+            'intern_id' => ['required', \App\Models\Tenant::adaDiKantorIni('interns')],
             'issue_date' => 'required|date',
 
             'discipline_attendance' => 'required|integer|min:0|max:100',

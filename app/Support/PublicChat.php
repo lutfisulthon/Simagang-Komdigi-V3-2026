@@ -56,7 +56,8 @@ class PublicChat
             default => $user->intern,
         };
 
-        return $profile !== null && $profile->is_active !== null && ! (bool) $profile->is_active;
+        return ($profile !== null && $profile->is_active !== null && ! (bool) $profile->is_active)
+            || $user->kantorDinonaktifkan();
     }
 
     /**

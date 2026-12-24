@@ -201,9 +201,46 @@ class Tenant extends Model
         }
     }
 
+    /** Dinonaktifkan admin (biasanya lewat menu Mitra). Kantor pusat tidak pernah terkunci. */
+    public function dinonaktifkan(): bool
+    {
+        if ($this->kode === self::KODE_PUSAT) {
+            return false;
+        }
+
+        return ! $this->is_active
+            || (bool) Industri::withoutGlobalScope(Scopes\TenantScope::class)->find($this->industri_id)?->dinonaktifkan();
+    }
+
+    /** Kebalikan dinonaktifkan() dalam bentuk query. */
     public function scopeAktif(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where(fn ($q) => $q
+            ->where('kode', self::KODE_PUSAT)
+            ->orWhere(fn ($w) => $w
+                ->where('is_active', true)
+                ->whereNotIn('id', Industri::withoutGlobalScope(Scopes\TenantScope::class)
+                    ->where('is_active', false)->whereNotNull('tenant_id')->select('tenant_id'))));
+    }
+
+    /**
+     * Batasi query (Eloquent atau DB::table) ke satu kantor. Data lama tanpa kantor ikut BBLSDM.
+     * Dipakai untuk tabel yang tidak disaring TenantScope, mis. workspace dan tugas.
+     */
+    public static function saringKantor($query, int $kantorId, string $kolom = 'tenant_id')
+    {
+        return $query->where(fn ($q) => $q
+            ->where($kolom, $kantorId)
+            ->when($kantorId === static::pusat()?->id, fn ($w) => $w->orWhereNull($kolom)));
+    }
+
+    /** Aturan validasi "ada di tabel ini dan milik kantor yang sedang aktif" (aturan exists biasa tidak tersaring). */
+    public static function adaDiKantorIni(string $tabel, string $kolom = 'id'): \Illuminate\Validation\Rules\Exists
+    {
+        $rule = \Illuminate\Validation\Rule::exists($tabel, $kolom);
+        $kantorId = static::currentId();
+
+        return $kantorId === null ? $rule : $rule->where('tenant_id', $kantorId);
     }
 
     /** Data industri yang mewakili kantor ini sebagai penyelenggara lowongan. */

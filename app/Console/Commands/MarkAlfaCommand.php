@@ -55,9 +55,10 @@ class MarkAlfaCommand extends Command
             return self::SUCCESS;
         }
 
-        // Hari libur diatur per kantor, jadi kantor yang libur dikeluarkan dulu.
+        // Hari libur diatur per kantor, jadi kantor yang libur dikeluarkan dulu. Kantor nonaktif dilewati:
+        // pesertanya tidak bisa masuk untuk absen.
         $kantorMasuk = [];
-        foreach (Tenant::where('zona_waktu', $zona)->get(['id', 'nama_tenant']) as $tenant) {
+        foreach (Tenant::aktif()->where('zona_waktu', $zona)->get(['id', 'nama_tenant']) as $tenant) {
             $libur = HolidayService::getHolidayName($nowWita, $tenant->id);
             if ($libur === null) {
                 $kantorMasuk[] = $tenant->id;

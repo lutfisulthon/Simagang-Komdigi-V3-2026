@@ -15,6 +15,7 @@ class LowonganController extends Controller
     public function index(Request $request)
     {
         $query = Lowongan::with('industri')
+            ->dariKantorAktif()
             ->where('status_verifikasi', 'disetujui')
             ->orderByRaw("
                 CASE

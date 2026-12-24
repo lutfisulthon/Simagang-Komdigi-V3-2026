@@ -39,6 +39,13 @@ class Lowongan extends Model
             ->with(['industri' => fn ($q) => $q->withoutGlobalScope(\App\Models\Scopes\TenantScope::class)]);
     }
 
+    /** Tanpa lowongan milik kantor yang dinonaktifkan admin (halaman publik dan kampus). */
+    public function scopeDariKantorAktif($query)
+    {
+        return $query->whereNotIn($this->qualifyColumn('industri_id'), Industri::withoutGlobalScope(\App\Models\Scopes\TenantScope::class)
+            ->where('is_active', false)->select('id'));
+    }
+
     public function industri()
     {
         return $this->belongsTo(Industri::class);
