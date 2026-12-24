@@ -9,7 +9,7 @@
 @endphp
 <div class="panel anim-2" aria-labelledby="mitra-queue-title">
     <div class="flex items-center gap-3 flex-wrap">
-        <span class="inline-grid place-items-center shrink-0" style="width:36px;height:36px;border-radius:11px;background:#e6fbf7;color:#0f766e;"><i class="fas fa-user-check"></i></span>
+        <span class="inline-flex items-center justify-center shrink-0" style="width:36px;height:36px;border-radius:11px;background:#e6fbf7;color:#0f766e;"><i class="fas fa-user-check"></i></span>
         <div class="min-w-0">
             <p class="section-label" id="mitra-queue-title" style="margin:0;">Pengajuan Mitra Menunggu</p>
             <p style="margin:2px 0 0;font-size:12.5px;color:#64748b;">
