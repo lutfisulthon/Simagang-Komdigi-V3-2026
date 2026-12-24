@@ -488,6 +488,13 @@ Route::middleware(['auth', 'industri', 'mitra.approved'])->prefix('industri')->n
         ->where('filename', '[^/\\\\]+')
         ->name('microskill.photo');
 
+    // Sertifikat peserta: hanya melihat, nilainya diisi mentor
+    Route::controller(\App\Http\Controllers\Industri\IndustriCertificateController::class)->prefix('certificates')->name('certificates.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{certificate}', 'show')->name('show');
+        Route::get('/{certificate}/print', 'print')->name('print');
+    });
+
     // Report Monitoring Routes
     Route::get('/report', [IndustriReportController::class, 'index'])->name('report.index');
     Route::get('/report/{report}', [IndustriReportController::class, 'show'])->name('report.show');

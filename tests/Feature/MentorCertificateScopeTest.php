@@ -66,6 +66,36 @@ class MentorCertificateScopeTest extends TestCase
         $this->assertSame([$this->ahmad->id], Certificate::pluck('intern_id')->all());
     }
 
+    public function test_menu_sertifikat_menampilkan_status_bimbingan_sendiri(): void
+    {
+        $this->actingAs($this->rudy->user);
+        $this->get('/mentor/dashboard')->assertOk()->assertSee('/mentor/certificates"', false);
+
+        $daftar = fn (string $q = '') => $this->get('/mentor/certificates' . $q)->assertOk()->viewData('interns')->pluck('id')->all();
+        $this->assertSame([$this->ahmad->id], $daftar());
+        $this->assertSame([$this->ahmad->id], $daftar('?status=belum'));
+        $this->get('/mentor/certificates')->assertSee('Isi Nilai')->assertDontSee($this->siti->name);
+
+        // Terbit nanti: masih bisa diubah.
+        $this->post('/mentor/certificates', $this->scores(['intern_id' => $this->ahmad->id]))->assertRedirect('/mentor/certificates');
+        $this->assertSame([$this->ahmad->id], $daftar('?status=menunggu'));
+        $this->assertSame([], $daftar('?status=belum'));
+        $this->get('/mentor/certificates')->assertSee('Ubah Nilai');
+        $this->get('/mentor/certificates/create?intern_id=' . $this->ahmad->id)->assertOk()->assertSee('Update Nilai');
+
+        // Kirim ulang tidak membuat sertifikat kedua.
+        $this->post('/mentor/certificates', $this->scores(['intern_id' => $this->ahmad->id]))->assertSessionHas('error');
+        $this->assertSame(1, Certificate::count());
+
+        // Sudah terbit: terkunci. Alumni tetap tampil.
+        Certificate::query()->update(['issue_date' => now()->toDateString()]);
+        $this->ahmad->update(['is_active' => false]);
+        $this->assertSame([$this->ahmad->id], $daftar('?status=terbit&search=' . urlencode($this->ahmad->name)));
+        $this->assertSame([], $daftar('?search=tidakada'));
+        $this->get('/mentor/certificates')->assertSee('Lihat Nilai')->assertDontSee('Ubah Nilai');
+        $this->get('/mentor/certificates/create?intern_id=' . $this->ahmad->id)->assertOk()->assertDontSee('Update Nilai')->assertSee('sudah terbit');
+    }
+
     public function test_mengubah_dan_mencetak_sertifikat_intern_mentor_lain_ditolak(): void
     {
         $milikSiti = $this->certificateFor($this->siti);

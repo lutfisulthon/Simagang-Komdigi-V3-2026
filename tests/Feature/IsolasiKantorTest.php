@@ -243,6 +243,31 @@ class IsolasiKantorTest extends TestCase
         $this->assertStringStartsWith('%PDF', app(CertificatePdfService::class)->render($this->sertifikat($this->ahmad)));
     }
 
+    public function test_industri_hanya_melihat_sertifikat_peserta_kantornya(): void
+    {
+        Storage::fake('local');
+        $milik = $this->sertifikat($this->internJ);
+        $lain = $this->sertifikat($this->ahmad);
+
+        $this->actingAs($this->pengelola)->get('/industri/dashboard')->assertSee('/industri/certificates"', false);
+        $ids = $this->get('/industri/certificates')->assertOk()->assertSee('Lihat Nilai')->assertDontSee('Ubah Nilai')->assertDontSee('Isi Nilai')->viewData('interns')->pluck('id')->all();
+        $this->assertContains($this->internJ->id, $ids);
+        $this->assertNotContains($this->ahmad->id, $ids);
+
+        $this->get("/industri/certificates/{$milik->id}")->assertOk()->assertDontSee('Lihat Sertifikat');
+        $this->get("/industri/certificates/{$milik->id}/print")->assertRedirect()->assertSessionHas('error');
+        $this->assertContains($this->get("/industri/certificates/{$lain->id}")->status(), [403, 404]);
+        $this->assertContains($this->get("/industri/certificates/{$lain->id}/print")->status(), [403, 404]);
+
+        // Tidak ada jalur untuk mengubah.
+        $this->put("/industri/certificates/{$milik->id}")->assertStatus(405);
+        $this->post('/industri/certificates')->assertStatus(405);
+
+        $this->put('/industri/sertifikat', ['jenis' => 'bawaan', 'nama_ttd' => 'A', 'jabatan_ttd' => 'B', 'ttd' => UploadedFile::fake()->image('t.png', 50, 50)])->assertSessionHasNoErrors();
+        $this->get("/industri/certificates/{$milik->id}")->assertOk()->assertSee('Lihat Sertifikat');
+        $this->get("/industri/certificates/{$milik->id}/print")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    }
+
     public function test_sertifikat_desain_bawaan_wajib_ttd_nama_dan_jabatan(): void
     {
         Storage::fake('local');
@@ -255,8 +280,10 @@ class IsolasiKantorTest extends TestCase
         $this->put('/industri/sertifikat', ['jenis' => 'bawaan', 'ttd' => $ttd()])->assertSessionHasErrors(['nama_ttd', 'jabatan_ttd']);
         $this->get('/industri/sertifikat/pratinjau')->assertRedirect();
 
+        $this->actingAs($this->mentorJ->user)->get('/mentor/certificates')->assertOk()->assertViewHas('bisaCetak', false)->assertDontSee('Lihat Sertifikat');
 
         $this->actingAs($this->pengelola)->put('/industri/sertifikat', $isi + ['ttd' => $ttd()])->assertSessionHasNoErrors();
+        $this->actingAs($this->mentorJ->user)->get('/mentor/certificates')->assertOk()->assertViewHas('bisaCetak', true)->assertSee('Lihat Sertifikat');
         $this->actingAs($this->pengelola);
         $this->assertTrue($this->jayapura->fresh()->sertifikatSiap());
         $this->get('/industri/sertifikat/pratinjau')->assertOk()->assertHeader('Content-Type', 'application/pdf');

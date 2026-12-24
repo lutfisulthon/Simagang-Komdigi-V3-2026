@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Mentor;
 use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Services\CertificatePdfService;
+use App\Services\DaftarSertifikatService;
 use App\Models\CertificateScore;
 use App\Models\Intern;
 use App\Models\Attendance;
@@ -31,16 +32,12 @@ class CertificateController extends Controller
         abort_unless($this->mentor()->interns()->whereKey($internId)->exists(), 403, 'Intern ini bukan bimbingan Anda.');
     }
 
-    /**
-     * List sertifikat
-     */
-    public function index()
+    /** Semua anak bimbingan beserta status sertifikatnya: belum dinilai, menunggu tanggal terbit, atau terbit. */
+    public function index(Request $request, DaftarSertifikatService $daftar)
     {
-        $certificates = Certificate::with(['intern', 'score'])
-            ->whereIn('intern_id', $this->mentor()->interns()->select('interns.id'))
-            ->latest()
-            ->get();
-        // return view('mentor.certificate.create', compact('certificates'));
+        $mentor = $this->mentor();
+
+        return view('mentor.certificate.index', $daftar->data(fn () => $mentor->interns(), $request, $mentor->tenant_id));
     }
 
     /**
@@ -126,6 +123,11 @@ class CertificateController extends Controller
 
         $this->authorizeIntern((int) $request->intern_id);
 
+        // Tombol simpan terklik dua kali atau form lama dikirim ulang: jangan membuat sertifikat kedua.
+        if (Certificate::where('intern_id', $request->intern_id)->exists()) {
+            return redirect()->route('mentor.certificates.index')->with('error', 'Peserta ini sudah punya sertifikat.');
+        }
+
         /** Simpan sertifikat */
         $certificate = Certificate::create([
             'intern_id' => $request->intern_id,
@@ -149,7 +151,7 @@ class CertificateController extends Controller
         ]);
 
         return redirect()
-            ->route('mentor.report.index')
+            ->route('mentor.certificates.index')
             ->with('success', 'Sertifikat berhasil dibuat');
     }
 
@@ -194,7 +196,7 @@ class CertificateController extends Controller
         ]);
 
         return redirect()
-            ->route('mentor.report.index')
+            ->route('mentor.certificates.index')
             ->with('success', 'Nilai sertifikat berhasil diperbarui');
     }
 

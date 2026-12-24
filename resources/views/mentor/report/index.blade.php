@@ -171,12 +171,6 @@
                                                     <i class="fas fa-eye"></i>
                                                 </a>
                                             @endif
-
-                                            <a href="{{ route('mentor.certificates.create', ['intern_id' => $r->intern->id]) }}"
-                                                class="action-btn cert"
-                                                title="Penilaian sertifikat">
-                                                <i class="fas fa-certificate"></i>
-                                            </a>
                                         </div>
                                     </td>
                                 </tr>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Nilai Sertifikat - Institusi')
+@section('title', 'Detail Nilai Sertifikat - Sistem Magang')
 
 @push('styles')
     <style>
@@ -86,8 +86,11 @@
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div class="page-actions">
-                <a href="{{ route('institusi.certificate.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="{{ $kembali ?? route('institusi.certificate.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
                 <span class="page-chip"><i class="fas fa-certificate"></i> #{{ $certificate->certificate_number }}</span>
+                @if ($cetak ?? null)
+                    <a href="{{ $cetak }}" target="_blank" class="page-btn"><i class="fas fa-certificate"></i> Lihat Sertifikat</a>
+                @endif
             </div>
 
             <div class="panel">
@@ -101,7 +104,7 @@
                             <h2 class="text-xl font-semibold text-slate-900">Sertifikat
                                 #{{ $certificate->certificate_number }}</h2>
                             <p class="text-sm text-slate-500">Diterbitkan:
-                                {{ optional($certificate->issue_date)->translatedFormat('d F Y') ?? '-' }}</p>
+                                {{ $certificate->issue_date?->locale('id')->translatedFormat('d F Y') ?? '-' }}</p>
                         </div>
                     </div>
 
@@ -119,8 +122,8 @@
                                 </div>
                                 <div class="flex justify-between gap-4">
                                     <dt class="font-semibold">Periode Magang</dt>
-                                    <dd>{{ optional($certificate->intern->start_date)->translatedFormat('d M Y') ?? '-' }} -
-                                        {{ optional($certificate->intern->end_date)->translatedFormat('d M Y') ?? '-' }}
+                                    <dd>{{ $certificate->intern->start_date?->locale('id')->translatedFormat('d M Y') ?? '-' }} -
+                                        {{ $certificate->intern->end_date?->locale('id')->translatedFormat('d M Y') ?? '-' }}
                                     </dd>
                                 </div>
                                 <div class="flex justify-between gap-4">

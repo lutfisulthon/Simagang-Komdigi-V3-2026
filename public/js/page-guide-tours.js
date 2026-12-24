@@ -98,6 +98,10 @@
         S(PAGER, 'Halaman data', HELP_PAGER),
     ]);
 
+    T('mentor-certificate', ['^/mentor/certificates$'], 'Sertifikat', 'Mengisi nilai sertifikat anak bimbingan dan melihat hasil cetaknya.', [
+        S(FILTER, 'Cari dan saring', 'Cari nama peserta, atau tampilkan hanya yang belum dinilai, menunggu tanggal terbit, atau sudah terbit.'),
+        S(TABLE, 'Daftar peserta', 'Klik "Isi Nilai" untuk menilai. Setelah tanggal terbit, nilai terkunci dan peserta bisa membuka sertifikatnya.'),
+    ]),
     T('mentor-microskill', ['^/mentor/microskill$'], 'Mikro Skill', 'Memantau mikro skill (kursus singkat Digitalent) yang dikerjakan anak bimbingan.', [
         S(HERO, 'Mikro skill', 'Kumpulan mikro skill yang dikerjakan anak magang untuk menambah keterampilan.'),
         S(FILTER, 'Cari mikro skill', 'Ketik judul mikro skill untuk menemukannya.'),
@@ -368,6 +372,10 @@
         S(TABLE, 'Data mikro skill', 'Menampilkan judul kursus, waktu pengiriman, dan dokumentasi buktinya.'),
     ]);
 
+    T('industri-certificate', ['^/industri/certificates$'], 'Sertifikat Peserta', 'Melihat status, nilai, dan hasil cetak sertifikat peserta. Nilainya diisi mentor.', [
+        S(FILTER, 'Cari dan saring', 'Cari nama peserta, atau saring menurut status sertifikatnya.'),
+        S(TABLE, 'Daftar peserta', 'Klik "Lihat Nilai" untuk rincian nilai, atau "Lihat Sertifikat" untuk membuka PDF-nya.'),
+    ]),
     T('industri-report', ['^/industri/report$'], 'Monitoring Laporan', 'Memantau laporan akhir peserta magang di perusahaan Anda.', [
         S(FILTER, 'Saring laporan', 'Pilih peserta atau status laporan.'),
         S(TABLE, 'Daftar laporan', 'Menampilkan berkas, tanggal unggah, status, dan nilai. Buka laporan lewat kolom Aksi untuk membaca dan memperbarui statusnya.'),

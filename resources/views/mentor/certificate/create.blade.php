@@ -3,11 +3,12 @@
 @section('title', 'Penilaian Sertifikat Magang - Sistem Magang')
 
 @section('content')
+    @php($terkunci = $certificate && $certificate->issue_date->toDateString() <= now()->toDateString())
     <div class="dash-bg py-8">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <div class="page-actions">
-                <a href="{{ route('mentor.report.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
+                <a href="{{ route('mentor.certificates.index') }}" class="page-back"><i class="fas fa-arrow-left"></i> Kembali</a>
             </div>
 
             <div class="panel overflow-hidden">
@@ -45,6 +46,13 @@
                             <input type="date" name="issue_date" id="issue_date" required
                                 class="w-full px-3 sm:px-4 py-2.5 sm:py-3 border-2 border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
                                 value="{{ old('issue_date', $certificate?->issue_date?->format('Y-m-d') ?? date('Y-m-d')) }}">
+                            <p class="mt-2 text-xs text-gray-500">
+                                @if ($terkunci)
+                                    <strong class="text-amber-600">Sertifikat ini sudah terbit, jadi nilainya tidak bisa diubah lagi.</strong>
+                                @else
+                                    Mulai tanggal ini peserta bisa membuka sertifikatnya dan nilainya terkunci. Pilih tanggal setelah hari ini bila nilainya masih mungkin berubah.
+                                @endif
+                            </p>
                         </div>
 
                         <div
@@ -193,12 +201,14 @@
                                 </a>
                             @endif
 
-                            <a href="{{ route('mentor.report.index') }}" class="page-back"><i class="fas fa-times"></i> Batal</a>
+                            <a href="{{ route('mentor.certificates.index') }}" class="page-back"><i class="fas fa-times"></i> Batal</a>
 
-                            <button type="submit" class="page-btn">
-                                <i class="fas fa-save"></i>
-                                {{ $mode === 'edit' ? 'Update Nilai' : 'Simpan Nilai' }}
-                            </button>
+                            @unless ($terkunci)
+                                <button type="submit" class="page-btn">
+                                    <i class="fas fa-save"></i>
+                                    {{ $mode === 'edit' ? 'Update Nilai' : 'Simpan Nilai' }}
+                                </button>
+                            @endunless
                         </div>
                     </form>
                 </div>

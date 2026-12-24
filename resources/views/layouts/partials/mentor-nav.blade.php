@@ -17,6 +17,7 @@
         'Evaluasi' => [
             ['route' => 'mentor.report.index', 'match' => ['mentor.report.*'], 'icon' => 'fa-file-lines', 'label' => 'Laporan Akhir', 'tone' => 'rose'],
             ['route' => 'mentor.microskill.index', 'match' => ['mentor.microskill.*'], 'icon' => 'fa-award', 'label' => 'Mikro Skill', 'tone' => 'orange'],
+            ['route' => 'mentor.certificates.index', 'match' => ['mentor.certificates.*'], 'icon' => 'fa-certificate', 'label' => 'Sertifikat', 'tone' => 'amber'],
         ],
     ];
 @endphp

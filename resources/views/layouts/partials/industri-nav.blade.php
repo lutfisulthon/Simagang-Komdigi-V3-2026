@@ -17,10 +17,12 @@
         'Monitoring' => [
             ['route' => 'industri.intern.index', 'match' => ['industri.intern.*'], 'icon' => 'fa-user-graduate', 'label' => 'Peserta Magang', 'tone' => 'teal'],
             ['route' => 'industri.monitoring.index', 'match' => ['industri.monitoring.*'], 'icon' => 'fa-chart-line', 'label' => 'Monitoring Peserta', 'tone' => 'blue'],
+            ['route' => 'workspace.index', 'match' => ['workspace.*'], 'icon' => 'fa-layer-group', 'label' => 'Workspace', 'tone' => 'violet', 'needs' => 'workspace'],
             ['route' => 'industri.attendance.index', 'match' => ['industri.attendance.*'], 'icon' => 'fa-calendar-check', 'label' => 'Absensi', 'tone' => 'green'],
             ['route' => 'industri.logbook.index', 'match' => ['industri.logbook.*'], 'icon' => 'fa-book-open', 'label' => 'Logbook', 'tone' => 'amber'],
             ['route' => 'industri.microskill.index', 'match' => ['industri.microskill.*'], 'icon' => 'fa-award', 'label' => 'Mikro Skill', 'tone' => 'orange'],
             ['route' => 'industri.report.index', 'match' => ['industri.report.*'], 'icon' => 'fa-file-signature', 'label' => 'Laporan Akhir', 'tone' => 'rose'],
+            ['route' => 'industri.certificates.index', 'match' => ['industri.certificates.*'], 'icon' => 'fa-certificate', 'label' => 'Sertifikat', 'tone' => 'amber'],
         ],
         'Akun' => [
             ['route' => 'industri.profile.create', 'match' => ['industri.profile.*'], 'icon' => 'fa-building', 'label' => 'Profil Perusahaan', 'tone' => 'violet'],
