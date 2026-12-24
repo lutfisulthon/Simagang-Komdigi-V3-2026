@@ -26,3 +26,6 @@ LARAVEL12_MIGRATION_KNOWLEDGE_BASE.md
 
 # Service account Firebase (FCM) - rahasia
 firebase-credentials.json
+
+# Berkas contoh dari DemoLengkapSeeder
+/storage/app/**/demo-*
