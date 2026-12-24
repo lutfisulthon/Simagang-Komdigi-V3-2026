@@ -64,10 +64,19 @@
                             Kategori
                         </label>
 
+                        @if ($jenis === 'institusi')
+                        <select name="kategori" required class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <option value="">Pilih jenis</option>
+                            @foreach (['kampus' => 'Kampus / Universitas', 'sekolah' => 'Sekolah'] as $nilai => $label)
+                                <option value="{{ $nilai }}" @selected(old('kategori', $mitra->jenis_institusi) === $nilai)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @else
                         <input type="text"
                                name="kategori"
                                value="{{ old('kategori', $jenis === 'industri' ? $mitra->bidang_industri : $mitra->jenis_institusi) }}"
                                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        @endif
 
                         @error('kategori')
                             <p class="text-sm text-red-500 mt-2">{{ $message }}</p>

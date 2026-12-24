@@ -196,10 +196,32 @@ class MitraApprovalTest extends TestCase
         [$user, $kampus] = $this->kampus('ditolak');
 
         $this->actingAs($user)->put('/institusi/profile', [
-            'name' => 'Admin', 'email' => $user->email, 'nama_institusi' => 'Kampus Baru', 'status' => 'disetujui',
-        ])->assertSessionHasNoErrors();
+            'name' => 'Admin', 'email' => $user->email, 'nama_institusi' => 'Kampus Baru', 'jenis_institusi' => 'sekolah', 'no_hp' => '0811', 'status' => 'disetujui',
+        ])->assertRedirect(route('institusi.profile.show'))->assertSessionHasNoErrors();
 
-        $this->assertSame('ditolak', $kampus->fresh()->status);
+        $kampus->refresh();
+        $this->assertSame(['ditolak', 'Kampus Baru', 'sekolah'], [$kampus->status, $kampus->nama_institusi, $kampus->jenis_institusi]);
+
+        // Jenis hanya sekolah atau kampus; isian lain ditolak dengan pesan, bukan galat 500.
+        $this->get(route('institusi.profile.edit'))->assertOk()->assertSee('Kampus / Universitas');
+        foreach (['', 'Universitas'] as $salah) {
+            $this->put('/institusi/profile', ['name' => 'Admin', 'email' => $user->email, 'nama_institusi' => 'X', 'jenis_institusi' => $salah])
+                ->assertSessionHasErrors(['jenis_institusi', 'no_hp']);
+            $this->actingAs($this->admin)->put("/admin/mitra/institusi/{$kampus->id}", ['nama' => 'X', 'kategori' => $salah])->assertSessionHasErrors(['kategori', 'kontak']);
+            $this->actingAs($user);
+        }
+        $this->actingAs($this->admin)->put("/admin/mitra/institusi/{$kampus->id}", ['nama' => 'Kampus Admin', 'kategori' => 'kampus', 'kontak' => '0812', 'is_active' => 1])->assertSessionHasNoErrors();
+        $this->assertSame(['Kampus Admin', 'kampus'], [$kampus->fresh()->nama_institusi, $kampus->fresh()->jenis_institusi]);
+    }
+
+    public function test_admin_menambah_institusi_wajib_mengisi_nomor_hp(): void
+    {
+        $data = ['jenis_mitra' => 'institusi', 'nama_admin' => 'Admin', 'email' => 'baru@test.local', 'password' => 'Rahasia#123',
+            'nama_institusi' => 'Kampus Tambahan', 'jenis_institusi' => 'kampus'];
+
+        $this->actingAs($this->admin)->post(route('admin.mitra.store'), $data)->assertSessionHasErrors('no_hp');
+        $this->post(route('admin.mitra.store'), $data + ['no_hp' => '0811'])->assertSessionHasNoErrors()->assertRedirect(route('admin.mitra.index'));
+        $this->assertSame('disetujui', Institusi::where('nama_institusi', 'Kampus Tambahan')->value('status'));
     }
 
     public function test_pendaftaran_mandiri_mulai_dari_draf_dan_mitra_buatan_admin_langsung_disetujui(): void

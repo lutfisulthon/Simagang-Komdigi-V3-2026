@@ -55,10 +55,13 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="jenis_institusi">Jenis Institusi</label>
-                                <input type="text" name="jenis_institusi" id="jenis_institusi"
-                                    value="{{ old('jenis_institusi', $institusi->jenis_institusi) }}"
-                                    placeholder="Contoh: Universitas / Perusahaan"
+                                <select name="jenis_institusi" id="jenis_institusi" required
                                     @error('jenis_institusi') class="error" @enderror>
+                                    <option value="">Pilih jenis</option>
+                                    @foreach (['kampus' => 'Kampus / Universitas', 'sekolah' => 'Sekolah'] as $nilai => $label)
+                                        <option value="{{ $nilai }}" @selected(old('jenis_institusi', $institusi->jenis_institusi) === $nilai)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
                                 @error('jenis_institusi')
                                     <div class="error-message">
                                         <i class="fas fa-exclamation-circle"></i>{{ $message }}

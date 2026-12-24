@@ -117,7 +117,7 @@ public function store(Request $request)
 
         'nama_admin' => ['required', 'string', 'max:255'],
         'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-        'no_hp' => ['nullable', 'string', 'max:50'],
+        'no_hp' => [Rule::requiredIf($request->jenis_mitra === 'institusi'), 'nullable', 'string', 'max:50'],
         'password' => [
             'required',
             Password::min(8)->mixedCase()->numbers()->symbols(),
@@ -253,8 +253,8 @@ public function store(Request $request)
                 'max:255',
                 Rule::unique('users', 'email')->ignore($userId),
             ],
-            'kategori' => ['nullable', 'string', 'max:255'],
-            'kontak' => ['nullable', 'string', 'max:50'],
+            'kategori' => $jenis === 'institusi' ? ['required', 'in:sekolah,kampus'] : ['required', 'string', 'max:255'],
+            'kontak' => ['required', 'string', 'max:50'],
             'password' => ['nullable', Password::defaults()],
             'is_active' => ['nullable', 'boolean'],
         ];
@@ -267,8 +267,8 @@ public function store(Request $request)
 
         if ($jenis === 'industri') {
             $mitra->nama_industri = $validated['nama'];
-            $mitra->bidang_industri = $validated['kategori'] ?? null;
-            $mitra->nomor_telepon_industri = $validated['kontak'] ?? null;
+            $mitra->bidang_industri = $validated['kategori'];
+            $mitra->nomor_telepon_industri = $validated['kontak'];
             $mitra->is_active = $request->boolean('is_active');
 
             if ($request->filled('email')) {
@@ -300,8 +300,8 @@ public function store(Request $request)
 
         if ($jenis === 'institusi') {
             $mitra->nama_institusi = $validated['nama'];
-            $mitra->jenis_institusi = $validated['kategori'] ?? null;
-            $mitra->no_hp = $validated['kontak'] ?? null;
+            $mitra->jenis_institusi = $validated['kategori'];
+            $mitra->no_hp = $validated['kontak'];
             $mitra->is_active = $request->boolean('is_active');
             $mitra->save();
 

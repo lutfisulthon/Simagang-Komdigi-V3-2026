@@ -46,9 +46,9 @@ class ProfileController extends Controller
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'nama_institusi' => ['required', 'string', 'max:255'],
-            'jenis_institusi' => ['nullable', 'string', 'max:255'],
+            'jenis_institusi' => ['required', 'in:sekolah,kampus'],
             'nomor_identitas' => ['nullable', 'string', 'max:255'],
-            'no_hp' => ['nullable', 'string', 'max:30'],
+            'no_hp' => ['required', 'string', 'max:30'],
             'fakultas' => ['nullable', 'string', 'max:255'],
             'departemen' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email,' . $user->id],
@@ -68,9 +68,9 @@ class ProfileController extends Controller
 
         // update institusi
         $institusi->nama_institusi = $validated['nama_institusi'];
-        $institusi->jenis_institusi = $validated['jenis_institusi'] ?? null;
+        $institusi->jenis_institusi = $validated['jenis_institusi'];
         $institusi->nomor_identitas = $validated['nomor_identitas'] ?? null;
-        $institusi->no_hp = $validated['no_hp'] ?? null;
+        $institusi->no_hp = $validated['no_hp'];
         $institusi->fakultas = $validated['fakultas'] ?? null;
         $institusi->departemen = $validated['departemen'] ?? null;
         $institusi->save();
