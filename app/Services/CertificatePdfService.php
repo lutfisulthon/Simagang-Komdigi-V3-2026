@@ -62,9 +62,11 @@ class CertificatePdfService
         $pdf->SetFont('poppins', '', 12);
         $start = $certificate->intern->start_date;
         $end   = $certificate->intern->end_date;
+        // Magang lintas tahun: tahun mulai ikut ditulis supaya periodenya jelas.
+        $tahunMulai = $start->year === $end->year ? '' : ' ' . $start->year;
 
         $duration1 =
-            $start->translatedFormat('d') . ' ' . bulanSingkat($start) .
+            $start->translatedFormat('d') . ' ' . bulanSingkat($start) . $tahunMulai .
             ' s/d ' .
             $end->translatedFormat('d') . ' ' . bulanSingkat($end) . ' ' .
             $end->translatedFormat('Y');
@@ -118,7 +120,7 @@ class CertificatePdfService
             $end   = $certificate->intern->end_date;
 
             $duration =
-                $start->translatedFormat('d') . ' ' . bulanSingkat($start) .
+                $start->translatedFormat('d') . ' ' . bulanSingkat($start) . $tahunMulai .
                 ' - ' .
                 $end->translatedFormat('d') . ' ' . bulanSingkat($end) . ' ' .
                 $end->translatedFormat('Y');
