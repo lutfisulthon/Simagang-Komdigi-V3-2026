@@ -24,7 +24,7 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $intern = $this->currentIntern($request);
-        $today = TimeService::nowWita()->toDateString();
+        $today = TimeService::now()->toDateString();
 
         $todayAttendance = Attendance::where('intern_id', $intern->id)->whereDate('date', $today)->first();
 

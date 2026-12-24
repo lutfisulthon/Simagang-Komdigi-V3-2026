@@ -51,7 +51,7 @@
                                 @if (! empty($r['logo']))<img src="{{ $r['logo'] }}" alt="Logo {{ $r['nama'] }}">@else<i class="fas {{ $isIndustri ? 'fa-building' : 'fa-school' }}"></i>@endif
                             </span>
                             <div style="min-width:0;">
-                                <h2>{{ $r['nama'] }}@if ($r['is_live'])<span class="apv-live">AKUN UJI</span>@endif</h2>
+                                <h2>{{ $r['nama'] }}</h2>
                                 <p>{{ $isIndustri ? 'Mitra industri' : 'Mitra pendidikan' }}{{ ! empty($r['kota']) ? ' · ' . $r['kota'] : '' }}
                                     · diajukan {{ $ago($r['submitted_at'] ?? null) }}</p>
                             </div>

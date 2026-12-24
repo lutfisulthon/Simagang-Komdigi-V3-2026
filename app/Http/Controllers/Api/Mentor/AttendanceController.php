@@ -13,7 +13,7 @@ class AttendanceController extends MentorApiController
     public function index(Request $request)
     {
         $mentor = $this->mentor($request);
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $today = $nowWita->toDateString();
 
         $validated = $request->validate([

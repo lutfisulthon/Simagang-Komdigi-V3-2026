@@ -54,6 +54,12 @@ class PengajuanDeletionSafetyTest extends TestCase
             'is_active' => true,
         ]);
 
+        // Kantor BBLSDM: halaman operasional admin hanya menampilkan data tenant pusat.
+        $pusat = \App\Models\Tenant::pusat();
+        $pusat->update(['industri_id' => $this->industri->id]);
+        $this->industri->forceFill(['tenant_id' => $pusat->id])->save();
+        $this->industriUser->forceFill(['tenant_id' => $pusat->id])->save();
+
         $institusiUser = $this->makeUser('institusi', 'Kampus Uji');
         $this->institusi = Institusi::create([
             'user_id' => $institusiUser->id,

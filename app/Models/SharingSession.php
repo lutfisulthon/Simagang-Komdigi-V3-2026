@@ -37,6 +37,17 @@ class SharingSession extends Model
         'session_date' => 'date',
     ];
 
+    /** Zona waktu kantor penyelenggara. Jam sesi ditulis menurut zona ini. */
+    public function zona(): string
+    {
+        return $this->tenant?->zona_waktu ?? \App\Services\TimeService::ZONA_BAWAAN;
+    }
+
+    public function getLabelZonaWaktuAttribute(): string
+    {
+        return Tenant::ZONA_WAKTU[$this->zona()] ?? 'WITA';
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -91,7 +102,7 @@ class SharingSession extends Model
             ? Carbon::parse($this->start_time)->format('H:i:s')
             : '00:00:00';
 
-        return Carbon::parse($date . ' ' . $time);
+        return Carbon::parse($date . ' ' . $time, $this->zona());
     }
 
     public function getEvaluationClosesAtAttribute()
@@ -100,7 +111,7 @@ class SharingSession extends Model
             return null;
         }
 
-        return Carbon::parse($this->session_date)->endOfDay();
+        return Carbon::parse($this->session_date->format('Y-m-d'), $this->zona())->endOfDay();
     }
 
     public function getEvaluationIsOpenAttribute()

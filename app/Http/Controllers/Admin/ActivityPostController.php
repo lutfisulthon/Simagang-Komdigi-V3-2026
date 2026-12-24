@@ -11,11 +11,14 @@ use Illuminate\Support\Str;
 
 class ActivityPostController extends Controller
 {
+    /** Awalan nama rute; diganti di IndustriAktivitasController. */
+    protected string $rute = 'admin.aktivitas';
+
     public function index(Request $request)
     {
         $type = $request->query('type', 'semua');
 
-        $posts = ActivityPost::query()
+        $posts = ActivityPost::with('tenant')
             ->when(in_array($type, ['artikel', 'youtube']), function ($query) use ($type) {
                 $query->where('type', $type);
             })
@@ -36,12 +39,12 @@ class ActivityPostController extends Controller
             'totalAll',
             'totalArtikel',
             'totalYoutube'
-        ));
+        ) + ['rute' => $this->rute]);
     }
 
     public function create()
     {
-        return view('admin.activity-posts.create');
+        return view('admin.activity-posts.create', ['rute' => $this->rute]);
     }
 
     public function store(Request $request)
@@ -105,7 +108,7 @@ class ActivityPostController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.aktivitas.index', ['type' => $request->type])
+            ->route($this->rute . '.index', ['type' => $request->type])
             ->with('success', 'Aktivitas berhasil ditambahkan.');
     }
 
@@ -113,14 +116,14 @@ class ActivityPostController extends Controller
 {
     $post = $aktivita;
 
-    return view('admin.activity-posts.show', compact('post'));
+    return view('admin.activity-posts.show', compact('post') + ['rute' => $this->rute]);
 }
 
     public function edit(ActivityPost $aktivita)
     {
         $post = $aktivita;
 
-        return view('admin.activity-posts.edit', compact('post'));
+        return view('admin.activity-posts.edit', compact('post') + ['rute' => $this->rute]);
     }
 
     public function update(Request $request, ActivityPost $aktivita)
@@ -196,7 +199,7 @@ class ActivityPostController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.aktivitas.index', ['type' => $request->type])
+            ->route($this->rute . '.index', ['type' => $request->type])
             ->with('success', 'Aktivitas berhasil diperbarui.');
     }
 
@@ -213,7 +216,7 @@ class ActivityPostController extends Controller
         $post->delete();
 
         return redirect()
-            ->route('admin.aktivitas.index', ['type' => $redirectType])
+            ->route($this->rute . '.index', ['type' => $redirectType])
             ->with('success', 'Aktivitas berhasil dihapus.');
     }
 }

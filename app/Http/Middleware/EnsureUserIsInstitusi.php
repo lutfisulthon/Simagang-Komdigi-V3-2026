@@ -19,6 +19,8 @@ class EnsureUserIsInstitusi
             abort(403, 'Unauthorized access.');
         }
 
+        abort_if((bool) auth()->user()->institusi?->dinonaktifkan(), 403, 'Akun mitra Anda dinonaktifkan. Hubungi admin SIMAGANG.');
+
         return $next($request);
     }
 }

@@ -41,6 +41,8 @@ class Tenant extends Model
         'email',
         'nomor_telepon',
         'zona_waktu',
+        'sertifikat_template',
+        'sertifikat_ttd',
         'is_active',
     ];
 
@@ -101,6 +103,25 @@ class Tenant extends Model
     public static function pusat(): ?self
     {
         return static::where('kode', self::KODE_PUSAT)->first();
+    }
+
+    /** Data industri milik BBLSDM (penyelenggara magang di kantor pusat). */
+    public static function industriPusat(): ?Industri
+    {
+        $pusat = static::pusat();
+        $semua = fn () => Industri::withoutGlobalScope(Scopes\TenantScope::class);
+
+        return ($pusat?->industri_id ? $semua()->find($pusat->industri_id) : null)
+            // Cadangan: tenant pusat belum ditautkan ke data industrinya.
+            ?? $semua()->where('nama_industri', $pusat?->nama_tenant ?? 'BBLSDM Komdigi Makassar')->orderBy('id')->first();
+    }
+
+    /** Akun industri yang mengelola kantor ini. */
+    public function pengurus(): ?User
+    {
+        $userId = Industri::withoutGlobalScope(Scopes\TenantScope::class)->whereKey($this->industri_id)->value('user_id');
+
+        return $userId ? User::find($userId) : null;
     }
 
     /**

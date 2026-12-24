@@ -21,7 +21,7 @@ class PagesTest extends TestCase
     {
         $this->actingAs($this->ahmad->user)->get('/workspace')
             ->assertOk()
-            ->assertSee('Workspace Saya')
+            ->assertSee('Kelompok aktif')
             ->assertSee($this->spAhmad->name)
             ->assertSee($this->wsGta->name)
             ->assertDontSee($this->wsDea->name)

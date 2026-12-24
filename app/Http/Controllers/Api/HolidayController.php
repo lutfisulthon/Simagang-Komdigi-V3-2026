@@ -23,7 +23,7 @@ class HolidayController extends Controller
                 return response()->json(['error' => 'Format tanggal tidak valid. Gunakan YYYY-MM-DD.'], 422);
             }
         } else {
-            $date = TimeService::nowWita()->startOfDay();
+            $date = TimeService::now()->startOfDay();
         }
 
         $isWeekend         = HolidayService::isWeekend($date);

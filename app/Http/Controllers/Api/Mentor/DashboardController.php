@@ -17,7 +17,7 @@ class DashboardController extends MentorApiController
     public function index(Request $request)
     {
         $mentor = $this->mentor($request);
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $today = $nowWita->toDateString();
         $isHoliday = HolidayService::isHoliday($nowWita);
 

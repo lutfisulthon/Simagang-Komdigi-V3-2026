@@ -35,7 +35,7 @@ class IndustriAttendanceController extends Controller
     public function index(Request $request)
     {
         $industri = Auth::user()->industri;
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $todayWita = $nowWita->toDateString();
 
         $internIds = $this->getInternIds();

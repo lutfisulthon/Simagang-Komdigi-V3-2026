@@ -16,9 +16,8 @@
             default => null,
         };
         $wsEnabled = $wsRole !== null && Route::has('workspace.index');
-        // Lonceng untuk role tanpa Workspace (mitra, admin terbatas): sementara hanya saat preview approval
-        // mitra aktif ($approvalNotifs dari routes/approval-preview.php), supaya produksi tidak berubah.
-        $wsBellOnly = ! $wsEnabled && $wsUser && isset($approvalNotifs) && Route::has('notifications.index');
+        // Role tanpa Workspace (mitra, admin terbatas) tetap mendapat lonceng, mis. untuk hasil verifikasi akun.
+        $wsBellOnly = ! $wsEnabled && $wsUser && Route::has('notifications.index');
 
         // Warna & identitas halaman (selaras warna menu sidebar): lihat layouts/partials/page-meta.php
         $pageMeta = null;

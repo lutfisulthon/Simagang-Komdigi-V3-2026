@@ -143,26 +143,6 @@
             color: #1d6fca;
         }
 
-        /* ── Daftar Mitra (navbar): pintu masuk pendaftaran industri & institusi ── */
-        .nav-register { position: relative; }
-        .nav-register::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 12px; } /* jembatan hover */
-        .nav-register .nav-dropdown-btn {
-            padding: 9px 16px; background: #fff7e6; color: #b45309; border: 1.5px solid #fcd9a0; font-weight: 700; font-size: 13.5px;
-        }
-        .nav-register .nav-dropdown-btn:hover, .nav-register:focus-within .nav-dropdown-btn { background: #ffedc7; color: #92400e; border-color: #f5b95a; }
-        .nav-register .nav-dropdown-menu { top: calc(100% + 10px); left: auto; right: 0; min-width: 290px; }
-        .nav-register:hover .nav-dropdown-menu, .nav-register:focus-within .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
-        .nav-register .nav-dropdown-menu a { align-items: center; white-space: normal; padding: 11px 13px; }
-        .nav-register .nav-reg__ico { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; color: #fff; font-size: 15px; }
-        .nav-register .nav-reg__ico i { width: auto; color: #fff; }
-        .nav-register .nav-reg__ico--edu { background: linear-gradient(135deg, #0ea5e9, #22d3ee); }
-        .nav-register .nav-reg__ico--ind { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
-        .nav-register .nav-reg__name { display: block; font-size: 13.5px; font-weight: 800; color: #0f2a52; }
-        .nav-register .nav-reg__sub { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 500; color: #5b7189; }
-        .nav-register .nav-dropdown-menu a:hover .nav-reg__name { color: #1d6fca; }
-        .nav-register-head { padding: 4px 13px 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #94a3b8; }
-        .mobile-register-btn { color: #b45309 !important; }
-
         /* ── NAVBAR ACTIONS ── */
         .navbar-actions {
             display: flex;
@@ -930,7 +910,6 @@
             .navbar-actions { margin-left: auto; gap: 10px; }
             .nav-toggle { display: inline-flex; }
             .btn-login { display: none; }
-            .nav-register { display: none; }
             .hero-inner { min-height: 0; padding: 4rem 1.5rem 2rem; }
             .hero-stats { grid-template-columns: repeat(2, 1fr); }
             .hero-stat:nth-child(2) { border-right: 0; }
@@ -1447,35 +1426,7 @@
                     </div>
                 </div>
 
-                <div class="mobile-dropdown" id="mobileDaftarDropdown">
-                    <button type="button" class="mobile-dropdown-btn mobile-register-btn" onclick="toggleMobileDropdown('mobileDaftarDropdown')">
-                        <span class="mobile-dropdown-btn-left"><i class="fas fa-handshake" style="margin-right:8px"></i> Daftar Mitra</span>
-                        <i class="fas fa-chevron-down mobile-dropdown-arrow"></i>
-                    </button>
-                    <div class="mobile-dropdown-content">
-                        <a href="{{ route('institusi.create') }}"><i class="fas fa-school" style="margin-right:8px"></i> Mitra Pendidikan</a>
-                        <a href="{{ route('industri.create') }}"><i class="fas fa-building" style="margin-right:8px"></i> Mitra Industri</a>
-                    </div>
-                </div>
-
                 <a href="{{ route('login') }}" class="login-link"><i class="fas fa-sign-in-alt" style="font-size:13px; margin-right:8px"></i> Login</a>
-            </div>
-
-            <div class="nav-dropdown nav-register">
-                <button type="button" class="nav-dropdown-btn" aria-haspopup="true">
-                    <i class="fas fa-handshake" style="font-size:13px"></i> Daftar Mitra <i class="fas fa-chevron-down text-[10px]"></i>
-                </button>
-                <div class="nav-dropdown-menu">
-                    <div class="nav-register-head">Daftar sebagai</div>
-                    <a href="{{ route('institusi.create') }}">
-                        <span class="nav-reg__ico nav-reg__ico--edu"><i class="fas fa-school"></i></span>
-                        <span><span class="nav-reg__name">Mitra Pendidikan</span><span class="nav-reg__sub">Sekolah, SMK, universitas</span></span>
-                    </a>
-                    <a href="{{ route('industri.create') }}">
-                        <span class="nav-reg__ico nav-reg__ico--ind"><i class="fas fa-building"></i></span>
-                        <span><span class="nav-reg__name">Mitra Industri</span><span class="nav-reg__sub">Perusahaan, startup, UMKM, instansi</span></span>
-                    </a>
-                </div>
             </div>
 
             <a href="{{ route('login') }}" class="btn-login"><i class="fas fa-sign-in-alt" style="font-size:13px"></i> Login</a>
@@ -1496,7 +1447,7 @@
             <p class="hero-desc">Dari daftar, absensi, dan logbook hingga sertifikat. Satu sistem untuk mahasiswa dan siswa SMK.</p>
             <div class="hero-btns">
                 <div class="hero-cta">
-                    <a href="#daftar" class="btn-primary" aria-haspopup="true" aria-expanded="false"><i class="fas fa-rocket" style="font-size:14px"></i> Daftar Magang <i class="fas fa-chevron-down hero-cta__chev"></i></a>
+                    <a href="#daftar" class="btn-primary" aria-haspopup="true" aria-expanded="false"><i class="fas fa-rocket" style="font-size:14px"></i> Daftar Simagang <i class="fas fa-chevron-down hero-cta__chev"></i></a>
                     <div class="hero-cta__pop" role="menu" aria-label="Daftar sebagai">
                         <a href="{{ route('institusi.create') }}" class="hero-cta__item hero-cta__item--edu" role="menuitem"><i class="fas fa-school"></i> Mitra Pendidikan <i class="fas fa-arrow-right hero-cta__go"></i></a>
                         <a href="{{ route('industri.create') }}" class="hero-cta__item hero-cta__item--ind" role="menuitem"><i class="fas fa-building"></i> Mitra Industri <i class="fas fa-arrow-right hero-cta__go"></i></a>
@@ -1924,7 +1875,7 @@
                             </p>
                             <div class="flex flex-wrap gap-4 mt-4 text-sm text-white/90">
                                 <span><i class="fas fa-calendar-alt mr-2"></i> {{ $featuredSharingSession->session_date->format('d M Y') }}</span>
-                                <span><i class="fas fa-clock mr-2"></i> {{ $featuredSharingSession->start_time ? \Carbon\Carbon::parse($featuredSharingSession->start_time)->format('H:i') : '-' }} WITA</span>
+                                <span><i class="fas fa-clock mr-2"></i> {{ $featuredSharingSession->start_time ? \Carbon\Carbon::parse($featuredSharingSession->start_time)->format('H:i') : '-' }} {{ $featuredSharingSession->label_zona_waktu }}</span>
                                 <span><i class="fas fa-map-marker-alt mr-2"></i> {{ $featuredSharingSession->location ?? '-' }}</span>
                             </div>
                         </div>
@@ -1948,7 +1899,7 @@
                                     <p class="text-gray-400 text-sm leading-relaxed line-clamp-2">{{ $session->description ? \Illuminate\Support\Str::limit($session->description, 85) : 'Deskripsi sharing session belum tersedia.' }}</p>
                                     <div class="flex flex-wrap gap-3 mt-2 text-[12px] text-gray-400">
                                         <span><i class="fas fa-calendar-alt text-blue-500 mr-1"></i> {{ $session->session_date->format('d M Y') }}</span>
-                                        <span><i class="fas fa-clock text-green-500 mr-1"></i> {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }} WITA</span>
+                                        <span><i class="fas fa-clock text-green-500 mr-1"></i> {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }} {{ $session->label_zona_waktu }}</span>
                                         <span><i class="fas fa-map-marker-alt text-orange-500 mr-1"></i> {{ $session->location ?? '-' }}</span>
                                     </div>
                                 </div>
@@ -2333,7 +2284,7 @@ document.querySelectorAll('.reveal').forEach((el, i) => {
     sync();
 })();
 
-// Pop-out pilihan mitra pada tombol "Daftar Magang": hover/fokus di desktop, ketuk di layar sentuh.
+// Pop-out pilihan mitra pada tombol "Daftar Simagang": hover/fokus di desktop, ketuk di layar sentuh.
 (function () {
     const wrap = document.querySelector('.hero-cta');
     if (!wrap) return;

@@ -44,7 +44,7 @@ class DaftarInstitusiController extends Controller
             'password' => Hash::make($validated['password']),
             'role' => 'institusi', // akun kampus/sekolah bersifat global: tidak pernah diberi tenant
         ]);
-        $user->assignRole('institusi');
+        $user->assignRole(\Spatie\Permission\Models\Role::findOrCreate('institusi', 'web'));
 
         // 2. simpan institusi
         Institusi::create([
@@ -58,6 +58,6 @@ class DaftarInstitusiController extends Controller
         ]);
 
         return redirect()->route('login')
-            ->with('success', 'Data institusi berhasil ditambahkan');
+            ->with('success', 'Pendaftaran berhasil. Silakan login, lengkapi profil, lalu ajukan verifikasi supaya akun diaktifkan admin.');
     }
 }

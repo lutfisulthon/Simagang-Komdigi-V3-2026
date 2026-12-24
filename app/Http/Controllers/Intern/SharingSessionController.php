@@ -16,7 +16,7 @@ class SharingSessionController extends Controller
     {
         $filter = $request->get('filter', 'semua');
         $roleFilter = $request->get('role_filter', 'semua');
-        $today = Carbon::today();
+        $today = \App\Services\TimeService::now()->toDateString();
 
         $sessions = SharingSession::with(['speakerUser', 'moderatorUser'])
             ->when($filter === 'hari-ini', function ($query) use ($today) {

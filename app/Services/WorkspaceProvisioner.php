@@ -7,6 +7,7 @@ use App\Models\Intern;
 use App\Models\Mentor;
 use App\Models\Task;
 use App\Models\Team;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Notifications\InternJoinedTeamNotification;
@@ -71,7 +72,7 @@ class WorkspaceProvisioner
         $team = $this->resolveTeam($intern);
 
         $joinedTeam = DB::transaction(function () use ($intern, $mentorUser, $team) {
-            $this->syncAnnouncement([$intern->user->id, $mentorUser->id]);
+            $this->syncAnnouncement($intern->tenant_id, [$intern->user->id, $mentorUser->id]);
 
             $joined = $team && $this->syncTeamWorkspace($intern, $team, $mentorUser);
 
@@ -132,7 +133,7 @@ class WorkspaceProvisioner
 
     private function joinMentor(Mentor $mentor): void
     {
-        $this->syncAnnouncement([$mentor->user->id]);
+        $this->syncAnnouncement($mentor->tenant_id, [$mentor->user->id]);
 
         $team = $mentor->team_id ? Team::find($mentor->team_id) : null;
 
@@ -231,16 +232,36 @@ class WorkspaceProvisioner
             ?? User::role(self::ADMIN_ROLES)->orderBy('id')->value('id');
     }
 
-    /** @param  array<int, int>  $userIds */
-    private function syncAnnouncement(array $userIds): void
+    /**
+     * #pengumuman dipisah per kantor; data tanpa kantor ikut BBLSDM.
+     *
+     * @param  array<int, int>  $userIds
+     */
+    private function syncAnnouncement(?int $tenantId, array $userIds): void
     {
-        // Kunci supaya dua request bersamaan tidak membuat channel global ganda.
-        $announcement = Cache::lock('workspace:announcement-channel', 10)->block(5, fn () => Channel::firstOrCreate(
-            ['workspace_id' => null, 'type' => 'announcement'],
-            ['name' => 'pengumuman', 'created_by' => $this->systemUserId()]
-        ));
+        $tenantId ??= Tenant::pusat()?->id;
+        $semua = fn () => Channel::whereNull('workspace_id')->where('type', 'announcement');
+
+        // Kunci supaya dua request bersamaan tidak membuat channel ganda untuk satu kantor.
+        $announcement = Cache::lock('workspace:announcement-channel:' . $tenantId, 10)->block(5, function () use ($semua, $tenantId) {
+            $channel = $semua()->where('tenant_id', $tenantId)->orderBy('id')->first();
+
+            if (! $channel) {
+                $channel = (new Channel)->forceFill([
+                    'workspace_id' => null, 'type' => 'announcement', 'tenant_id' => $tenantId,
+                    'name' => 'pengumuman', 'created_by' => $this->systemUserId(),
+                ]);
+                $channel->save();
+            }
+
+            return $channel;
+        });
 
         $announcement->members()->syncWithoutDetaching($userIds);
+
+        // Pindah kantor: keluar dari #pengumuman kantor lama.
+        DB::table('channel_members')->whereIn('user_id', $userIds)
+            ->whereIn('channel_id', $semua()->whereKeyNot($announcement->id)->pluck('id'))->delete();
     }
 
     private function teamWorkspace(Team $team): Workspace
@@ -435,16 +456,26 @@ class WorkspaceProvisioner
         return $rejoined;
     }
 
-    /** @return Collection<int, User> */
-    private function admins(): Collection
+    /**
+     * Pengelola kantor yang diberi kabar: admin untuk BBLSDM, akun industri untuk kantor lain.
+     *
+     * @return Collection<int, User>
+     */
+    private function pengelola(?int $tenantId): Collection
     {
-        return User::role(self::ADMIN_ROLES)->get();
+        $tenant = $tenantId ? Tenant::find($tenantId) : null;
+
+        if ($tenant && $tenant->kode !== Tenant::KODE_PUSAT) {
+            return collect([$tenant->pengurus()])->filter()->values();
+        }
+
+        return User::role(self::ADMIN_ROLES)->get()->toBase();
     }
 
     private function notifyInternJoined(Intern $intern, Team $team, User $mentorUser): void
     {
         try {
-            $this->admins()->push($mentorUser)->unique('id')
+            $this->pengelola($intern->tenant_id)->push($mentorUser)->unique('id')
                 ->each(fn (User $user) => $user->notify(new InternJoinedTeamNotification($intern, $team)));
         } catch (\Throwable $e) {
             report($e);
@@ -455,7 +486,7 @@ class WorkspaceProvisioner
     private function notifyAdminsWithoutMentor(Intern $intern): void
     {
         try {
-            foreach ($this->admins() as $admin) {
+            foreach ($this->pengelola($intern->tenant_id) as $admin) {
                 $pending = $admin->notifications()
                     ->where('type', InternWithoutMentorNotification::class)
                     ->where('data->intern_id', $intern->id)

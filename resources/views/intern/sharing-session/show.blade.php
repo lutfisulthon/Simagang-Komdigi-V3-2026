@@ -228,7 +228,7 @@
                                 <p class="text-sm font-bold text-gray-700">Jam</p>
                                 <p class="text-sm text-gray-500">
                                     {{ $sharingSession->start_time ? \Carbon\Carbon::parse($sharingSession->start_time)->format('H:i') : '-' }}
-                                    WITA - Selesai
+                                    {{ $sharingSession->label_zona_waktu }} - Selesai
                                 </p>
                             </div>
                         </div>

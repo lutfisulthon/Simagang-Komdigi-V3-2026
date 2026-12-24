@@ -33,7 +33,7 @@ class AttendanceController extends Controller
     public function index(Request $request)
     {
         $institusi = Auth::user()->institusi;
-        $nowWita   = TimeService::nowWita();
+        $nowWita   = TimeService::now();
         $todayWita = $nowWita->toDateString();
 
         $internIds = $this->getInstitusiInternIds();

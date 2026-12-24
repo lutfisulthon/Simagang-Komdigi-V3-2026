@@ -31,6 +31,28 @@ class User extends Authenticatable
         return $this->tenantIdFromParentOrCurrent();
     }
 
+    /** Apakah kolom lama users.role masih ada (di database live sudah dihapus). */
+    private static ?bool $punyaKolomRole = null;
+
+    /**
+     * Kode pendaftaran mengisi 'role' lewat forceCreate() untuk menentukan tenant akun. Kolomnya sudah tidak ada
+     * di database live, jadi dibuang sebelum INSERT. Dipasang di booted() supaya berjalan setelah BelongsToTenant.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if (! array_key_exists('role', $user->getAttributes())) {
+                return;
+            }
+
+            self::$punyaKolomRole ??= \Illuminate\Support\Facades\Schema::hasColumn('users', 'role');
+
+            if (! self::$punyaKolomRole) {
+                unset($user->attributes['role']);
+            }
+        });
+    }
+
     use HasApiTokens, HasRoles, HasPermissions, HasFactory, Notifiable;
 
     /**

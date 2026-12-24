@@ -103,7 +103,7 @@
                                 <span>
                                     <i class="fas fa-clock mr-2"></i>
                                     {{ $sharingSession->start_time ? \Carbon\Carbon::parse($sharingSession->start_time)->format('H:i') : '-' }}
-                                    WITA
+                                    {{ $sharingSession->label_zona_waktu }}
                                 </span>
 
                                 <span>
@@ -145,7 +145,7 @@
                                     <p class="text-sm font-bold text-slate-800">Waktu</p>
                                     <p class="text-sm text-gray-500">
                                         {{ $sharingSession->start_time ? \Carbon\Carbon::parse($sharingSession->start_time)->format('H:i') : '-' }}
-                                        WITA - Selesai
+                                        {{ $sharingSession->label_zona_waktu }} - Selesai
                                     </p>
                                 </div>
                             </div>
@@ -202,7 +202,7 @@
                                 : '-';
 
                             $shareTime = $sharingSession->start_time
-                                ? \Carbon\Carbon::parse($sharingSession->start_time)->format('H:i') . ' WITA'
+                                ? \Carbon\Carbon::parse($sharingSession->start_time)->format('H:i') . ' ' . $sharingSession->label_zona_waktu
                                 : '-';
 
                             $shareLocation = $sharingSession->location ?? '-';
@@ -326,7 +326,7 @@
                                             <span class="mx-1">•</span>
                                             <i class="fas fa-clock text-green-500 mr-1"></i>
                                             {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }}
-                                            WITA
+                                            {{ $session->label_zona_waktu }}
                                         </p>
                                     </div>
                                 </a>

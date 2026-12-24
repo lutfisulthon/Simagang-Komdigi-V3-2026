@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -61,7 +62,9 @@ return new class extends Migration
         $sudah = DB::table('model_has_roles')->where('role_id', $roleId)
             ->where('model_type', 'App\\Models\\User')->pluck('model_id');
 
-        $akunIndustri = DB::table('users')->where('role', 'industri')
+        $akunIndustri = DB::table('users')
+            // Kolom users.role sudah dihapus di database live.
+            ->when(Schema::hasColumn('users', 'role'), fn ($q) => $q->where('role', 'industri'))
             ->orWhereIn('id', DB::table('industris')->select('user_id'))
             ->pluck('id')
             ->diff($sudah)

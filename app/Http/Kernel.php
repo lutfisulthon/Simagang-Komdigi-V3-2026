@@ -16,6 +16,10 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\KunciTenantPusat::class
         );
+        $this->addToMiddlewarePriorityBefore(
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\TanpaPenyaringTenant::class
+        );
     }
 
     /**
@@ -84,6 +88,7 @@ class Kernel extends HttpKernel
         'mentor' => \App\Http\Middleware\EnsureUserIsMentor::class,
         'institusi' => \App\Http\Middleware\EnsureUserIsInstitusi::class,
         'industri' => \App\Http\Middleware\EnsureUserIsIndustri::class,
+        'mitra.approved' => \App\Http\Middleware\EnsureMitraDisetujui::class,
         'public-chat' => \App\Http\Middleware\EnsurePublicChatAccess::class,
         'force-json' => \App\Http\Middleware\ForceJsonResponse::class,
         'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use App\Models\User;
+use App\Services\MitraVerifikasiService;
 use Illuminate\Support\Facades\DB;
 
 class AdminMitraController extends Controller
@@ -170,7 +171,7 @@ public function store(Request $request)
         }
 
         if ($request->jenis_mitra === 'institusi') {
-            Institusi::create([
+            $institusi = Institusi::create([
                 'user_id' => $user->id,
                 'nama_institusi' => $request->nama_institusi,
                 'jenis_institusi' => $request->jenis_institusi,
@@ -178,6 +179,8 @@ public function store(Request $request)
                 'no_hp' => $request->no_hp,
                 'is_active' => true,
             ]);
+
+            app(MitraVerifikasiService::class)->setujuiLangsung($institusi, $request->user());
         }
 
         if ($request->jenis_mitra === 'industri') {
@@ -197,6 +200,8 @@ public function store(Request $request)
 
             // Kantor industri = tenant sendiri; akunnya menjadi admin kantor itu.
             Tenant::untukIndustri($industri);
+
+            app(MitraVerifikasiService::class)->setujuiLangsung($industri, $request->user());
         }
     });
 

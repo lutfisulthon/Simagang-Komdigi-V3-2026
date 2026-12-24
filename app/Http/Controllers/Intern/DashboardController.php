@@ -69,7 +69,7 @@ class DashboardController extends Controller
 
         // Today's attendance status
         $todayAttendance = Attendance::where('intern_id', $intern->id)
-            ->whereDate('date', today())
+            ->whereDate('date', \App\Services\TimeService::now()->toDateString())
             ->first();
 
         if ($todayAttendance) {
@@ -149,7 +149,7 @@ class DashboardController extends Controller
 
         // Sharing Session Hari Ini
         $todaySharingSessions = SharingSession::with(['speakerUser', 'moderatorUser'])
-            ->whereDate('session_date', today())
+            ->whereDate('session_date', \App\Services\TimeService::now()->toDateString())
             ->orderBy('start_time')
             ->get();
 
@@ -162,7 +162,7 @@ class DashboardController extends Controller
         $sharingSessionAlert = null;
 
         $allMySpeakerSessions = SharingSession::where('speaker_user_id', Auth::id())
-            ->whereDate('session_date', '>=', Carbon::today())
+            ->whereDate('session_date', '>=', \App\Services\TimeService::now()->toDateString())
             ->orderBy('session_date')
             ->orderBy('start_time')
             ->get();
@@ -189,7 +189,7 @@ class DashboardController extends Controller
         */
         $sharingDocumentationAlert = SharingSession::with(['speakerUser', 'moderatorUser'])
             ->where('moderator_user_id', Auth::id())
-            ->whereDate('session_date', '<=', Carbon::today())
+            ->whereDate('session_date', '<=', \App\Services\TimeService::now()->toDateString())
             ->where(function ($query) {
                 $query->whereNull('documentation_photo')
                     ->orWhere('documentation_photo', '');

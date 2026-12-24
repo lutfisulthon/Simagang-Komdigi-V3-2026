@@ -143,7 +143,7 @@
                                 <p>
                                     <i class="fas fa-clock text-green-500 mr-2"></i>
                                     {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }}
-                                    WITA - Selesai
+                                    {{ $session->label_zona_waktu }} - Selesai
                                 </p>
 
                                 <p>

@@ -8,6 +8,7 @@ use App\Models\Intern;
 use App\Models\Sprint;
 use App\Models\Team;
 use App\Models\Task;
+use App\Models\Tenant;
 use App\Models\TaskActivity;
 use App\Models\User;
 use App\Models\Workspace;
@@ -221,6 +222,7 @@ class WorkspacePresenter
         return [
             'id' => $workspace->id,
             'type' => 'group',
+            'tenant_id' => $workspace->tenant_id,
             // Space pribadi intern dan mentor pembimbing (bukan workspace tim): tampilan menyembunyikan nama tim.
             'is_personal' => $workspace->type === 'intern',
             'name' => $workspace->name,
@@ -406,7 +408,9 @@ class WorkspacePresenter
     public function channels(Workspace $workspace, User $viewer): array
     {
         $channels = Channel::query()
-            ->where(fn ($q) => $q->where('workspace_id', $workspace->id)->orWhereNull('workspace_id'))
+            // Channel workspace ini dan #pengumuman kantornya sendiri.
+            ->where(fn ($q) => $q->where('workspace_id', $workspace->id)
+                ->orWhere(fn ($g) => $g->whereNull('workspace_id')->where('tenant_id', $workspace->tenant_id ?? Tenant::pusat()?->id)))
             ->where(fn ($q) => $viewer->isSuperAdmin() || $viewer->isAdminFull()
                 ? $q
                 : $q->whereHas('members', fn ($m) => $m->where('users.id', $viewer->id)))

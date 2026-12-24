@@ -114,7 +114,7 @@ class CertificateController extends MentorApiController
         $certificate = DB::transaction(function () use ($intern, $validated) {
             $certificate = Certificate::create([
                 'intern_id' => $intern->id,
-                'certificate_number' => $this->generateCertificateNumber(),
+                'certificate_number' => Certificate::nomorBaru(),
                 'issue_date' => $validated['issue_date'],
             ]);
 
@@ -213,11 +213,6 @@ class CertificateController extends MentorApiController
         return now()->startOfDay()->lessThan($certificate->issue_date->copy()->startOfDay());
     }
 
-    /** Sama dengan web: CERT-{tahun}-{urutan 4 digit}. */
-    private function generateCertificateNumber(): string
-    {
-        return 'CERT-' . date('Y') . '-' . str_pad(Certificate::count() + 1, 4, '0', STR_PAD_LEFT);
-    }
 
     private function present(Certificate $certificate): array
     {

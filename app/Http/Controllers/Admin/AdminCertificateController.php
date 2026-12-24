@@ -100,7 +100,7 @@ class AdminCertificateController extends Controller
         /** Simpan sertifikat */
         $certificate = Certificate::create([
             'intern_id' => $request->intern_id,
-            'certificate_number' => $this->generateCertificateNumber(),
+            'certificate_number' => Certificate::nomorBaru(),
             'issue_date' => $request->issue_date,
         ]);
 
@@ -177,18 +177,6 @@ class AdminCertificateController extends Controller
         // return view('admin.certificate.show', compact('certificate'));
     }
 
-    /**
-     * Generate nomor sertifikat otomatis
-     */
-    private function generateCertificateNumber()
-    {
-        return 'CERT-' . date('Y') . '-' . str_pad(
-            Certificate::count() + 1,
-            4,
-            '0',
-            STR_PAD_LEFT
-        );
-    }
 
     public function print(Certificate $certificate, CertificatePdfService $pdf)
     {

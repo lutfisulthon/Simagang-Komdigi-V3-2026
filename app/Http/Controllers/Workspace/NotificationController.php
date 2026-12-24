@@ -9,6 +9,9 @@ use App\Notifications\GroupJoinedNotification;
 use App\Notifications\InternJoinedTeamNotification;
 use App\Notifications\InternWithoutMentorNotification;
 use App\Notifications\MessageMentionNotification;
+use App\Notifications\MitraApprovedNotification;
+use App\Notifications\MitraRejectedNotification;
+use App\Notifications\MitraSubmittedNotification;
 use App\Notifications\DeadlineExtendedNotification;
 use App\Notifications\SprintLeaderNotification;
 use App\Notifications\SprintToDivideNotification;
@@ -54,6 +57,7 @@ class NotificationController extends Controller
         'mention' => [MessageMentionNotification::class, TaskCommentMentionNotification::class],
         'announcement' => [AnnouncementNotification::class],
         'intern' => [InternJoinedTeamNotification::class, InternWithoutMentorNotification::class],
+        'mitra' => [MitraSubmittedNotification::class, MitraApprovedNotification::class, MitraRejectedNotification::class],
     ];
 
     /** Jenis untuk baris lama yang belum menyimpan `kind` di datanya. */
@@ -302,6 +306,7 @@ class NotificationController extends Controller
             ] : ['', null],
             'group_joined' => isset($d['workspace_name']) ? ["Dimasukkan ke {$d['workspace_name']}", $actor ? "Oleh {$actor}" : null] : ['', null],
             'sprint_to_divide' => isset($d['task_count']) ? ["{$d['task_count']} tugas menunggu Anda bagi", implode(', ', $d['task_titles'] ?? []) ?: null] : ['', null],
+            'mitra_submitted', 'mitra_approved', 'mitra_rejected' => [$d['title'] ?? '', $d['body'] ?? null],
             default => ['', null],
         };
     }
@@ -314,6 +319,19 @@ class NotificationController extends Controller
     /** Tautan paling spesifik: tugas membuka slide-over, mention dan pengumuman membuka channel. */
     private function url(DatabaseNotification $n, string $kind, array $d): string
     {
+        if ($kind === 'mitra_submitted') {
+            return isset($d['mitra_key']) ? route('admin.verifikasi-mitra.show', $d['mitra_key']) : route('admin.verifikasi-mitra.index');
+        }
+
+        if (in_array($kind, ['mitra_approved', 'mitra_rejected'], true)) {
+            return route('mitra.verifikasi.show');
+        }
+
+        // Akun industri tidak punya Workspace: kabar pesertanya dibuka di menu Peserta Magang.
+        if (in_array($kind, ['intern_joined', 'intern_without_mentor'], true) && $n->notifiable?->isIndustri()) {
+            return route('industri.intern.index');
+        }
+
         if (isset($d['task_id'])) {
             if (isset($d['workspace_id'], $d['task_code'])) {
                 return route('workspace.show', $d['workspace_id']) . '?task=' . rawurlencode($d['task_code']);

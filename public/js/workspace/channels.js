@@ -214,7 +214,7 @@
                         else this.$store.wsNotif.refresh().catch(() => {});
                     };
                     WS.realtime.subscribe('workspace.' + config.workspaceId, 'message.changed', handler);
-                    WS.realtime.subscribe('announcements', 'message.changed', handler);
+                    if (config.tenantId) WS.realtime.subscribe('announcements.' + config.tenantId, 'message.changed', handler);
                 },
 
                 onTab(tab) {

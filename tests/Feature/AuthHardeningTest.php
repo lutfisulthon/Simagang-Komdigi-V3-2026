@@ -236,7 +236,8 @@ class AuthHardeningTest extends TestCase
     {
         $before = $this->photoFiles();
 
-        $this->registerWithPhoto('polyglot@test.local', 'evil.php')->assertSessionHasErrors('photo');
+        // Peserta tidak bisa mendaftar sendiri lagi (didaftarkan kampus/sekolah), jadi POST /register ditolak.
+        $this->registerWithPhoto('polyglot@test.local', 'evil.php')->assertStatus(405);
 
         $this->assertNull(User::where('email', 'polyglot@test.local')->first());
         $this->assertSame($before, $this->photoFiles(), 'tidak boleh ada berkas yang tersimpan');

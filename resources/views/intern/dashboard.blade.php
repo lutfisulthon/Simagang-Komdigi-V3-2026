@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                         <div class="flex items-center gap-2">
                                             <span class="m-score" style="background:#e0f2fe;color:#0369a1;font-size:11px;">
                                                 <i class="fas fa-clock text-[10px]"></i>
-                                                {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }} WITA
+                                                {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }} {{ $session->label_zona_waktu }}
                                             </span>
                                             <span class="text-xs text-slate-500">
                                                 <i class="fas fa-map-marker-alt text-orange-500 mr-1"></i>
@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                                 <div>
                                                     <div class="text-xs text-slate-500 font-semibold">Check In</div>
                                                     <div class="text-sm font-bold mono text-slate-900 dark:text-slate-100">
-                                                        {{ $todayAttendance->check_in ? \Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') . ' WITA' : '—' }}
+                                                        {{ $todayAttendance->check_in ? \Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') . ' ' . \App\Services\TimeService::label() : '—' }}
                                                     </div>
                                                 </div>
                                             </div>
@@ -256,7 +256,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                                 <div>
                                                     <div class="text-xs text-slate-500 font-semibold">Check Out</div>
                                                     <div class="text-sm font-bold mono text-slate-900 dark:text-slate-100">
-                                                        {{ $todayAttendance->check_out ? \Carbon\Carbon::parse($todayAttendance->check_out)->format('H:i') . ' WITA' : 'Belum Check Out' }}
+                                                        {{ $todayAttendance->check_out ? \Carbon\Carbon::parse($todayAttendance->check_out)->format('H:i') . ' ' . \App\Services\TimeService::label() : 'Belum Check Out' }}
                                                     </div>
                                                 </div>
                                             </div>

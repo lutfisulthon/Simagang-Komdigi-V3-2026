@@ -149,7 +149,7 @@ class LegacyRouteSecurityTest extends TestCase
         ])->assertRedirect(route('login'));
 
         $user = User::where('email', 'admin-kampus@test.local')->firstOrFail();
-        $this->assertSame('institusi', $user->role);
+        $this->assertTrue($user->hasRole('institusi'));
         $this->assertTrue(Institusi::where('user_id', $user->id)->where('nama_institusi', 'Kampus Baru')->exists());
     }
 

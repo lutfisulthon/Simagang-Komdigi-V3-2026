@@ -42,4 +42,18 @@ class Certificate extends Model
     {
         return $this->hasOne(CertificateScore::class);
     }
+
+    /** Nomor berikutnya. Nomor unik untuk semua kantor, jadi dihitung tanpa penyaring kantor. */
+    public static function nomorBaru(): string
+    {
+        $semua = fn () => static::withoutGlobalScope(Scopes\TenantScope::class);
+
+        for ($urut = $semua()->count() + 1; ; $urut++) {
+            $nomor = 'CERT-' . date('Y') . '-' . str_pad($urut, 4, '0', STR_PAD_LEFT);
+
+            if (! $semua()->where('certificate_number', $nomor)->exists()) {
+                return $nomor;
+            }
+        }
+    }
 }

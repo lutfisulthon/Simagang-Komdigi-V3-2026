@@ -74,7 +74,7 @@ class IndustriDashboardController extends Controller
             ->pluck('interns.id');
 
         if ($internIds->isNotEmpty()) {
-            $today = TimeService::nowWita()->toDateString();
+            $today = TimeService::now()->toDateString();
 
             $data['interns'] = Intern::with('user')->whereIn('id', $internIds)->get()
                 ->sortBy(fn ($i) => $i->user->name ?? $i->name)->values();

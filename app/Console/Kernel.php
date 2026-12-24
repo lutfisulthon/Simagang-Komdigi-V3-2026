@@ -11,9 +11,12 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
    
-        $schedule->command('attendance:mark-alfa')
-            ->dailyAt('12:05')
-            ->timezone('Asia/Makassar');
+        // Tiap zona diproses pukul 12:05 waktu setempat.
+        foreach (array_keys(\App\Models\Tenant::ZONA_WAKTU) as $zona) {
+            $schedule->command('attendance:mark-alfa', ['--zona' => $zona])
+                ->dailyAt('12:05')
+                ->timezone($zona);
+        }
 
         $schedule->command('workspace:check-deadlines')
             ->hourly()

@@ -5,7 +5,7 @@
     (lihat docs/workspace/kontrak-frontend.md §6 "Polling pesan").
 --}}
 <div class="ws-chat" :class="panel && 'ws-chat--panel'"
-     x-data="wsChannels(@js(['workspaceId' => $workspace['id'], 'members' => $members, 'tabOpen' => $tab === 'channel', 'canCreateChannel' => $can['manage_channels'] ?? false]))"
+     x-data="wsChannels(@js(['workspaceId' => $workspace['id'], 'tenantId' => $workspace['tenant_id'] ?? null, 'members' => $members, 'tabOpen' => $tab === 'channel', 'canCreateChannel' => $can['manage_channels'] ?? false]))"
      x-on:ws-chat-send="sendMessage($event.detail)">
 
     {{-- ================= Daftar channel ================= --}}

@@ -7,7 +7,7 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div class="mb-8">
-            <a href="{{ route('admin.aktivitas.index') }}"
+            <a href="{{ route($rute . '.index') }}"
                class="inline-flex items-center gap-2 text-sm font-bold text-blue-600 mb-4">
                 <i class="fas fa-arrow-left"></i>
                 Kembali
@@ -33,7 +33,7 @@
             </div>
         @endif
 
-        <form action="{{ route('admin.aktivitas.store') }}"
+        <form action="{{ route($rute . '.store') }}"
               method="POST"
               enctype="multipart/form-data"
               class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 space-y-6">
@@ -238,7 +238,7 @@
             </div>
 
             <div class="flex justify-end gap-3 pt-4">
-                <a href="{{ route('admin.aktivitas.index') }}"
+                <a href="{{ route($rute . '.index') }}"
                    class="px-5 py-3 rounded-2xl bg-slate-100 text-slate-600 font-bold">
                     Batal
                 </a>

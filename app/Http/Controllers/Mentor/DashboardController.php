@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         $user    = Auth::user();
         $mentor  = $user->mentor;
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $today   = $nowWita->toDateString();
 
         $interns = $mentor ? $mentor->interns()->where('is_active', true)

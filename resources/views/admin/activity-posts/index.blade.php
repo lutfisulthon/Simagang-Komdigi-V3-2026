@@ -22,7 +22,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
             <div class="inline-flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm w-fit">
 
-                <a href="{{ route('admin.aktivitas.index', ['type' => 'semua']) }}"
+                <a href="{{ route($rute . '.index', ['type' => 'semua']) }}"
                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition
                    {{ $activeType === 'semua' ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' : 'text-slate-500 hover:bg-slate-50' }}">
                     <i class="fas fa-layer-group text-xs"></i>
@@ -32,7 +32,7 @@
                     </span>
                 </a>
 
-                <a href="{{ route('admin.aktivitas.index', ['type' => 'artikel']) }}"
+                <a href="{{ route($rute . '.index', ['type' => 'artikel']) }}"
                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition
                    {{ $activeType === 'artikel' ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' : 'text-slate-500 hover:bg-slate-50' }}">
                     <i class="fas fa-newspaper text-xs"></i>
@@ -42,7 +42,7 @@
                     </span>
                 </a>
 
-                <a href="{{ route('admin.aktivitas.index', ['type' => 'youtube']) }}"
+                <a href="{{ route($rute . '.index', ['type' => 'youtube']) }}"
                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition
                    {{ $activeType === 'youtube' ? 'bg-red-500 text-white shadow-md shadow-red-500/20' : 'text-slate-500 hover:bg-slate-50' }}">
                     <i class="fab fa-youtube text-xs"></i>
@@ -74,7 +74,7 @@
                     <p class="text-xs text-slate-500 mt-1">Artikel dan konten YouTube yang tampil di landing page.</p>
                 </div>
                 <div class="table-actions">
-                    <a href="{{ route('admin.aktivitas.create') }}" class="page-btn"><i class="fas fa-plus"></i> Tambah Aktivitas</a>
+                    <a href="{{ route($rute . '.create') }}" class="page-btn"><i class="fas fa-plus"></i> Tambah Aktivitas</a>
                 </div>
             </div>
 
@@ -141,6 +141,9 @@
                                             <p class="text-sm text-slate-500 mt-1 leading-relaxed">
                                                 {{ \Illuminate\Support\Str::limit($post->excerpt ?? 'Tidak ada ringkasan.', 85) }}
                                             </p>
+                                            @if ($rute === 'admin.aktivitas')
+                                                <p class="text-xs font-bold text-slate-500 mt-1"><i class="fas fa-building mr-1"></i>{{ $post->tenant?->nama_tenant ?? 'BBLSDM' }}</p>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
@@ -185,21 +188,21 @@
     <div class="flex items-center justify-end gap-2">
 
         {{-- Detail Admin --}}
-        <a href="{{ route('admin.aktivitas.show', $post) }}"
+        <a href="{{ route($rute . '.show', $post) }}"
            title="Detail"
            class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center transition">
             <i class="fas fa-eye text-xs"></i>
         </a>
 
         {{-- Edit --}}
-        <a href="{{ route('admin.aktivitas.edit', $post) }}"
+        <a href="{{ route($rute . '.edit', $post) }}"
            title="Edit"
            class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition">
             <i class="fas fa-edit text-xs"></i>
         </a>
 
         {{-- Hapus --}}
-        <form action="{{ route('admin.aktivitas.destroy', $post) }}"
+        <form action="{{ route($rute . '.destroy', $post) }}"
               method="POST"
               onsubmit="return confirm('Yakin ingin menghapus aktivitas ini?')">
             @csrf

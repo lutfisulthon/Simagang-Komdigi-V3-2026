@@ -2,8 +2,14 @@
 
 namespace App\Services;
 
+use App\Exceptions\SertifikatBelumSiapException;
 use App\Models\Certificate;
+use App\Models\CertificateScore;
+use App\Models\Intern;
+use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\Tcpdf\Fpdi;
 
 /** Membuat PDF sertifikat magang dari template; dipakai bersama oleh admin, mentor, dan intern. */
@@ -15,20 +21,26 @@ class CertificatePdfService
             ->header('Content-Type', 'application/pdf');
     }
 
-    public function render(Certificate $certificate): string
+    /** @param  array{template: ?string, ttd: ?string}|null  $berkas  kosong = berkas milik kantor sertifikat ini */
+    public function render(Certificate $certificate, ?array $berkas = null): string
     {
-        $certificate->load(['intern', 'score']);
+        $certificate->loadMissing(['intern', 'score']);
+        $berkas ??= $this->berkas(Tenant::find($certificate->tenant_id));
 
         $pdf = new Fpdi();
         $pdf->SetAutoPageBreak(false);
 
-        $templatePath = storage_path('app/public/certificates/SertifikatMagang.pdf');
-        $pageCount = $pdf->setSourceFile($templatePath);
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+
+        // Tanpa template (panduan posisi teks): dua halaman kosong.
+        $pageCount = $berkas['template'] ? $pdf->setSourceFile($berkas['template']) : 2;
 
         /** HALAMAN 1 **/
         $pdf->AddPage('L');
-        $tplId1 = $pdf->importPage(1);
-        $pdf->useTemplate($tplId1, 0, 0, 297); // A4 landscape
+        if ($berkas['template']) {
+            $pdf->useTemplate($pdf->importPage(1), 0, 0, 297); // A4 landscape
+        }
 
         // Font Poppins disimpan di repo (bukan vendor/) agar tidak hilang saat composer install.
         foreach (['poppinsb', 'poppins', 'poppinsextralight'] as $font) {
@@ -62,20 +74,19 @@ class CertificatePdfService
         $pdf->SetXY(143, 142.6);
         $pdf->Write(0, $certificate->issue_date->translatedFormat('d F Y'));
 
-        $pdf->Image(
-            storage_path('app/public/images/ttd.jpg'),
-            140,
-            152,
-            20,
-            20
-        );
+        if ($berkas['ttd']) {
+            $pdf->Image($berkas['ttd'], 140, 152, 20, 20);
+        } else {
+            $pdf->Rect(140, 152, 20, 20);
+        }
 
 
         /** HALAMAN 2 **/
         if ($pageCount >= 2) {
             $pdf->AddPage('L');
-            $tplId2 = $pdf->importPage(2);
-            $pdf->useTemplate($tplId2, 0, 0, 297);
+            if ($berkas['template']) {
+                $pdf->useTemplate($pdf->importPage(2), 0, 0, 297);
+            }
 
             $pdf->SetFont('poppins', '', 12);
 
@@ -132,5 +143,64 @@ class CertificatePdfService
 
         // Argumen pertama TCPDF::Output adalah nama file; 'S' harus di argumen kedua agar PDF dikembalikan sebagai string.
         return $pdf->Output('sertifikat.pdf', 'S');
+    }
+
+    /** Sertifikat contoh dengan data palsu: memakai berkas kantor, atau halaman kosong bila $tenant null. */
+    public function contoh(?Tenant $tenant): string
+    {
+        $intern = (new Intern)->forceFill([
+            'institution' => 'Universitas Contoh', 'major' => 'Teknik Informatika',
+            'start_date' => now()->subMonths(3), 'end_date' => now(),
+        ]);
+        $intern->setRelation('user', (new User)->forceFill(['name' => 'Nama Peserta Magang']));
+
+        $certificate = (new Certificate)->forceFill(['issue_date' => now()]);
+        $certificate->setRelation('intern', $intern);
+        $certificate->setRelation('score', (new CertificateScore)->forceFill([
+            'discipline_attendance' => 90, 'responsibility' => 90, 'teamwork_communication' => 90,
+            'technical_skill' => 90, 'work_ethic' => 90, 'initiative_creativity' => 90, 'micro_skill' => 5,
+        ]));
+
+        return $this->render($certificate, $tenant ? $this->berkas($tenant) : ['template' => null, 'ttd' => null]);
+    }
+
+    /** FPDI tidak bisa membaca sebagian PDF (terenkripsi atau kompresi versi baru), jadi dicek saat diunggah. */
+    public function templateTerbaca(string $path): bool
+    {
+        try {
+            $pdf = new Fpdi();
+            $pdf->setSourceFile($path);
+            $pdf->importPage(1);
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * BBLSDM memakai berkas bawaan. Kantor lain wajib punya berkas sendiri: sertifikatnya tidak boleh terbit
+     * dengan template dan tanda tangan BBLSDM.
+     *
+     * @return array{template: string, ttd: string}
+     */
+    private function berkas(?Tenant $tenant): array
+    {
+        if (! $tenant || $tenant->kode === Tenant::KODE_PUSAT) {
+            return [
+                'template' => storage_path('app/public/certificates/SertifikatMagang.pdf'),
+                'ttd' => storage_path('app/public/images/ttd.jpg'),
+            ];
+        }
+
+        $disk = Storage::disk('local');
+
+        foreach ([$tenant->sertifikat_template, $tenant->sertifikat_ttd] as $path) {
+            if (! $path || ! $disk->exists($path)) {
+                throw new SertifikatBelumSiapException;
+            }
+        }
+
+        return ['template' => $disk->path($tenant->sertifikat_template), 'ttd' => $disk->path($tenant->sertifikat_ttd)];
     }
 }

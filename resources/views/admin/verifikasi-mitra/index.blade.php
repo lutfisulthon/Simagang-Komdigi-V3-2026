@@ -43,12 +43,6 @@
                         <p class="m-sub">Industri dan kampus/sekolah yang mendaftar ke SIMAGANG</p>
                     </div>
                     <div class="table-actions">
-                        @if (Route::has('admin.verifikasi-mitra.reset'))
-                            <form method="POST" action="{{ route('admin.verifikasi-mitra.reset') }}" onsubmit="return confirm('Kembalikan semua data contoh verifikasi mitra ke awal?')">
-                                @csrf
-                                <button type="submit" class="page-back" style="padding:7px 12px;font-size:12px;" title="Hanya ada di preview lokal"><i class="fas fa-rotate-left"></i> Reset data contoh</button>
-                            </form>
-                        @endif
                         <span class="page-chip"><i class="fas fa-list"></i> {{ $rows->total() }} data</span>
                     </div>
                 </div>
@@ -93,7 +87,7 @@
                                                 @if (! empty($r['logo']))<img src="{{ $r['logo'] }}" alt="">@else<i class="fas {{ $r['jenis'] === 'industri' ? 'fa-building' : 'fa-school' }}"></i>@endif
                                             </span>
                                             <div style="min-width:0;">
-                                                <p class="m-name">{{ $r['nama'] }}@if ($r['is_live'])<span class="apv-live" title="Akun asli di database lokal">AKUN UJI</span>@endif</p>
+                                                <p class="m-name">{{ $r['nama'] }}</p>
                                                 <p class="m-meta">{{ $r['jenis'] === 'industri' ? 'Industri' : 'Pendidikan' }}{{ ! empty($r['kota']) ? ' · ' . $r['kota'] : '' }}</p>
                                                 <p class="m-meta idash-sm-only">{{ $r['pic'][1] }}</p>
                                             </div>

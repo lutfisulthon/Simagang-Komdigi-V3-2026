@@ -71,7 +71,9 @@ class CrossTenantAccessTest extends TestCase
             'is_active' => true,
         ]);
 
-        return [$user, $industri];
+        \App\Models\Tenant::untukIndustri($industri);
+
+        return [$user->fresh(), $industri->fresh()];
     }
 
     /** @return array{User, Institusi} */
@@ -84,6 +86,8 @@ class CrossTenantAccessTest extends TestCase
             'jenis_institusi' => 'kampus',
             'no_hp' => '0812345678',
         ]);
+
+        $institusi->forceFill(['status' => 'disetujui'])->save();
 
         return [$user, $institusi];
     }
@@ -100,7 +104,7 @@ class CrossTenantAccessTest extends TestCase
         foreach (['approved', 'rejected'] as $status) {
             $this->actingAs($this->industriUserB)
                 ->putJson("/industri/pengajuan/{$this->pengajuan->id}/update-status", ['status' => $status])
-                ->assertForbidden();
+                ->assertNotFound();
         }
 
         $this->assertSame('pending', $this->pengajuan->fresh()->status, 'status pengajuan tidak boleh diubah industri lain');
@@ -110,7 +114,7 @@ class CrossTenantAccessTest extends TestCase
     {
         $this->actingAs($this->industriUserB)
             ->get("/industri/pengajuan/surat-balasan/{$this->pengajuan->id}")
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_industri_pemilik_lowongan_tetap_bisa_membuka_dan_mengubah_status(): void
@@ -144,12 +148,22 @@ class CrossTenantAccessTest extends TestCase
 
     public function test_unduhan_surat_pengajuan_hanya_untuk_pihak_yang_berhak(): void
     {
-        // Berkas tidak ada: yang berhak lolos otorisasi (404), pihak lain ditolak (403).
-        $this->actingAs($this->institusiUserY)->get("/pengajuan/{$this->pengajuan->id}/surat")->assertForbidden();
-        $this->actingAs($this->industriUserB)->get("/pengajuan/{$this->pengajuan->id}/surat")->assertForbidden();
-        $this->actingAs($this->makeUser('intern', 'Intern Asing'))->get("/pengajuan/{$this->pengajuan->id}/surat")->assertForbidden();
+        $path = storage_path('app/private/surat_magang/uji-isolasi.pdf');
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(dirname($path));
+        file_put_contents($path, '%PDF-uji');
+        $this->pengajuan->update(['surat_path' => 'surat_magang/uji-isolasi.pdf']);
+        $url = "/pengajuan/{$this->pengajuan->id}/surat";
 
-        $this->actingAs($this->institusiUserX)->get("/pengajuan/{$this->pengajuan->id}/surat")->assertNotFound();
-        $this->actingAs($this->industriUserA)->get("/pengajuan/{$this->pengajuan->id}/surat")->assertNotFound();
+        try {
+            $this->actingAs($this->institusiUserY)->get($url)->assertForbidden();
+            // Pengguna kantor lain: pengajuannya tidak terlihat sama sekali.
+            $this->actingAs($this->industriUserB)->get($url)->assertNotFound();
+            $this->actingAs($this->makeUser('intern', 'Intern Asing'))->get($url)->assertNotFound();
+
+            $this->actingAs($this->institusiUserX)->get($url)->assertOk();
+            $this->actingAs($this->industriUserA)->get($url)->assertOk();
+        } finally {
+            @unlink($path);
+        }
     }
 }

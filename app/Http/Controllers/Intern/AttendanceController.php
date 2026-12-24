@@ -23,7 +23,7 @@ class AttendanceController extends Controller
     public function index()
     {
         $intern = Auth::user()->intern;
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $todayWita = $nowWita->toDateString();
 
         $totalHadir      = Attendance::where('intern_id', $intern->id)->where('status', 'hadir')->count();
@@ -59,7 +59,7 @@ class AttendanceController extends Controller
     {
         $intern = Auth::user()->intern;
 
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $todayWita = $nowWita->toDateString();
 
         if (HolidayService::isWeekend($nowWita)) {
@@ -80,7 +80,7 @@ class AttendanceController extends Controller
 
         if ($currentTime < $checkInStart || $currentTime > $checkInEnd) {
             return redirect()->route('intern.attendance.index')
-                ->with('info', 'Form absensi masuk hanya tersedia pukul ' . $checkInStart . ' - ' . $checkInEnd . ' WITA.');
+                ->with('info', 'Form absensi masuk hanya tersedia pukul ' . $checkInStart . ' - ' . $checkInEnd . ' ' . TimeService::label() . '.');
         }
 
         $todayAttendance = Attendance::where('intern_id', $intern->id)
@@ -99,7 +99,7 @@ class AttendanceController extends Controller
     {
         $intern = Auth::user()->intern;
 
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $todayWita = $nowWita->toDateString();
 
         if (HolidayService::isWeekend($nowWita)) {
@@ -169,7 +169,7 @@ class AttendanceController extends Controller
             $currentTime = $nowWita->format('H:i');
 
             if ($currentTime < $checkInStart || $currentTime > $checkInEnd) {
-                return back()->withErrors(['error' => 'Absensi masuk hanya diperbolehkan antara ' . $checkInStart . ' - ' . $checkInEnd . ' WITA.'])->withInput();
+                return back()->withErrors(['error' => 'Absensi masuk hanya diperbolehkan antara ' . $checkInStart . ' - ' . $checkInEnd . ' ' . TimeService::label() . '.'])->withInput();
             }
 
             $photoPath = null;
@@ -268,7 +268,7 @@ class AttendanceController extends Controller
             
             if ($photoPath) {
                 $data['photo_path'] = $photoPath;
-                // Simpan waktu check-in berdasarkan WITA
+                // Simpan waktu check-in menurut zona waktu kantor
                 $data['check_in'] = $nowWita;
             } else {
                 return back()->withErrors(['photo' => 'Gagal menyimpan foto.'])->withInput();
@@ -334,7 +334,7 @@ class AttendanceController extends Controller
 
     public function checkOut(Request $request)
     {
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
 
         $validated = $request->validate([
             // 'photo' => ['required_without:photo_data', 'nullable', 'image', 'max:2048'],
@@ -365,7 +365,7 @@ class AttendanceController extends Controller
         }
 
         if ($nowWita->format('H:i') < '16:00') {
-            return back()->withErrors(['error' => 'Absensi keluar hanya bisa mulai pukul 16:00 WITA.']);
+            return back()->withErrors(['error' => 'Absensi keluar hanya bisa mulai pukul 16:00 ' . TimeService::label() . '.']);
         }
 
         $photoCheckoutPath = null;

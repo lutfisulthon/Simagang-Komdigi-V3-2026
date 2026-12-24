@@ -16,10 +16,10 @@ class AdminDashboardController extends Controller
 {
     public function index()
     {
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $today   = $nowWita->toDateString();
 
-        $komdigi = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->first();
+        $komdigi = \App\Models\Tenant::industriPusat();
 
         $baseInternQuery = Intern::where(function ($q) use ($komdigi) {
             $q->whereNull('pengajuan_detail_id')

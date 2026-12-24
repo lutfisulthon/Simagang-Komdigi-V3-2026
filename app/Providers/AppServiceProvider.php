@@ -11,9 +11,11 @@ use App\Models\Workspace;
 use App\Observers\InternObserver;
 use App\Observers\MentorObserver;
 use App\Observers\MessageObserver;
+use App\Services\MitraVerifikasiService;
 use App\Services\WorkspaceProvisioner;
 use App\Support\WorkspaceBroadcast;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -39,6 +41,26 @@ class AppServiceProvider extends ServiceProvider
         if (app()->environment('production')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
+
+        // Verifikasi akun mitra: kunci menu dan kartu status di sisi mitra, angka antrean di sidebar admin.
+        View::composer([
+            'layouts.partials.industri-nav', 'layouts.partials.institusi-nav',
+            'industri.dashboard', 'institusi.dashboard',
+        ], function ($view) {
+            $user = auth()->user();
+
+            if ($user && ($user->isIndustri() || $user->isInstitusi())) {
+                // Dipakai beberapa bagian halaman sekaligus: cukup dihitung sekali per request.
+                $data = request()->attributes->get('mitraApproval') ?? app(MitraVerifikasiService::class)->untukUser($user);
+                request()->attributes->set('mitraApproval', $data);
+                $view->with('mitraApproval', $data);
+            }
+        });
+        View::composer('layouts.partials.admin-nav', function ($view) {
+            $jumlah = request()->attributes->get('mitraPendingCount') ?? app(MitraVerifikasiService::class)->jumlahMenunggu();
+            request()->attributes->set('mitraPendingCount', $jumlah);
+            $view->with('mitraPendingCount', $jumlah);
+        });
 
         Intern::observe(InternObserver::class);
         Mentor::observe(MentorObserver::class);

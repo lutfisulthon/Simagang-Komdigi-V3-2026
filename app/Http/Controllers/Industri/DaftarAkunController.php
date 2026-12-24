@@ -96,7 +96,7 @@ class DaftarAkunController extends Controller
                 'email_industri' => $validated['email_industri'],
                 'nomor_telepon_industri' => $validated['nomor_telepon_industri'],
                 'nib' => $validated['nib'] ?? null,
-                'status' => 'pending',
+                'status' => 'draf', // aktif setelah profil lengkap, diajukan, dan disetujui admin
                 'is_active' => true,
             ]);
 
@@ -104,7 +104,7 @@ class DaftarAkunController extends Controller
         });
 
         return redirect()->route('login')
-            ->with('success', 'Pendaftaran kantor berhasil. Silakan login untuk mulai mengelola magang.');
+            ->with('success', 'Pendaftaran berhasil. Silakan login, lengkapi profil, lalu ajukan verifikasi supaya akun diaktifkan admin.');
     }
 
     /**

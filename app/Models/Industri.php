@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Industri extends Model
 {
-    use \App\Models\Concerns\BelongsToTenant, \App\Models\Concerns\TenantScoped;
+    use \App\Models\Concerns\BelongsToTenant, \App\Models\Concerns\TenantScoped, \App\Models\Concerns\PerluVerifikasi;
 
     /** Induk untuk mewarisi tenant_id, dicoba berurutan (lihat BelongsToTenant). */
     public function tenantParents(): array
@@ -64,17 +64,13 @@ class Industri extends Model
      */
     public function profileCompletion(): array
     {
-        $missing = [];
-        foreach (self::PROFILE_FIELDS as $field => $label) {
-            if (blank($this->{$field})) {
-                $missing[] = $label;
-            }
-        }
-        $total = count(self::PROFILE_FIELDS);
+        $fields = self::PROFILE_FIELDS;
 
-        return [
-            'percent' => (int) round((($total - count($missing)) / $total) * 100),
-            'missing' => $missing,
-        ];
+        // Instansi pemerintah tidak punya NIB, jadi tidak boleh tertahan karenanya.
+        if (strtolower((string) $this->jenis_lembaga) === 'pemerintah') {
+            unset($fields['nib']);
+        }
+
+        return $this->hitungKelengkapan($fields);
     }
 }

@@ -10,6 +10,8 @@
             ['route' => 'industri.team.index', 'match' => ['industri.team.*'], 'icon' => 'fa-people-group', 'label' => 'Tim/Bagian', 'tone' => 'violet'],
             ['route' => 'industri.mentor.index', 'match' => ['industri.mentor.*'], 'icon' => 'fa-chalkboard-user', 'label' => 'Mentor', 'tone' => 'teal'],
             ['route' => 'industri.sharing-session.index', 'match' => ['industri.sharing-session.*'], 'icon' => 'fa-comments', 'label' => 'Sharing Session', 'tone' => 'green'],
+            ['route' => 'industri.aktivitas.index', 'match' => ['industri.aktivitas.*'], 'icon' => 'fa-newspaper', 'label' => 'Aktivitas', 'tone' => 'rose'],
+            ['route' => 'industri.sertifikat.edit', 'match' => ['industri.sertifikat.*'], 'icon' => 'fa-certificate', 'label' => 'Template Sertifikat', 'tone' => 'amber'],
         ],
         'Monitoring' => [
             ['route' => 'industri.intern.index', 'match' => ['industri.intern.*'], 'icon' => 'fa-user-graduate', 'label' => 'Peserta Magang', 'tone' => 'teal'],

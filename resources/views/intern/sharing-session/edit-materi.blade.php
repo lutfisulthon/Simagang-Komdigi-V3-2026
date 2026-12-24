@@ -23,7 +23,7 @@
                 {{ $sharingSession->start_time
                     ? \Carbon\Carbon::parse($sharingSession->start_time)->format('H:i')
                     : '-' }}
-                WITA
+                {{ $sharingSession->label_zona_waktu }}
             </p>
 
             <p>

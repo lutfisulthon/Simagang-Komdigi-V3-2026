@@ -78,6 +78,8 @@ return [
     'industri.logbook.*' => ['amber', 'Monitoring', null],
     'industri.microskill.*' => ['orange', 'Monitoring', null],
     'industri.report.*' => ['rose', 'Monitoring', null],
+    'industri.aktivitas.*' => ['rose', 'Pengelolaan', null],
+    'industri.sertifikat.*' => ['amber', 'Pengelolaan', null],
     'industri.profile.*' => ['violet', 'Akun', null],
     'industri.*' => ['blue', 'Industri', null],
 ];

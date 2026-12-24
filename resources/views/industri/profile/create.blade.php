@@ -637,6 +637,11 @@
                                             Ditolak
                                         </span>
 
+                                    @elseif ($industri->status === 'draf')
+                                        <a href="{{ route('mitra.verifikasi.show') }}" class="font-semibold text-blue-600">
+                                            Belum Diajukan
+                                        </a>
+
                                     @else
                                         <span class="font-semibold text-orange-500">
                                             Proses Verifikasi

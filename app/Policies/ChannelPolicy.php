@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Channel;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Policies\Concerns\ChecksWorkspaceAccess;
@@ -15,7 +16,7 @@ class ChannelPolicy
     /**
      * Admin melihat semua channel. Pengguna lain harus anggota channel dan anggota aktif
      * workspace-nya, sehingga channel tim lain dan DM intern lain tertutup (403).
-     * #pengumuman (tanpa workspace) terbuka untuk admin, mentor, dan intern.
+     * #pengumuman (tanpa workspace) terbuka untuk admin, serta mentor dan intern di kantor yang sama.
      */
     public function view(User $user, Channel $channel): bool
     {
@@ -28,7 +29,9 @@ class ChannelPolicy
         }
 
         if ($channel->workspace_id === null) {
-            return true;
+            $pusat = fn () => Tenant::pusat()?->id;
+
+            return (int) ($channel->tenant_id ?? $pusat()) === (int) ($user->tenant_id ?? $pusat());
         }
 
         return $this->isChannelMember($user, $channel)

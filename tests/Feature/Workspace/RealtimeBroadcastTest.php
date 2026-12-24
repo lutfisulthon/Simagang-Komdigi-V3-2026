@@ -56,7 +56,7 @@ class RealtimeBroadcastTest extends TestCase
             ->postJson("/workspace/channels/{$this->announcement->id}/messages", ['body' => 'Pengumuman uji'])
             ->assertCreated();
 
-        $this->assertSignal('announcements', 'message.changed', ['channel_id' => $this->announcement->id]);
+        $this->assertSignal('announcements.' . $this->announcement->tenant_id, 'message.changed', ['channel_id' => $this->announcement->id]);
     }
 
     public function test_perubahan_tugas_menyiarkan_task_changed_dan_task_deleted(): void
@@ -116,8 +116,8 @@ class RealtimeBroadcastTest extends TestCase
         $this->assertFalse($can('workspace.{workspaceId}', $this->ahmad->user, 999999));
 
         // Channel pengumuman terbuka untuk pengguna Workspace.
-        $this->assertTrue($can('announcements', $this->ahmad->user));
-        $this->assertTrue($can('announcements', $this->rudy->user));
+        $this->assertTrue($can('announcements.{tenantId}', $this->ahmad->user, $this->announcement->tenant_id));
+        $this->assertTrue($can('announcements.{tenantId}', $this->rudy->user, $this->announcement->tenant_id));
 
         // Lonceng milik sendiri saja.
         $this->assertTrue($can('App.Models.User.{id}', $this->ahmad->user, $this->ahmad->user_id));

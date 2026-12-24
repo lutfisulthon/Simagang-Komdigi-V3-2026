@@ -10,7 +10,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
  * Payload sengaja sekecil mungkin (id saja): klien memuat data lewat endpoint biasa sebagai dirinya sendiri,
  * sehingga hak akses dan flag `can` per pengguna tetap dihitung server.
  *  - workspace.{id}   message.changed { channel_id } | task.changed { id } | task.deleted { id }
- *  - announcements    message.changed { channel_id }
+ *  - announcements.{tenant}  message.changed { channel_id }
  *  - App.Models.User.{id}  notifikasi (nama event Echo `.notification()`), memuat ulang lonceng
  * Dikirim lewat WorkspaceBroadcast::send, yang menelan galat bila server Reverb mati.
  */

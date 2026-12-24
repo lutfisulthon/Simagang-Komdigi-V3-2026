@@ -24,7 +24,7 @@
     $isIndustri = $a['jenis'] === 'industri';
     $fmt = fn ($iso) => $iso ? \Illuminate\Support\Carbon::parse($iso)->locale('id')->translatedFormat('j F Y, H:i') : '-';
     $menus = $isIndustri
-        ? ['fa-briefcase' => 'Lowongan Magang', 'fa-file-lines' => 'Pengajuan Magang', 'fa-user-graduate' => 'Peserta Magang', 'fa-calendar-check' => 'Absensi', 'fa-book-open' => 'Logbook', 'fa-award' => 'Mikro Skill', 'fa-file-signature' => 'Laporan Akhir']
+        ? ['fa-briefcase' => 'Lowongan Magang', 'fa-file-lines' => 'Pengajuan Magang', 'fa-user-graduate' => 'Peserta Magang', 'fa-people-group' => 'Tim & Mentor', 'fa-comments' => 'Sharing Session', 'fa-newspaper' => 'Aktivitas', 'fa-calendar-check' => 'Absensi', 'fa-book-open' => 'Logbook', 'fa-award' => 'Mikro Skill', 'fa-file-signature' => 'Laporan Akhir']
         : ['fa-briefcase' => 'Lowongan Magang', 'fa-paper-plane' => 'Pengajuan Magang', 'fa-user-graduate' => 'Peserta Magang', 'fa-calendar-check' => 'Absensi', 'fa-book-open' => 'Logbook', 'fa-award' => 'Mikro Skill', 'fa-certificate' => 'Nilai'];
     $canSubmit = in_array($s, ['draf', 'ditolak'], true);
     $ready = $pct >= 100;
@@ -105,7 +105,7 @@
                                 <span class="apv-state__ico"><i class="fas fa-circle-check"></i></span>
                                 <div>
                                     <h3>Akun mitra aktif</h3>
-                                    <p>Disetujui oleh <b>{{ $a['reviewer'] ?? 'Admin' }}</b> pada {{ $fmt($a['reviewed_at'] ?? null) }}. Semua menu sudah bisa dipakai.</p>
+                                    <p>@if ($a['reviewed_at'])Disetujui oleh <b>{{ $a['reviewer'] ?? 'Admin' }}</b> pada {{ $fmt($a['reviewed_at'] ?? null) }}. @endif Semua menu sudah bisa dipakai.</p>
                                 </div>
                             </div>
                             <div class="apv-actions">
@@ -205,19 +205,6 @@
                             </ol>
                         </div>
                     </div>
-
-                    {{-- Hanya ada di preview lokal: pindah status tanpa menunggu admin --}}
-                    @if (Route::has('mitra.verifikasi.simulasi'))
-                        <div class="apv-sim">
-                            <p><b>Simulasi (lokal)</b> · ubah status akun ini untuk menguji tampilan.</p>
-                            <form method="POST" action="{{ route('mitra.verifikasi.simulasi') }}">
-                                @csrf
-                                @foreach (['draf' => 'Draf', 'menunggu' => 'Menunggu', 'ditolak' => 'Ditolak', 'disetujui' => 'Disetujui', 'asli' => 'Data asli'] as $k => $v)
-                                    <button type="submit" name="status" value="{{ $k }}" class="{{ $k === $s ? 'is-on' : '' }}">{{ $v }}</button>
-                                @endforeach
-                            </form>
-                        </div>
-                    @endif
                 </div>
             </div>
         </div>

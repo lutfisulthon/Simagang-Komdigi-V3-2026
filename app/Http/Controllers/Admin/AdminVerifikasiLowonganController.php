@@ -28,7 +28,7 @@ class AdminVerifikasiLowonganController extends Controller
 
         $query = Lowongan::with('industri')
             ->whereHas('industri', function ($q) {
-                $q->where('nama_industri', '!=', 'BBLSDM Komdigi Makassar');
+                $q->whereKeyNot(\App\Models\Tenant::industriPusat()?->id ?? 0);
             })
             ->orderByRaw("
                 CASE
@@ -74,7 +74,7 @@ class AdminVerifikasiLowonganController extends Controller
         // data statistik
         $lowonganIndustri = Lowongan::with('industri')
             ->whereHas('industri', function ($q) {
-                $q->where('nama_industri', '!=', 'BBLSDM Komdigi Makassar');
+                $q->whereKeyNot(\App\Models\Tenant::industriPusat()?->id ?? 0);
             })
             ->get();
 

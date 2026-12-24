@@ -37,7 +37,7 @@ Preview dan pengelolaan konten aktivitas Simagang
 
 <!-- EDIT -->
 
-<a href="{{ route('admin.aktivitas.edit',$post) }}"
+<a href="{{ route($rute . '.edit',$post) }}"
 class="inline-flex items-center gap-3 px-6 py-3.5 rounded-2xl
 bg-gradient-to-r from-blue-600 to-blue-500
 text-white font-bold
@@ -96,7 +96,7 @@ Preview Website
 
 <!-- DELETE -->
 
-<form action="{{ route('admin.aktivitas.destroy',$post) }}"
+<form action="{{ route($rute . '.destroy',$post) }}"
 method="POST"
 onsubmit="return confirm('Yakin ingin menghapus aktivitas ini?')">
 
@@ -139,7 +139,7 @@ Hapus
 
 <!-- BACK -->
 
-<a href="{{ route('admin.aktivitas.index') }}"
+<a href="{{ route($rute . '.index') }}"
 
 class="inline-flex items-center gap-3 px-6 py-3.5 rounded-2xl
 
@@ -632,7 +632,7 @@ Isi Konten
 <div class="prose max-w-none text-gray-700">
 
 
-{!! $post->content !!}
+{!! nl2br(e($post->content)) !!}
 
 
 </div>

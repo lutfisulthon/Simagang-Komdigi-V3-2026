@@ -18,7 +18,7 @@ class AdminLogbookController extends Controller
 
     private function adminInternIds(): \Illuminate\Support\Collection
     {
-        $komdigi = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->first();
+        $komdigi = \App\Models\Tenant::industriPusat();
 
         return Intern::where(function ($q) use ($komdigi) {
             $q->whereNull('pengajuan_detail_id')

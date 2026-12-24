@@ -29,7 +29,7 @@ class AdminInternController extends Controller
     public function index(Request $request)
     {
         // Ambil ID industri BBLSDM Komdigi Makassar (milik admin)
-        $komdigi = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->first();
+        $komdigi = \App\Models\Tenant::industriPusat();
 
         $baseQuery = Intern::with(['user', 'mentor', 'teamRelation'])
             ->where(function ($q) use ($komdigi) {
@@ -152,7 +152,7 @@ class AdminInternController extends Controller
             return response()->json(['active' => [], 'alumni' => []]);
         }
 
-        $komdigi = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->first();
+        $komdigi = \App\Models\Tenant::industriPusat();
 
         $base = Intern::where(function ($query) use ($komdigi) {
                 $query->whereNull('pengajuan_detail_id')
@@ -177,10 +177,7 @@ class AdminInternController extends Controller
 
     public function create()
     {
-        $komdigi = Industri::where(
-            'nama_industri',
-            'BBLSDM Komdigi Makassar'
-        )->first();
+        $komdigi = \App\Models\Tenant::industriPusat();
 
         $calonMagang = PengajuanDetail::with([
                 'pengajuan.institusi',

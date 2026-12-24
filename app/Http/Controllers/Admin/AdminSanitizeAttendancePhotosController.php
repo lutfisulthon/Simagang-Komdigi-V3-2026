@@ -22,7 +22,7 @@ class AdminSanitizeAttendancePhotosController extends Controller
             return back()->with('error', 'Tabel system_settings belum tersedia. Jalankan php artisan migrate terlebih dahulu.');
         }
 
-        $now = TimeService::nowWita();
+        $now = TimeService::now();
         $status = self::status();
         $nextAllowedAt = $status['next_allowed_at'];
 
@@ -69,7 +69,7 @@ class AdminSanitizeAttendancePhotosController extends Controller
 
     public static function status(): array
     {
-        $now = TimeService::nowWita();
+        $now = TimeService::now();
 
         $cutoffDate = $now->copy()
             ->subMonthsNoOverflow(self::SANITIZE_INTERVAL_MONTHS)

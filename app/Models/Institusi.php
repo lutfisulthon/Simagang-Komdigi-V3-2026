@@ -7,7 +7,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class Institusi extends Model
 {
-    use HasFactory;
+    use HasFactory, \App\Models\Concerns\PerluVerifikasi;
+
+    /** Kolom wajib sebelum mengajukan verifikasi, beserta label tampilannya. */
+    public const PROFILE_FIELDS = [
+        'nama_institusi' => 'Nama institusi',
+        'jenis_institusi' => 'Jenis institusi',
+        'nomor_identitas' => 'NPSN / Kode PT',
+        'no_hp' => 'Nomor telepon',
+    ];
+
+    /** @return array{percent:int, missing:array<int,string>} */
+    public function profileCompletion(): array
+    {
+        return $this->hitungKelengkapan(self::PROFILE_FIELDS);
+    }
 
     protected $table = 'institusis';
 

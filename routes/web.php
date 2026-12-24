@@ -215,7 +215,7 @@ Route::get('/sharing-session/{sharingSession}', function (\App\Models\SharingSes
         'weekStart',
         'weekEnd'
     ));
-})->name('public.sharing-session.show');
+})->middleware('tanpa-penyaring-tenant')->name('public.sharing-session.show');
 
 Route::get('/aktivitas', function (\Illuminate\Http\Request $request) {
     $type = $request->query('type', 'artikel');
@@ -232,7 +232,7 @@ Route::get('/aktivitas', function (\Illuminate\Http\Request $request) {
         ->withQueryString();
 
     return view('activity-post-list', compact('posts', 'type'));
-})->name('public.activity.index');
+})->middleware('tanpa-penyaring-tenant')->name('public.activity.index');
 
 Route::get('/aktivitas/{activityPost:slug}', function (ActivityPost $activityPost) {
     abort_if(!$activityPost->is_published, 404);
@@ -249,7 +249,7 @@ Route::get('/aktivitas/{activityPost:slug}', function (ActivityPost $activityPos
         'activityPost',
         'relatedPosts'
     ));
-})->name('public.activity.show');
+})->middleware('tanpa-penyaring-tenant')->name('public.activity.show');
 
 Route::get('/daftar-lowongan', function () {
 
@@ -340,8 +340,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 // Daftar Institusi
 // Route::get('/institusi/dashboard', [InstitusiDashboardController::class, 'index'])->name('institusi.dashboard');
-Route::middleware(['auth', 'institusi'])->prefix('institusi')->name('institusi.')->group(function () {
-    Route::get('/dashboard', [InstitusiDashboardController::class, 'index'])->name('dashboard');
+// Menu mitra terkunci (mitra.approved) sampai akun disetujui admin, kecuali dashboard dan profil.
+Route::middleware(['auth', 'institusi', 'mitra.approved'])->prefix('institusi')->name('institusi.')->group(function () {
+    Route::get('/dashboard', [InstitusiDashboardController::class, 'index'])->name('dashboard')->withoutMiddleware('mitra.approved');
     Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
     Route::get(
         '/pengajuan/create/{lowongan}',
@@ -355,9 +356,9 @@ Route::middleware(['auth', 'institusi'])->prefix('institusi')->name('institusi.'
     // surat balasan untuk institusi
     Route::get('/surat-balasan/{pengajuan}', [PengajuanController::class, 'generateSuratBalasan'])->name('pengajuan.surat-balasan');
     // Profile routes for institusi
-    Route::get('/profile', [InstitusiProfileController::class, 'show'])->name('profile.show');
-    Route::get('/profile/edit', [InstitusiProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [InstitusiProfileController::class, 'update'])->name('profile.update');
+    Route::get('/profile', [InstitusiProfileController::class, 'show'])->name('profile.show')->withoutMiddleware('mitra.approved');
+    Route::get('/profile/edit', [InstitusiProfileController::class, 'edit'])->name('profile.edit')->withoutMiddleware('mitra.approved');
+    Route::put('/profile', [InstitusiProfileController::class, 'update'])->name('profile.update')->withoutMiddleware('mitra.approved');
     // Attendance monitoring for institusi
     Route::get('/attendance', [InstitusiAttendanceController::class, 'index'])->name('attendance.index');
     Route::get('/attendance/detail/{intern}', [InstitusiAttendanceController::class, 'show'])
@@ -398,11 +399,17 @@ Route::post('/register-industri', [DaftarAkunController::class, 'store'])
     ->middleware('throttle:5,10')
     ->name('industri.store');
 
+// Status verifikasi akun mitra (industri dan kampus/sekolah)
+Route::middleware(['auth', 'role:industri|institusi'])->prefix('mitra/verifikasi')->name('mitra.verifikasi.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Mitra\VerifikasiController::class, 'show'])->name('show');
+    Route::post('/ajukan', [\App\Http\Controllers\Mitra\VerifikasiController::class, 'submit'])->name('submit');
+});
+
 // Routes Role Industri
-Route::middleware(['auth', 'industri'])->prefix('industri')->name('industri.')->group(function () {
-    Route::get('/dashboard', [IndustriDashboardController::class, 'index'])->name('dashboard');     
-    Route::get('/profile/create', [IndustriProfileController::class, 'create'])->name('profile.create');  
-    Route::post('/profile', [IndustriProfileController::class, 'store'])->name('profile.store');  
+Route::middleware(['auth', 'industri', 'mitra.approved'])->prefix('industri')->name('industri.')->group(function () {
+    Route::get('/dashboard', [IndustriDashboardController::class, 'index'])->name('dashboard')->withoutMiddleware('mitra.approved');
+    Route::get('/profile/create', [IndustriProfileController::class, 'create'])->name('profile.create')->withoutMiddleware('mitra.approved');
+    Route::post('/profile', [IndustriProfileController::class, 'store'])->name('profile.store')->withoutMiddleware('mitra.approved');
     
     // Lowongan Routes
     Route::get('/lowongan', [IndustriLowonganController::class, 'index'])->name('lowongan.index');
@@ -425,6 +432,13 @@ Route::middleware(['auth', 'industri'])->prefix('industri')->name('industri.')->
     // Tim/Bagian kantor
     Route::resource('team', \App\Http\Controllers\Industri\IndustriTeamController::class)->except(['show']);
     Route::resource('mentor', \App\Http\Controllers\Industri\IndustriMentorController::class)->except(['show']);
+    Route::resource('aktivitas', \App\Http\Controllers\Industri\IndustriAktivitasController::class)->parameters(['aktivitas' => 'aktivita']);
+    Route::controller(\App\Http\Controllers\Industri\IndustriSertifikatController::class)->prefix('sertifikat')->name('sertifikat.')->group(function () {
+        Route::get('/', 'edit')->name('edit');
+        Route::put('/', 'update')->name('update');
+        Route::get('/pratinjau', 'pratinjau')->name('pratinjau');
+        Route::get('/panduan', 'panduan')->name('panduan');
+    });
     Route::resource('sharing-session', \App\Http\Controllers\Industri\IndustriSharingSessionController::class)->except(['show']);
     Route::get('/monitoring', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'index'])->name('monitoring.index');
     Route::get('/monitoring/search-suggest', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'searchSuggest'])->name('monitoring.search-suggest');
@@ -610,6 +624,15 @@ Route::middleware(['auth', 'admin', 'tenant-pusat'])->prefix('admin')->name('adm
         Route::put('/mitra/{jenis}/{id}', [AdminMitraController::class, 'update'])->name('mitra.update');
         Route::delete('/mitra/{jenis}/{id}', [AdminMitraController::class, 'destroy'])->name('mitra.destroy');
 
+        // Verifikasi akun mitra; {key} berbentuk industri-12 atau institusi-5
+        Route::controller(\App\Http\Controllers\Admin\AdminVerifikasiMitraController::class)
+            ->prefix('verifikasi-mitra')->name('verifikasi-mitra.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{key}', 'show')->name('show');
+                Route::post('/{key}/setujui', 'approve')->name('approve');
+                Route::post('/{key}/tolak', 'reject')->name('reject');
+            });
+
         Route::get('monitoring/industri', [AdminMonitoringIndustriController::class, 'index'])->name('monitoring.industri.index');
         Route::get('monitoring/industri/{industri}', [AdminMonitoringIndustriController::class, 'show'])->name('monitoring.industri.show');
 
@@ -746,9 +769,3 @@ Route::post('/chatbot', [\App\Http\Controllers\ChatbotController::class, 'ask'])
 
 require __DIR__.'/workspace.php';
 require __DIR__.'/public-chat.php';
-
-// PREVIEW LOKAL (frontend saja): alur approval mitra dengan data contoh. Tidak dimuat di produksi.
-// Kontrak untuk backend: docs/approval-mitra/kontrak-frontend.md
-if (app()->environment('local') && is_file(__DIR__.'/approval-preview.php')) {
-    require __DIR__.'/approval-preview.php';
-}

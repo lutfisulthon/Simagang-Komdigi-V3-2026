@@ -14,7 +14,7 @@ class AttendanceController extends Controller
     public function index(Request $request)
     {
         $mentor  = Auth::user()->mentor;
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $todayWita = $nowWita->toDateString();
 
         $query = Attendance::query()

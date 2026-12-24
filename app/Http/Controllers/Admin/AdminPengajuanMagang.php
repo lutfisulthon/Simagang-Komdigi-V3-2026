@@ -31,7 +31,7 @@ class AdminPengajuanMagang extends Controller
 
         if ($industri) {
             $baseQuery->whereHas('lowongan.industri', function ($query) {
-                $query->where('nama_industri', 'BBLSDM Komdigi Makassar');
+                $query->whereKey(\App\Models\Tenant::industriPusat()?->id ?? 0);
             });
         }
 

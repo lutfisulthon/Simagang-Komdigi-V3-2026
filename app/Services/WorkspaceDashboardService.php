@@ -52,12 +52,12 @@ class WorkspaceDashboardService
                 ->where('workspace_members.role', 'mentor')
                 ->whereNull('workspace_members.left_at')));
 
-        $review = $scoped()->where('status', TaskStatus::Review->value)->with('assignees:id,name')->orderBy('updated_at')->get();
+        $review = $scoped()->where('status', TaskStatus::Review->value)->with(['assignees:id,user_id', 'assignees.user:id,name'])->orderBy('updated_at')->get();
 
         $overdue = $scoped()
             ->where('status', '!=', TaskStatus::Done->value)
             ->where('due_at', '<', now())
-            ->with('assignees:id,name')
+            ->with(['assignees:id,user_id', 'assignees.user:id,name'])
             ->get();
 
         $overdueByIntern = $overdue

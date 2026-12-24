@@ -30,8 +30,11 @@ class NotificationPreferences
         ['type' => 'mentioned', 'group' => 'Percakapan', 'label' => 'Disebut (mention)', 'description' => 'Saat seseorang menyebut Anda di chat atau komentar.', 'roles' => ['intern', 'mentor', 'admin']],
         ['type' => 'chat_unread', 'group' => 'Percakapan', 'label' => 'Chat belum dibaca', 'description' => 'Email ringkasan bila ada 5 pesan atau lebih belum dibaca, atau pesan belum dibaca selama 5 jam.', 'roles' => ['intern', 'mentor', 'admin']],
         ['type' => 'announcement', 'group' => 'Pengumuman', 'label' => 'Pengumuman baru', 'description' => 'Saat ada pengumuman di #pengumuman.', 'roles' => ['intern', 'mentor', 'admin']],
-        ['type' => 'intern_joined', 'group' => 'Anak bimbingan', 'label' => 'Intern baru bergabung', 'description' => 'Saat anak bimbingan baru masuk tim.', 'roles' => ['mentor', 'admin']],
-        ['type' => 'intern_without_mentor', 'group' => 'Anak bimbingan', 'label' => 'Intern tanpa mentor', 'description' => 'Saat ada intern aktif yang belum punya mentor.', 'roles' => ['admin']],
+        ['type' => 'intern_joined', 'group' => 'Anak bimbingan', 'label' => 'Intern baru bergabung', 'description' => 'Saat anak bimbingan baru masuk tim.', 'roles' => ['mentor', 'admin', 'industri']],
+        ['type' => 'intern_without_mentor', 'group' => 'Anak bimbingan', 'label' => 'Intern tanpa mentor', 'description' => 'Saat ada intern aktif yang belum punya mentor.', 'roles' => ['admin', 'industri']],
+        ['type' => 'mitra_submitted', 'group' => 'Mitra', 'label' => 'Pengajuan verifikasi mitra', 'description' => 'Saat industri atau kampus/sekolah mengajukan verifikasi akun.', 'roles' => ['admin']],
+        ['type' => 'mitra_approved', 'group' => 'Mitra', 'label' => 'Akun disetujui', 'description' => 'Saat admin menyetujui akun Anda.', 'roles' => ['industri', 'institusi']],
+        ['type' => 'mitra_rejected', 'group' => 'Mitra', 'label' => 'Pengajuan ditolak', 'description' => 'Saat admin menolak pengajuan verifikasi akun Anda.', 'roles' => ['industri', 'institusi']],
     ];
 
     /** Jenis yang juga dikirim lewat email (selain in-app); lainnya hanya in-app. */
@@ -50,6 +53,8 @@ class NotificationPreferences
             $user->isSuperAdmin() || $user->isAdminFull() => 'admin',
             $user->isMentor() => 'mentor',
             $user->isIntern() => 'intern',
+            $user->isIndustri() => 'industri',
+            $user->isInstitusi() => 'institusi',
             default => 'admin',
         };
     }

@@ -104,7 +104,7 @@
 
                                 <div class="text-sm text-gray-400 mt-1">
                                     <i class="fas fa-clock mr-2"></i>
-                                    {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }} WITA
+                                    {{ $session->start_time ? \Carbon\Carbon::parse($session->start_time)->format('H:i') : '-' }} {{ $session->label_zona_waktu }}
                                 </div>
                             </td>
 

@@ -1,6 +1,6 @@
 # Kontrak frontend: approval akun mitra
 
-Versi 1.0, 22 Desember 2026. Frontend sudah selesai dan bisa dicoba dengan data contoh di lokal. Dokumen ini menjelaskan data yang perlu dikirim backend supaya tampilan yang sama berjalan dengan data asli.
+Versi 1.1, 24 Desember 2026. Frontend dan backend sudah selesai; preview data contoh sudah dihapus. Dokumen ini menjelaskan data yang dikirim backend ke tampilan.
 
 ## 1. Ringkasan alur
 
@@ -70,7 +70,7 @@ Kalau variabel ini tidak dikirim, semua tampilan berperilaku seperti sebelum fit
 | `q` | Cari nama mitra, nama penanggung jawab, atau email |
 
 View `admin.verifikasi-mitra.index` menerima:
-- `$rows`: paginator 10 per halaman (dipakai `<x-pager>`). Isi tiap baris sama seperti §2, ditambah `key` (id unik untuk URL) dan `is_live` (selalu `false` di backend asli, hanya untuk label "AKUN UJI" di preview).
+- `$rows`: paginator 10 per halaman (dipakai `<x-pager>`). Isi tiap baris sama seperti §2, ditambah `key` (id unik untuk URL, mis. `industri-12`) dan `profil`.
 - `$counts`: `['menunggu' => n, 'disetujui' => n, 'ditolak' => n, 'semua' => n]`.
 - `$status`, `$jenis`, `$q`: filter yang sedang aktif.
 
@@ -101,28 +101,20 @@ Pakai notifikasi database Laravel yang sudah dipakai lonceng (`/notifications`).
 | `mitra_approved` | Akun mitra | Akun mitra Anda disetujui | `mitra.verifikasi.show` |
 | `mitra_rejected` | Akun mitra | Pengajuan akun mitra ditolak | `mitra.verifikasi.show` |
 
-Saat ini lonceng hanya tampil untuk super admin, admin full, mentor, dan intern. Di preview, lonceng juga tampil untuk mitra dan admin lain lewat `$wsBellOnly` di `layouts/app.blade.php`. Untuk produksi, ubah syarat itu supaya lonceng tampil bagi semua role yang login. Email ke mitra opsional.
+Lonceng tampil untuk semua role yang login (`$wsBellOnly` di `layouts/app.blade.php`). Notifikasi ini hanya di aplikasi, tanpa email.
 
-## 5. Yang perlu dikerjakan backend
+## 5. Backend
 
-1. **Status institusi:** tambah kolom `status` di tabel `institusis` (industri sudah punya: `pending`, `disetujui`, `ditolak`). Tambah juga `submitted_at`, `reviewed_at`, `reviewed_by`, dan `rejection_reason` di kedua tabel, atau satu tabel riwayat `mitra_verifications` untuk `history`.
-2. **Data lama:** semua mitra yang sudah ada dianggap `disetujui` lewat migrasi data. Saat ini banyak industri berstatus `pending` hanya karena itu nilai bawaan kolomnya.
-3. **Kunci akses:** buat middleware, misalnya `mitra.approved`, di grup route industri dan institusi, kecuali dashboard, profil, dan halaman status. Kalau belum disetujui, redirect ke `mitra.verifikasi.show` dengan flash `info`. Frontend sudah mengunci menu sidebar, tombol "Buat Lowongan", dan kartu statistik; tautan lain di dashboard tetap butuh middleware ini.
-4. **Mitra yang ditambah admin** (menu Mitra) langsung `disetujui`. Ini sudah berjalan untuk industri.
-5. **Pendaftaran mandiri** (`/register-industri`, `/institusi/create`) membuat akun berstatus `draf`.
-
-## 6. Preview lokal (hapus setelah backend siap)
-
-| File | Fungsi |
+| Bagian | Lokasi |
 |---|---|
-| `routes/approval-preview.php` | Route, data contoh (cache file), view composer; hanya dimuat bila `APP_ENV=local` |
-| `public/js/approval/preview-notif.js` | Menggabungkan notifikasi contoh ke lonceng |
-| akhir `routes/web.php` | `require` file preview |
+| Aturan status, antrean, bentuk data §2 dan §3 | `app/Services/MitraVerifikasiService.php` |
+| Kolom status dan relasi riwayat | `app/Models/Concerns/PerluVerifikasi.php`, tabel `mitra_verifications` |
+| Kunci akses `mitra.approved` | `app/Http/Middleware/EnsureMitraDisetujui.php` |
+| Halaman mitra dan admin | `Mitra/VerifikasiController`, `Admin/AdminVerifikasiMitraController` |
+| Pengiriman `$mitraApproval` dan `$mitraPendingCount` | view composer di `AppServiceProvider` |
+| Tes | `tests/Feature/MitraApprovalTest.php` |
 
-Cara mencoba:
-1. Login `mitra.bank@simagang.com`, buka **Status Verifikasi**. Panel "Simulasi (lokal)" mengubah status tanpa menunggu admin. "Data asli" kembali ke status di database.
-2. Ajukan verifikasi, lalu login admin (`superadmin@simagang.com` atau `admin@simagang.com`) dan buka **Verifikasi Mitra**.
-3. Setujui atau tolak, lalu kembali ke akun mitra. Notifikasi muncul di lonceng dan status berubah.
-4. Tombol "Reset data contoh" di halaman admin mengembalikan semua data contoh ke awal.
-
-Data preview tidak mengubah tabel apa pun. Keputusan admin hanya tersimpan di cache file `approval-preview:v1`.
+- Status `menunggu` disimpan sebagai `pending` di database.
+- Mitra yang sudah ada saat migrasi dianggap `disetujui`, kecuali industri yang memang sudah `ditolak`.
+- Instansi pemerintah tidak wajib mengisi NIB.
+- Mitra yang masih `draf` tidak muncul di antrean admin.

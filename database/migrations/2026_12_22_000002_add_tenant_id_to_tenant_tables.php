@@ -78,7 +78,8 @@ return new class extends Migration
 
         // 3. Isi data lama dengan tenant BBLSDM.
         $globalUserIds = DB::table('users')
-            ->whereIn('role', self::GLOBAL_ROLES)
+            // Kolom users.role sudah dihapus di database live; role dibaca dari Spatie.
+            ->when(Schema::hasColumn('users', 'role'), fn ($q) => $q->whereIn('role', self::GLOBAL_ROLES))
             ->orWhereIn('id', function ($q) {
                 $q->select('model_has_roles.model_id')
                     ->from('model_has_roles')

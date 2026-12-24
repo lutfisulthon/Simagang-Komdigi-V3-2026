@@ -30,11 +30,11 @@ class WorkspaceBroadcast
         });
     }
 
-    /** Pesan di channel berubah: channel workspace → `workspace.{id}`, channel global (#pengumuman) → `announcements`. */
+    /** Pesan di channel berubah: channel workspace → `workspace.{id}`, #pengumuman kantor → `announcements.{tenant}`. */
     public static function messageChanged(Channel $channel): void
     {
         self::send(
-            $channel->workspace_id ? 'workspace.' . $channel->workspace_id : 'announcements',
+            $channel->workspace_id ? 'workspace.' . $channel->workspace_id : 'announcements.' . $channel->tenant_id,
             'message.changed',
             ['channel_id' => $channel->id],
         );

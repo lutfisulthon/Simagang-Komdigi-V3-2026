@@ -24,9 +24,9 @@ Broadcast::channel('workspace.{workspaceId}', function ($user, $workspaceId) {
     return $workspace !== null && $user->can('view', $workspace);
 });
 
-// #pengumuman dan channel global lain (tanpa workspace): aturan sama dengan ChannelPolicy@view.
-Broadcast::channel('announcements', function ($user) {
-    $channel = \App\Models\Channel::whereNull('workspace_id')->first();
+// #pengumuman tiap kantor (tanpa workspace): aturan sama dengan ChannelPolicy@view.
+Broadcast::channel('announcements.{tenantId}', function ($user, $tenantId) {
+    $channel = \App\Models\Channel::whereNull('workspace_id')->where('tenant_id', $tenantId)->first();
 
     return $channel !== null && $user->can('view', $channel);
 });

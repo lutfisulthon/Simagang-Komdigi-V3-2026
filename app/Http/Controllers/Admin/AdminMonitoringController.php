@@ -41,7 +41,7 @@ class AdminMonitoringController extends Controller
     public function index(Request $request)
     {
         // ── Ambil industri BBLSDM Komdigi (milik admin) ──────────────────
-        $komdigi = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->first();
+        $komdigi = \App\Models\Tenant::industriPusat();
 
         // ── Parse bulan ──────────────────────────────────────────────────
         $rawMonth = $request->input('month', Carbon::now()->format('Y-m-01'));
@@ -421,7 +421,7 @@ class AdminMonitoringController extends Controller
             return response()->json(['active' => [], 'alumni' => []]);
         }
 
-        $komdigi = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->first();
+        $komdigi = \App\Models\Tenant::industriPusat();
         $base = $this->adminInternScope(Intern::query(), $komdigi)->whereHas('user', fn ($u) => $u->where('name', 'like', '%' . $q . '%'));
 
         $map = fn ($rows) => $rows->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'institution' => $i->institution])->values();

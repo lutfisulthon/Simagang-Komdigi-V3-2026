@@ -27,7 +27,7 @@ class AttendanceController extends Controller
         $user = $request->user();
         $intern = $this->currentIntern($request);
 
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $todayWita = $nowWita->toDateString();
 
         // Otomatis checkout untuk hari-hari sebelumnya yang terlewat
@@ -38,7 +38,7 @@ class AttendanceController extends Controller
             ->get();
 
         foreach ($incompleteAttendances as $attendance) {
-            $checkoutTime = Carbon::parse($attendance->date->format('Y-m-d') . ' 23:59:59', 'Asia/Makassar');
+            $checkoutTime = Carbon::parse($attendance->date->format('Y-m-d') . ' 23:59:59', TimeService::zona());
             $attendance->update([
                 'check_out' => $checkoutTime
             ]);
@@ -90,7 +90,7 @@ class AttendanceController extends Controller
     public function checkIn(Request $request)
     {
         $intern = $this->currentIntern($request);
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $todayWita = $nowWita->toDateString();
 
         if (HolidayService::isWeekend($nowWita) || HolidayService::isNationalHoliday($nowWita)) {
@@ -195,7 +195,7 @@ class AttendanceController extends Controller
 
     public function checkOut(Request $request)
     {
-        $nowWita = TimeService::nowWita();
+        $nowWita = TimeService::now();
         $intern = $this->currentIntern($request);
 
         $validated = $request->validate([

@@ -147,7 +147,7 @@ class IndustriProfileController extends Controller
                 'nib' => $validated['nib'] ?? null,
 
                 // default status
-                'status' => $industri->status ?? 'pending',
+                'status' => $industri->status ?? 'draf',
             ]
         );
 
