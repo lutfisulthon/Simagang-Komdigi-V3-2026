@@ -231,6 +231,49 @@ class IsolasiKantorTest extends TestCase
             fn ($e) => $e->broadcastOn()->name === 'private-public-chat.' . $this->jayapura->id);
     }
 
+    public function test_industri_memoderasi_chat_publik_kantornya_saja(): void
+    {
+        $pesan = fn (User $u, string $teks) => \App\Models\PublicChatMessage::create(['user_id' => $u->id, 'text' => $teks]);
+        $papua = $pesan($this->internJ->user, 'Halo Papua');
+        $pusat = $pesan($this->ahmad->user, 'Halo Makassar');
+        $intern = $this->internJ->user;
+        $url = '/industri/chat-publik';
+
+        $this->actingAs($this->pengelola)->get('/industri/dashboard')->assertSee($url, false);
+        $this->get($url)->assertOk()->assertSee('Halo Papua')->assertDontSee('Halo Makassar');
+        $this->get("{$url}?kantor=" . Tenant::pusat()->id)->assertDontSee('Halo Makassar');
+
+        $this->post("{$url}/messages/{$papua->id}/hide")->assertRedirect();
+        $this->assertNotNull($papua->fresh()->hidden_at);
+        $this->post("{$url}/messages/{$papua->id}/restore")->assertRedirect();
+        $this->assertNull($papua->fresh()->hidden_at);
+        $this->post("{$url}/users/{$intern->id}/mute", ['days' => 7])->assertRedirect();
+        $this->assertTrue(\App\Models\PublicChatMember::for($intern)->isMuted());
+        $this->get($url)->assertSee('Cabut bungkam');
+        $this->post("{$url}/users/{$intern->id}/unmute")->assertRedirect();
+        $this->assertFalse(\App\Models\PublicChatMember::for($intern)->isMuted());
+
+        // Kantor lain tidak tersentuh, dan tidak dapat mengirim pesan.
+        foreach (['hide', 'restore', 'unpin'] as $aksi) {
+            $this->post("{$url}/messages/{$pusat->id}/{$aksi}")->assertNotFound();
+        }
+        $this->post("{$url}/users/{$this->ahmad->user_id}/mute", ['days' => 7])->assertNotFound();
+        $this->post("{$url}/users/{$this->ahmad->user_id}/unmute")->assertNotFound();
+        $this->postJson('/public-chat/messages', ['text' => 'halo'])->assertForbidden();
+
+        // Tindakan admin tidak dapat dibatalkan.
+        $this->actingAs($this->admin)->post("/admin/chat-publik/messages/{$papua->id}/hide")->assertRedirect();
+        $this->post("/admin/chat-publik/users/{$intern->id}/mute", ['days' => 0])->assertRedirect();
+        $this->actingAs($this->pengelola)->post("{$url}/messages/{$papua->id}/restore")->assertForbidden();
+        $this->post("{$url}/users/{$intern->id}/unmute")->assertForbidden();
+        $this->post("{$url}/users/{$intern->id}/mute", ['days' => 1])->assertForbidden();
+        $this->get($url)->assertOk()->assertDontSee('Cabut bungkam')->assertDontSee("messages/{$papua->id}/restore", false);
+
+        foreach ([$intern, $this->mentorJ->user] as $u) {
+            $this->assertNotSame(200, $this->actingAs($u)->get($url)->status());
+        }
+    }
+
     public function test_channel_realtime_chat_publik_hanya_untuk_kantornya(): void
     {
         config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.key' => 'k',

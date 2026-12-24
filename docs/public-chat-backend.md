@@ -13,7 +13,7 @@
 > | Test seluruh daftar uji di bagian 6 | `tests/Feature/PublicChatTest.php` |
 >
 > Keputusan implementasi:
-> - **Satu ruang per kantor.** Pesan, pengumuman (maks. 3 per kantor), jumlah online, dan belum dibaca hanya dari kantor user (`users.tenant_id`; akun tanpa kantor memakai ruang BBLSDM). Pesan kantor lain → `404`. Moderasi admin tetap melihat semua kantor, saring dengan `?kantor=<id>`.
+> - **Satu ruang per kantor.** Pesan, pengumuman (maks. 3 per kantor), jumlah online, dan belum dibaca hanya dari kantor user (`users.tenant_id`; akun tanpa kantor memakai ruang BBLSDM). Pesan kantor lain → `404`. Moderasi admin tetap melihat semua kantor, saring dengan `?kantor=<id>`. Akun industri membaca dan memoderasi ruang kantornya sendiri di `/industri/chat-publik` (tidak dapat mengirim pesan, dan tidak dapat membatalkan tindakan admin).
 > - `GET` selalu mengirim `unread` (penanda dibaca disimpan per user di server). Frontend menambahkan `viewing=1` saat halaman chat sedang dibaca, dan membuka `/chat-publik` juga menandai semua pesan sebagai dibaca.
 > - "User nonaktif" = profil peserta/mentor/institusi/industri dengan `is_active = false`: ditolak `403` untuk membaca dan menulis, dan skrip chat tidak dimuat. User yang dibungkam admin tetap bisa membaca tetapi `POST` ditolak `403` beserta pesannya.
 > - Tautan hanya boleh dari admin dan mentor (`links_allowed_roles`); peran lain ditolak `422`.

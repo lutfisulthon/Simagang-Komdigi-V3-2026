@@ -82,6 +82,7 @@ return [
     'industri.certificates.*' => ['amber', 'Monitoring', null],
     'industri.aktivitas.*' => ['rose', 'Pengelolaan', null],
     'industri.hari-libur.*' => ['amber', 'Pengelolaan', null],
+    'industri.public-chat.*' => ['teal', 'Pengelolaan', null],
     'industri.sertifikat.*' => ['amber', 'Pengelolaan', null],
     'industri.profile.*' => ['violet', 'Akun', null],
     'industri.*' => ['blue', 'Industri', null],

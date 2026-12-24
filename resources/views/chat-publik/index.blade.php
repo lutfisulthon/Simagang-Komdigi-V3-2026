@@ -31,7 +31,7 @@
 
                 <div id="pc-rules" class="pc-rules" role="note">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 2 4 5v6c0 5 3.400 9.300 8 11 4.600-1.700 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-                    <span>Obrolan ini terlihat oleh semua mentor dan peserta magang di kantor ini, serta admin. Jangan bagikan kata sandi atau data pribadi.</span>
+                    <span>Obrolan ini terlihat oleh semua mentor dan peserta magang di kantor ini, serta pengelola kantor dan admin. Jangan bagikan kata sandi atau data pribadi.</span>
                     <button type="button" id="pc-rules-x" aria-label="Sembunyikan aturan">×</button>
                 </div>
 

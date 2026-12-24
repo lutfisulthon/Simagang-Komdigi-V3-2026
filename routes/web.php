@@ -495,6 +495,16 @@ Route::middleware(['auth', 'industri', 'mitra.approved'])->prefix('industri')->n
         Route::get('/{certificate}/print', 'print')->name('print');
     });
 
+    // Baca dan moderasi Chat Publik kantor sendiri
+    Route::controller(\App\Http\Controllers\Industri\IndustriPublicChatController::class)->prefix('chat-publik')->name('public-chat.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/messages/{message}/hide', 'hide')->name('hide');
+        Route::post('/messages/{message}/restore', 'restore')->name('restore');
+        Route::post('/messages/{message}/unpin', 'unpin')->name('unpin');
+        Route::post('/users/{user}/mute', 'mute')->name('mute');
+        Route::post('/users/{user}/unmute', 'unmute')->name('unmute');
+    });
+
     // Report Monitoring Routes
     Route::get('/report', [IndustriReportController::class, 'index'])->name('report.index');
     Route::get('/report/{report}', [IndustriReportController::class, 'show'])->name('report.show');

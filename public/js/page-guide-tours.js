@@ -376,6 +376,9 @@
         S(FILTER, 'Cari dan saring', 'Cari nama peserta, atau saring menurut status sertifikatnya.'),
         S(TABLE, 'Daftar peserta', 'Klik "Nilai" untuk rincian nilai, atau "Sertifikat" untuk membuka PDF-nya.'),
     ]),
+    T('industri-chat', ['^/industri/chat-publik$'], 'Moderasi Chat Publik', 'Membaca dan menertibkan obrolan mentor dan peserta di kantor Anda.', [
+        S(TABLE, 'Daftar pesan', '"Sembunyikan" menghapus pesan dari ruang obrolan (bisa ditampilkan lagi). "Bungkam" membuat pengirimnya tidak dapat mengirim pesan untuk sementara. Tindakan admin BBLSDM tidak dapat diubah dari sini.'),
+    ]),
     T('industri-report', ['^/industri/report$'], 'Monitoring Laporan', 'Memantau laporan akhir peserta magang di perusahaan Anda.', [
         S(FILTER, 'Saring laporan', 'Pilih peserta atau status laporan.'),
         S(TABLE, 'Daftar laporan', 'Menampilkan berkas, tanggal unggah, status, dan nilai. Buka laporan lewat kolom Aksi untuk membaca dan memperbarui statusnya.'),
