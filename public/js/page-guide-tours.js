@@ -329,10 +329,34 @@
     //  INDUSTRI
     // =====================================================================
 
-    T('industri-dashboard', ['^/industri/dashboard$'], 'Dashboard Industri', 'Ringkasan lowongan dan pengajuan magang di perusahaan Anda.', [
-        S(btn('Lengkapi Profil'), 'Lengkapi profil', 'Bila profil industri belum lengkap, lengkapi dulu supaya lowongan dan pengajuan dapat diproses.', 'bottom'),
-        S(card('Total Lowongan'), 'Ringkasan', 'Jumlah lowongan, lowongan yang sudah diverifikasi admin, dan pengajuan yang masuk.'),
-        S(card('Buat Lowongan'), 'Pintasan', 'Buat lowongan baru, kelola lowongan, lihat data pelamar, atau ubah profil industri dari kartu-kartu ini.'),
+    // Kartu bergaya dashboard (.m-card) menurut judulnya.
+    const mcard = (t) => ({ fn: () => [...document.querySelectorAll('main .m-card')].find((c) => c.getClientRects().length && ((c.querySelector('.m-title') || {}).textContent || '').trim().startsWith(t)) || null });
+
+    T('industri-dashboard', ['^/industri/dashboard$'], 'Dashboard Industri', 'Ringkasan peserta, pengajuan, dan lowongan di perusahaan Anda. Mulai dari sini setiap hari.', [
+        S('main .page-actions', 'Aksi cepat', 'Tombol di sini menyesuaikan keadaan akun: Lengkapi Profil bila profil belum 100%, Status Verifikasi selama akun menunggu persetujuan admin, dan Buat Lowongan setelah akun disetujui.', 'bottom'),
+        S('main .grid.grid-cols-2', 'Ringkasan angka', 'Enam angka penting: peserta aktif, kehadiran hari ini, pengajuan yang menunggu keputusan, lowongan dibuka, lowongan yang diperiksa admin, dan laporan yang perlu dinilai. Klik kartunya untuk langsung membuka datanya.', 'bottom'),
+        S(mcard('Pengajuan Terbaru'), 'Pengajuan terbaru', 'Pengajuan magang yang baru masuk dari institusi. Buka untuk membaca rinciannya lalu terima atau tolak.', 'right'),
+        S('main .idash-prog', 'Kelengkapan profil', 'Persentase kelengkapan profil perusahaan. Profil yang lengkap diperlukan agar akun dapat diajukan untuk diverifikasi.', 'left'),
+        S(mcard('Lowongan Terbaru'), 'Lowongan terbaru', 'Lowongan yang baru Anda buat beserta statusnya. Lowongan tampil ke publik setelah diverifikasi admin.', 'top'),
+        S(mcard('Absensi Hari Ini'), 'Absensi hari ini', 'Siapa saja peserta yang sudah hadir, izin, sakit, atau belum absen hari ini.', 'top'),
+        S('#sidebar .sb-nav', 'Menu samping', 'Semua fitur ada di sini: lowongan, pengajuan, pemantauan peserta (absensi, logbook, mikro skill, laporan), dan akun. Menu bergembok terbuka setelah akun Anda disetujui admin.', 'right'),
+        S('[aria-label="Notifikasi"]', 'Notifikasi', 'Kabar terbaru seperti hasil verifikasi akun dan pengajuan baru muncul di sini.', 'bottom'),
+        S('[data-theme-trigger]', 'Pengaturan', 'Atur mode gelap, tampilan ikon menu, dan tutorial otomatis. Tutorial ini bisa dimatikan dari sini, dan Panduan tetap bisa dibuka kapan saja.', 'bottom'),
+    ]);
+
+    T('industri-profil', ['^/industri/profile'], 'Profil Perusahaan', 'Data perusahaan yang dipakai admin untuk memverifikasi akun dan ditampilkan kepada calon peserta magang.', [
+        S({ card: 'Informasi Lembaga' }, 'Informasi lembaga', 'Nama perusahaan, bidang usaha, dan logo. Logo tampil di halaman Mitra yang dilihat publik.', 'top'),
+        S({ card: 'Informasi Alamat' }, 'Alamat', 'Lokasi kantor tempat peserta magang akan bertugas.', 'top'),
+        S({ card: 'Informasi Kontak' }, 'Kontak', 'Nomor telepon, email, dan situs web yang dapat dihubungi institusi.', 'top'),
+        S({ card: 'Legalitas Perusahaan' }, 'Legalitas', 'Dokumen legalitas diperiksa admin saat verifikasi, jadi isi dengan data yang benar.', 'top'),
+        S('main button.submit-btn', 'Simpan profil', 'Simpan setelah semua bagian terisi. Setelah profil lengkap, ajukan akun lewat menu Status Verifikasi.', 'top'),
+    ]);
+
+    T('industri-verifikasi', ['^/mitra/verifikasi$'], 'Status Verifikasi Akun', 'Akun mitra perlu disetujui admin sebelum semua menu terbuka. Halaman ini menunjukkan sampai di mana prosesnya.', [
+        S('main .apv-steps', 'Tahapan verifikasi', 'Urutannya: lengkapi profil, ajukan akun, ditinjau admin, lalu akun aktif. Langkah yang sedang berjalan ditandai.', 'bottom'),
+        S('main .apv-form', 'Ajukan akun', 'Bila profil sudah lengkap, tombol di sini mengirim akun Anda ke admin untuk ditinjau. Bila ditolak, perbaiki sesuai catatan admin lalu ajukan ulang.', 'top'),
+        S(mcard('Akses menu'), 'Akses menu', 'Menu yang masih bergembok akan terbuka otomatis setelah akun disetujui.', 'left'),
+        S(mcard('Riwayat'), 'Riwayat', 'Catatan setiap pengajuan dan keputusan admin.', 'left'),
     ]);
 
     T('industri-lowongan', ['^/industri/lowongan$'], 'Lowongan Magang', 'Mengelola lowongan magang yang Anda tawarkan.', [

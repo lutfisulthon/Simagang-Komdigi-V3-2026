@@ -60,6 +60,24 @@
         return 'rgba(' + q(R) + ',' + q(G) + ',' + q(B) + ',' + (+c.a.toFixed(3)) + ')';
     }
 
+    /*
+     * Teks "tinta" gelap yang kebiruan (navy #0f2d4a, slate #334155, dst.) jika dibalik filter menjadi biru pucat
+     * (#0f2d4a → #b0c8e0), tidak nyaman dibaca. Warnanya dinetralkan dulu menjadi abu-abu gelap; abu-abu netral dibalik
+     * menjadi putih keabuan tanpa rona. Makin gelap tintanya (judul), makin terang hasilnya. Warna yang jenuh (tautan biru,
+     * status hijau/merah/kuning) dan teks yang sudah terang tidak disentuh.
+     */
+    function inkNeutral(c) {
+        if (!c || c.a < 0.5) return null;
+        const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b);
+        const chroma = (mx - mn) / 255;
+        if (chroma < 0.02 || chroma > 0.3) return null;       // sudah netral, atau berwarna jenuh
+        if (c.b < c.r || c.b < c.g) return null;              // hanya rona kebiruan
+        const L = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+        if (L > 175) return null;                             // bukan tinta (teks terang / hampir putih)
+        const g = Math.round(L < 45 ? L * 0.35 : 16 + (L - 45) * 0.55);
+        return { r: g, g: g, b: g, a: c.a };
+    }
+
     const flipText = (str) => str.replace(COLOR_RE, (m) => { const c = parseColor(m); return c ? flipColor(c) : m; });
 
     // Foto (jpg/png/webp/…) dipertahankan; ikon/pola SVG ikut dibalik seperti teks.
@@ -164,7 +182,7 @@
         if (hasDirectText(el)) {
             const c = parseColor(cs.color);
             if (c) {
-                ov.push(['color', flipColor(c)]);
+                ov.push(['color', flipColor(inkNeutral(c) || c)]);
                 // anak mewarisi warna ini; kunci warna aslinya agar tidak terbalik dua kali
                 n.kids.forEach((k) => ov.push([k.el, getComputedStyle(k.el).color]));
             }
@@ -271,6 +289,26 @@
         [...saved.keys()].forEach((el) => { if (top.contains(el)) restoreOverrides(el); });
     }
 
+    // Menetralkan warna teks kebiruan di dalam akar F (lihat inkNeutral). Dipanggil setelah semua timpaan pembungkus terpasang,
+    // jadi warna yang terbaca sudah warna aslinya; timpaan ikut dikembalikan oleh restoreWithin / clearAll.
+    function neutralizeText(top) {
+        const targets = new Set();
+        const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (n.parentElement && n.nodeValue.trim()) targets.add(n.parentElement);
+        }
+        const forms = 'input,select,textarea';
+        top.querySelectorAll(forms).forEach((e) => targets.add(e));
+        if (top.matches(forms)) targets.add(top);
+        targets.forEach((el) => {
+            if (SKIP.has(el.tagName) || MEDIA.has(el.tagName) || el.closest('[data-dm-keep],[data-dm-native]')) return;
+            const cs = getComputedStyle(el);
+            if ((cs.webkitBackgroundClip || cs.backgroundClip) === 'text') return;
+            const g = inkNeutral(parseColor(cs.color));
+            if (g) setOverrides(el, [['color', 'rgb(' + g.r + ',' + g.g + ',' + g.b + ')']]);
+        });
+    }
+
     function commit(top, acts) {
         const next = new Map();
         acts.forEach((a) => next.set(a.el, a));
@@ -283,6 +321,7 @@
         });
         // tanda baru untuk pembungkus (nilai yang terbaca kini adalah nilai hasil timpaan)
         next.forEach((a, el) => { if (a.t === 'mixed') sigs.set(el, sigOf(getComputedStyle(el))); });
+        next.forEach((a, el) => { if (a.t === 'flip') neutralizeText(el); });
     }
 
     // ---------- Pemindaian ----------
@@ -365,6 +404,7 @@
                 const inside = (x) => x !== 'viewport' && flipRoot.contains(x);
                 const ok = !node || (node.k !== 'K' && !node.hard && !node.layered && [...own].every(inside) && [...node.esc].every(inside));
                 if (!ok) tops.add(flipRoot);
+                else if (node) paused(() => neutralizeText(n));
             } else {
                 tops.add(n);
             }

@@ -20,7 +20,7 @@ class AdminVerifikasiMitraController extends Controller
 
     public function index(Request $request)
     {
-        $status = in_array($request->query('status'), ['menunggu', 'disetujui', 'ditolak', 'semua'], true) ? $request->query('status') : 'menunggu';
+        $status = in_array($request->query('status'), ['menunggu', 'disetujui', 'ditolak', 'draf', 'semua'], true) ? $request->query('status') : 'menunggu';
         $jenis = in_array($request->query('jenis'), ['industri', 'institusi'], true) ? $request->query('jenis') : null;
         $q = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
@@ -42,14 +42,25 @@ class AdminVerifikasiMitraController extends Controller
     {
         $row = $this->verifikasi->data($this->mitra($key));
 
-        return view('admin.verifikasi-mitra.show', ['row' => $row, 'reasons' => MitraVerifikasiService::ALASAN_CEPAT[$row['jenis']]]);
+        return view('admin.verifikasi-mitra.show', [
+            'row' => $row,
+            'reasons' => MitraVerifikasiService::ALASAN_CEPAT[$row['jenis']],
+            'checklist' => MitraVerifikasiService::CHECKLIST[$row['jenis']],
+            'late' => $row['late'],
+        ]);
     }
 
     public function approve(Request $request, string $key)
     {
         $mitra = $this->mitra($key);
 
-        if (! $this->verifikasi->setujui($mitra, $request->user())) {
+        $poin = MitraVerifikasiService::CHECKLIST[$mitra instanceof Industri ? 'industri' : 'institusi'];
+
+        if (array_diff(array_keys($poin), (array) $request->input('cek', []))) {
+            return back()->with('error', 'Centang semua poin pemeriksaan dulu sebelum menyetujui.');
+        }
+
+        if (! $this->verifikasi->setujui($mitra, $request->user(), array_values($poin))) {
             return back()->with('error', 'Pengajuan ini sudah diputuskan.');
         }
 

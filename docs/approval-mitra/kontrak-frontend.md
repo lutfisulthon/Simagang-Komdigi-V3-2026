@@ -1,6 +1,6 @@
 # Kontrak frontend: approval akun mitra
 
-Versi 1.1, 24 Desember 2026. Frontend dan backend sudah selesai; preview data contoh sudah dihapus. Dokumen ini menjelaskan data yang dikirim backend ke tampilan.
+Versi 1.2, 24 Desember 2026. Frontend dan backend sudah selesai; preview data contoh sudah dihapus. Dokumen ini menjelaskan data yang dikirim backend ke tampilan.
 
 ## 1. Ringkasan alur
 
@@ -65,27 +65,47 @@ Kalau variabel ini tidak dikirim, semua tampilan berperilaku seperti sebelum fit
 
 | Parameter | Nilai |
 |---|---|
-| `status` | `menunggu` (bawaan), `disetujui`, `ditolak`, `semua` |
+| `status` | `menunggu` (bawaan), `disetujui`, `ditolak`, `draf`, `semua` |
 | `jenis` | `industri`, `institusi`, atau kosong |
 | `q` | Cari nama mitra, nama penanggung jawab, atau email |
 
 View `admin.verifikasi-mitra.index` menerima:
 - `$rows`: paginator 10 per halaman (dipakai `<x-pager>`). Isi tiap baris sama seperti §2, ditambah `key` (id unik untuk URL, mis. `industri-12`) dan `profil`.
-- `$counts`: `['menunggu' => n, 'disetujui' => n, 'ditolak' => n, 'semua' => n]`.
+- `$counts`: `['menunggu' => n, 'disetujui' => n, 'ditolak' => n, 'draf' => n, 'semua' => n]`.
 - `$status`, `$jenis`, `$q`: filter yang sedang aktif.
 
-Urutan: tab "Menunggu" diurutkan dari yang paling lama menunggu (`submitted_at` naik). Tab lain dari yang terbaru.
+Urutan: semua tab dari yang terbaru. Yang menunggu lebih dari 3 hari ditandai, tidak dipaksa naik.
 
 ### Detail: `admin.verifikasi-mitra.show/{key}`
 
 - `$row`: sama seperti satu baris antrean. `profil` berisi pasangan label → nilai (urutan dipertahankan), misalnya `['Jenis lembaga' => 'Swasta', 'NIB' => '…']`. Nilai kosong ditampilkan "Belum diisi".
 - `$reasons`: daftar alasan cepat untuk modal tolak (array string).
 
+### Daftar centang pemeriksaan (v1.1)
+
+Admin harus mencentang semua poin sebelum tombol **Setujui** aktif. Poin berbeda per jenis mitra; teksnya ada di `MitraVerifikasiService::CHECKLIST`.
+
+| Jenis | Kunci poin |
+|---|---|
+| industri | `nib`, `kontak`, `identitas`, `duplikat` |
+| institusi | `npsn`, `kontak`, `identitas`, `duplikat` |
+
+- View `admin.verifikasi-mitra.show` menerima `$checklist` (kunci => teks) dan `$late` (bool).
+- Form setujui mengirim `cek[]` berisi kunci poin yang dicentang. Server **wajib menolak** bila ada poin yang kurang (kembalikan flash `error`); validasi di browser saja tidak cukup.
+- Teks poin yang dipenuhi disimpan di event riwayat sebagai `checks` (array teks), supaya keputusan bisa ditelusuri.
+- Menolak tidak memakai daftar centang, hanya `alasan`.
+
+### Terlambat dan kartu dashboard (v1.1)
+
+- Pengajuan `menunggu` lebih dari 3 hari ditandai merah (`late` = true di tiap baris antrean, dan `$late` di halaman tinjau). Batasnya `MitraVerifikasiService::BATAS_HARI`.
+- Dashboard admin (`admin.dashboard`) menerima `$mitraQueue`:
+  `['count' => n, 'late_count' => n, 'items' => [['key','nama','jenis','submitted_at','late'], …]]` (maks. 4 item, terbaru dulu). Tanpa variabel ini, kartu tidak tampil.
+
 ### Aksi
 
 | Route | Method | Input | Hasil |
 |---|---|---|---|
-| `admin.verifikasi-mitra.approve` | POST | – | status `disetujui`, notifikasi `mitra_approved` ke mitra, redirect ke detail dengan flash `success` |
+| `admin.verifikasi-mitra.approve` | POST | `cek[]` (semua kunci poin) | status `disetujui`, notifikasi `mitra_approved` ke mitra, redirect ke detail dengan flash `success` |
 | `admin.verifikasi-mitra.reject` | POST | `alasan` (wajib, 10–500) | status `ditolak`, notifikasi `mitra_rejected` (body berisi alasan), redirect ke detail |
 | `mitra.verifikasi.submit` | POST | `pernyataan` (accepted) | status `menunggu`, notifikasi `mitra_submitted` ke semua admin, redirect ke status |
 
@@ -117,4 +137,5 @@ Lonceng tampil untuk semua role yang login (`$wsBellOnly` di `layouts/app.blade.
 - Status `menunggu` disimpan sebagai `pending` di database.
 - Mitra yang sudah ada saat migrasi dianggap `disetujui`, kecuali industri yang memang sudah `ditolak`.
 - Instansi pemerintah tidak wajib mengisi NIB.
-- Mitra yang masih `draf` tidak muncul di antrean admin.
+- Akun `draf` (belum mengajukan) tampil di tab **Belum diajukan** dan bisa dibuka, tetapi belum bisa disetujui atau ditolak. Tab **Semua** hanya menghitung yang sudah diajukan.
+- `$mitraQueue` juga berisi `draf_count`, ditampilkan sebagai tautan kecil di kartu dashboard admin.

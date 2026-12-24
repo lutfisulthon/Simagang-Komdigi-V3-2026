@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('layouts.partials.theme-head')
-    <title>Pendaftaran Mitra Industri - Simagang</title>
+    <title>Pengajuan Akun Mitra Industri - Simagang</title>
     <link rel="shortcut icon" href="{{ url('storage/vendor/icon-komdigi.png') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/fa-subset.css') }}?v={{ @filemtime(public_path('vendor/fontawesome/fa-subset.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ @filemtime(public_path('css/fonts.css')) }}">
@@ -13,7 +13,7 @@
 <body>
 <div class="rg">
 
-    <x-auth-brand lead="Daftarkan perusahaan Anda di Simagang untuk membuka lowongan, menerima pengajuan, dan memantau peserta magang dari satu tempat.">Buka peluang magang, <span>temukan talenta terbaik.</span></x-auth-brand>
+    <x-auth-brand lead="Ajukan akun perusahaan Anda di Simagang untuk membuka lowongan, menerima pengajuan, dan memantau peserta magang dari satu tempat.">Buka peluang magang, <span>temukan talenta terbaik.</span></x-auth-brand>
 
     {{-- ───────── Formulir ───────── --}}
     <main class="rg-main">
@@ -27,8 +27,8 @@
                 <div class="rg-head">
                     <div class="rg-card__ico"><i class="fas fa-industry"></i></div>
                     <div>
-                        <h2>Buat akun mitra industri</h2>
-                        <p class="rg-card__sub">Gratis. Daftarkan akun sekaligus data kantor Anda.</p>
+                        <h2>Ajukan akun mitra industri</h2>
+                        <p class="rg-card__sub">Gratis. Akun aktif penuh setelah diverifikasi admin.</p>
                     </div>
                 </div>
 
@@ -254,7 +254,7 @@
 
                     <div class="rg-role">
                         <i class="fas fa-shield-halved"></i>
-                        <span>Anda akan terdaftar sebagai <b>Admin Industri</b> dan mengelola lowongan serta peserta magang perusahaan.</span>
+                        <span>Setelah akun dibuat: <b>lengkapi profil</b>, lalu <b>ajukan verifikasi</b>. Menu lowongan dan peserta terbuka setelah admin menyetujui.</span>
                     </div>
 
                     </div>

@@ -256,12 +256,14 @@ Route::get('/daftar-lowongan', function () {
     $lowongans = \App\Models\Lowongan::semuaBalai()->dariKantorAktif()
         ->where('status_verifikasi', 'disetujui')
         ->where('status', 'dibuka')
+        ->tap(fn ($q) => \App\Support\MitraPublik::saringLowongan($q))
         ->latest()
-        ->paginate(10);
+        ->paginate(6)
+        ->withQueryString();
 
     $totalLowongan = \App\Models\Lowongan::semuaBalai()->count();
 
-    $perusahaans = \App\Models\Industri::withoutGlobalScope(\App\Models\Scopes\TenantScope::class)->orderBy('nama_industri')->get();
+    $perusahaans = \App\Support\MitraPublik::industri()->orderBy('nama_industri')->get();
 
     $divisis = \App\Models\Lowongan::semuaBalai()->select('divisi')
         ->distinct()
@@ -800,3 +802,6 @@ Route::post('/chatbot', [\App\Http\Controllers\ChatbotController::class, 'ask'])
 
 require __DIR__.'/workspace.php';
 require __DIR__.'/public-chat.php';
+
+// Halaman mitra publik (section landing, daftar mitra, profil kantor). Hanya membaca data.
+require __DIR__.'/mitra-publik.php';

@@ -104,7 +104,7 @@ class DaftarAkunController extends Controller
         });
 
         return redirect()->route('login')
-            ->with('success', 'Pendaftaran berhasil. Silakan login, lengkapi profil, lalu ajukan verifikasi supaya akun diaktifkan admin.');
+            ->with('success', 'Akun dibuat. Langkah berikutnya: masuk, lengkapi profil perusahaan, lalu ajukan verifikasi ke admin.');
     }
 
     /**

@@ -62,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
             $view->with('mitraPendingCount', $jumlah);
         });
 
+        View::composer('admin.dashboard', fn ($view) => $view->with('mitraQueue', app(MitraVerifikasiService::class)->ringkasanAntrean()));
+
         Intern::observe(InternObserver::class);
         Mentor::observe(MentorObserver::class);
         Message::observe(MessageObserver::class);

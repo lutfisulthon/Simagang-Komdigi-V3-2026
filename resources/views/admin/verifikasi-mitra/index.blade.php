@@ -15,8 +15,9 @@
         'menunggu' => ['Menunggu', 'tone-amber', 'fa-hourglass-half'],
         'disetujui' => ['Disetujui', 'tone-green', 'fa-circle-check'],
         'ditolak' => ['Ditolak', 'tone-rose', 'fa-circle-xmark'],
+        'draf' => ['Belum diajukan', 'tone-slate', 'fa-pen-to-square'],
     ];
-    $tabs = ['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'semua' => 'Semua'];
+    $tabs = ['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'draf' => 'Belum diajukan', 'semua' => 'Semua'];
     $url = fn (array $over) => route('admin.verifikasi-mitra.index', array_filter(array_merge(['status' => $status, 'jenis' => $jenis, 'q' => $q], $over)));
     $ago = fn ($iso) => $iso ? \Illuminate\Support\Carbon::parse($iso)->locale('id')->diffForHumans() : '-';
     $date = fn ($iso) => $iso ? \Illuminate\Support\Carbon::parse($iso)->locale('id')->translatedFormat('j M Y') : '-';
@@ -100,10 +101,10 @@
                                     <td>
                                         @if ($status === 'menunggu')
                                             <p class="m-name idash-sm-hide" style="font-weight:600;">{{ $date($r['submitted_at'] ?? null) }}</p>
-                                            <p class="apv-wait">{{ $ago($r['submitted_at'] ?? null) }}</p>
+                                            <p class="apv-wait {{ ($r['late'] ?? false) ? 'is-late' : '' }}">@if ($r['late'] ?? false)<i class="fas fa-triangle-exclamation"></i> @endif{{ $ago($r['submitted_at'] ?? null) }}</p>
                                         @else
                                             <span class="s-badge {{ $bt }}"><i class="fas {{ $bi }}"></i> {{ $bl }}</span>
-                                            <p class="m-meta" style="margin-top:4px;">{{ $date($r['reviewed_at'] ?? $r['submitted_at'] ?? null) }}</p>
+                                            <p class="m-meta" style="margin-top:4px;">{{ $r['status'] === 'draf' ? 'Akun dibuat ' : '' }}{{ $date($r['reviewed_at'] ?? $r['submitted_at'] ?? ($r['history'][0]['at'] ?? null)) }}</p>
                                         @endif
                                     </td>
                                     <td class="idash-sm-hide">
@@ -120,7 +121,7 @@
                                     <td colspan="5">
                                         <div class="m-empty">
                                             <i class="fas {{ $status === 'menunggu' ? 'fa-circle-check' : 'fa-inbox' }}"></i>
-                                            <p>{{ $status === 'menunggu' && $q === '' && ! $jenis ? 'Tidak ada pengajuan yang menunggu.' : 'Tidak ada data yang cocok.' }}</p>
+                                            <p>{{ $q === '' && ! $jenis ? ['menunggu' => 'Tidak ada pengajuan yang menunggu.', 'draf' => 'Semua akun sudah mengajukan verifikasi.'][$status] ?? 'Belum ada data di tab ini.' : 'Tidak ada data yang cocok.' }}</p>
                                             <p>{{ $status === 'menunggu' && $q === '' && ! $jenis ? 'Pengajuan baru akan muncul di sini dan di lonceng notifikasi.' : 'Coba ubah filter atau kata kunci.' }}</p>
                                         </div>
                                     </td>

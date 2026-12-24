@@ -80,7 +80,7 @@ class MitraApprovalTest extends TestCase
 
         $this->actingAs($user)->post('/mitra/verifikasi/ajukan', ['pernyataan' => '1'])->assertSessionHas('success');
         $this->assertNull($industri->fresh()->rejection_reason);
-        $this->actingAs($this->admin)->post("/admin/verifikasi-mitra/{$key}/setujui")->assertSessionHas('success');
+        $this->actingAs($this->admin)->post("/admin/verifikasi-mitra/{$key}/setujui", ['cek' => ['nib', 'npsn', 'kontak', 'identitas', 'duplikat']])->assertSessionHas('success');
         Notification::assertSentTo($user, MitraApprovedNotification::class);
 
         // Sudah diputuskan: tidak bisa diputuskan lagi.
@@ -116,19 +116,78 @@ class MitraApprovalTest extends TestCase
         [, $draf] = $this->makeKantor('Kantor Draf', status: 'draf');
 
         $this->actingAs($this->admin)->get('/admin/verifikasi-mitra?status=semua')->assertOk()->assertSee('Kampus Uji')->assertDontSee('Kantor Draf');
-        $this->actingAs($this->admin)->get("/admin/verifikasi-mitra/industri-{$draf->id}")->assertNotFound();
+        $this->actingAs($this->admin)->get("/admin/verifikasi-mitra/industri-{$draf->id}")->assertOk()->assertSee('Belum mengajukan verifikasi');
         $this->actingAs($this->admin)->get('/admin/verifikasi-mitra?status=semua&jenis=industri')->assertOk()->assertDontSee('Kampus Uji');
         $this->actingAs($this->admin)->get("/admin/verifikasi-mitra/institusi-{$kampus->id}")->assertOk();
 
-        $this->actingAs($this->admin)->post("/admin/verifikasi-mitra/institusi-{$kampus->id}/setujui")->assertSessionHas('success');
+        $this->actingAs($this->admin)->post("/admin/verifikasi-mitra/institusi-{$kampus->id}/setujui", ['cek' => ['nib', 'npsn', 'kontak', 'identitas', 'duplikat']])->assertSessionHas('success');
         $this->actingAs($user)->get(route('institusi.pengajuan.index'))->assertOk();
+    }
+
+    public function test_admin_wajib_mencentang_semua_poin_sebelum_menyetujui(): void
+    {
+        [, $industri] = $this->makeKantor('Kantor Centang', status: 'pending');
+        $url = "/admin/verifikasi-mitra/industri-{$industri->id}";
+
+        $this->actingAs($this->admin)->post("{$url}/setujui", ['cek' => ['nib', 'kontak']])->assertSessionHas('error');
+        $this->assertSame('pending', $industri->fresh()->status);
+
+        $this->post("{$url}/setujui", ['cek' => ['nib', 'kontak', 'identitas', 'duplikat']])->assertSessionHas('success');
+        $this->assertCount(4, $industri->riwayatVerifikasi()->where('event', 'disetujui')->sole()->checks);
+        $this->get($url)->assertOk()->assertSee('Bukan data ganda');
+    }
+
+    public function test_dashboard_dan_antrean_menandai_terlambat_dan_belum_mengajukan(): void
+    {
+        [, $lama] = $this->makeKantor('Kantor Lama Menunggu', status: 'pending');
+        $lama->forceFill(['submitted_at' => now()->subDays(4)])->save();
+        [, $baru] = $this->makeKantor('Kantor Baru Menunggu', status: 'pending');
+        $baru->forceFill(['submitted_at' => now()])->save();
+        [, $draf] = $this->makeKantor('Kantor Draf', status: 'draf');
+
+        $this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()
+            ->assertSee('2 pengajuan perlu ditinjau')->assertSee('1 lewat 3 hari')->assertSee('1 akun belum mengajukan')
+            ->assertSeeInOrder(['Kantor Baru Menunggu', 'Kantor Lama Menunggu']);
+        $this->get('/admin/verifikasi-mitra?status=draf')->assertOk()->assertSee('Kantor Draf')->assertDontSee('Kantor Baru Menunggu');
+        $this->get("/admin/verifikasi-mitra/industri-{$lama->id}")->assertSee('Sudah menunggu lebih dari 3 hari');
+
+        // Akun yang belum mengajukan tidak bisa diputuskan.
+        $this->post("/admin/verifikasi-mitra/industri-{$draf->id}/setujui", ['cek' => ['nib', 'kontak', 'identitas', 'duplikat']])->assertSessionHas('error');
+        $this->assertSame('draf', $draf->fresh()->status);
+    }
+
+    public function test_halaman_mitra_publik_hanya_menampilkan_kantor_disetujui_dan_aktif(): void
+    {
+        [$pengelola, $setuju] = $this->makeKantor('Kantor Tampil');
+        [, $lain] = $this->makeKantor('Kantor Tetangga');
+        [, $draf] = $this->makeKantor('Kantor Draf', status: 'draf');
+        [, $mati] = $this->makeKantor('Kantor Mati');
+        foreach ([$lain, $draf, $mati] as $i) {
+            \App\Models\Lowongan::forceCreate(['tenant_id' => $i->tenant_id, 'industri_id' => $i->id, 'judul_lowongan' => 'Lowongan ' . $i->nama_industri, 'posisi_magang' => 'Staf',
+                'divisi' => 'Umum', 'deskripsi_pekerjaan' => '-', 'requirements' => '-', 'kuota_peserta' => 2, 'durasi_magang' => 3, 'status' => 'dibuka', 'status_verifikasi' => 'disetujui']);
+        }
+        $mati->forceFill(['is_active' => false])->save();
+
+        // Sama saja untuk tamu maupun pengguna yang login di satu kantor.
+        foreach ([null, $pengelola] as $u) {
+            if ($u) {
+                $this->actingAs($u);
+            }
+            $this->get('/mitra')->assertOk()->assertSee('Kantor Tampil')->assertSee('Kantor Tetangga')->assertSee('1 lowongan dibuka')
+                ->assertDontSee('Kantor Draf')->assertDontSee('Kantor Mati');
+            $this->get("/mitra/{$lain->id}")->assertOk()->assertSee('Lowongan Kantor Tetangga');
+            $this->get("/mitra/{$draf->id}")->assertNotFound();
+            $this->get("/mitra/{$mati->id}")->assertNotFound();
+            $this->get('/daftar-lowongan')->assertOk()->assertSee('Lowongan Kantor Tetangga')->assertDontSee('Kantor Mati');
+            $this->get('/')->assertOk()->assertSee('Kantor Tetangga')->assertDontSee('Kantor Mati');
+        }
     }
 
     public function test_hanya_admin_yang_bisa_memutuskan(): void
     {
         [$user, $industri] = $this->makeKantor('Kantor Nakal', status: 'pending');
 
-        $this->actingAs($user)->post("/admin/verifikasi-mitra/industri-{$industri->id}/setujui");
+        $this->actingAs($user)->post("/admin/verifikasi-mitra/industri-{$industri->id}/setujui", ['cek' => ['nib', 'npsn', 'kontak', 'identitas', 'duplikat']]);
         $this->assertSame('pending', $industri->fresh()->status);
     }
 
@@ -177,7 +236,7 @@ class MitraApprovalTest extends TestCase
         $this->assertSame('Kantor Lonceng', $n['title']);
         $this->assertStringEndsWith("/admin/verifikasi-mitra/industri-{$industri->id}", $n['url']);
 
-        $this->actingAs($this->admin)->post("/admin/verifikasi-mitra/industri-{$industri->id}/setujui");
+        $this->actingAs($this->admin)->post("/admin/verifikasi-mitra/industri-{$industri->id}/setujui", ['cek' => ['nib', 'npsn', 'kontak', 'identitas', 'duplikat']]);
         $n = $this->actingAs($user)->getJson('/notifications')->assertOk()->json('data.0');
         $this->assertSame('mitra_approved', $n['type']);
         $this->assertStringEndsWith('/mitra/verifikasi', $n['url']);

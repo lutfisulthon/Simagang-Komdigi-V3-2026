@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/fa-subset.css') }}?v={{ @filemtime(public_path('vendor/fontawesome/fa-subset.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}?v={{ @filemtime(public_path('css/fonts.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/fonts-poppins.css') }}?v={{ @filemtime(public_path('css/fonts-poppins.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/mitra-publik.css') }}?v={{ @filemtime(public_path('css/pages/mitra-publik.css')) }}">
     <link rel="icon" type="image/png" href="{{ url('storage/vendor/icon-komdigi.png') }}">
     <link rel="shortcut icon" href="{{ url('storage/vendor/icon-komdigi.png') }}">
     <style>
@@ -292,6 +293,18 @@
             inset: 0;
             background: linear-gradient(105deg, rgba(8, 28, 70, 0.78) 0%, rgba(12, 52, 120, 0.66) 48%, rgba(8, 60, 100, 0.35) 100%);
             z-index: 1;
+        }
+        /* Latar 3D: kanvas muncul pelan di atas foto setelah frame pertama siap; gradien kiri menjaga teks tetap terbaca. */
+        .hero-3d { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 1.2s ease; }
+        .hero-3d.is-ready { opacity: 1; }
+        .hero-3d__canvas { display: block; width: 100%; height: 100%; }
+        .hero--3d .hero-overlay {
+            background:
+                linear-gradient(100deg, rgba(6, 22, 58, 0.93) 0%, rgba(9, 36, 90, 0.82) 34%, rgba(12, 52, 120, 0.38) 62%, rgba(12, 52, 120, 0.06) 100%),
+                linear-gradient(0deg, rgba(6, 22, 58, 0.72) 0%, rgba(6, 22, 58, 0) 34%);
+        }
+        @media (max-width: 900px) {
+            .hero--3d .hero-overlay { background: linear-gradient(180deg, rgba(6, 22, 58, 0.55) 0%, rgba(6, 22, 58, 0.86) 55%, rgba(6, 22, 58, 0.94) 100%); }
         }
         .hero-inner {
             position: relative;
@@ -631,6 +644,9 @@
         .cta-checks { margin-top: 2rem; display: flex; gap: .9rem 1.4rem; flex-wrap: wrap; }
         .cta-check { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.78); font-size: 14px; }
         .cta-check i { color: #22d3ee; font-size: 16px; }
+        .cta-flow { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+        .cta-flow li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.86); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+        .cta-flow b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 11.5px; font-weight: 800; background: #22d3ee; color: #083344; }
         .cta-login { display: inline-flex; align-items: center; gap: 8px; margin-top: 1.75rem; font-size: 14px; color: rgba(255,255,255,.72); text-decoration: none; }
         .cta-login b { color: #67e8f9; border-bottom: 1.5px solid rgba(103,232,249,.45); font-weight: 700; transition: border-color .2s; }
         .cta-login:hover b { border-color: #67e8f9; }
@@ -1437,8 +1453,14 @@
 <main>
 
 <!-- ===== HERO ===== -->
-<section id="hero" class="hero" data-dm-keep>
+{{-- Latar hero 3D (sharing session peserta magang). Kembali ke foto: ubah $hero3d menjadi false.
+     Skrip: public/js/hero-3d.js (sumber resources/js/hero-3d/sharing-session.js). Foto tetap dipakai sebagai cadangan. --}}
+@php $hero3d = true; @endphp
+<section id="hero" class="hero {{ $hero3d ? 'hero--3d' : '' }}" data-dm-keep>
     <img src="{{ asset('storage/photos-landingpage/hero-bg.png') }}" alt="" class="hero-bg-image" aria-hidden="true">
+    @if ($hero3d)
+        <div class="hero-3d" data-hero-3d data-logo="{{ url('storage/vendor/logo_komdigi.png') }}"></div>
+    @endif
     <div class="hero-overlay"></div>
     <div class="hero-inner">
         <div class="hero-text-col">
@@ -1474,113 +1496,7 @@
 </section>
 
 <!-- ===== Daftar Lowongan Terbaru ===== -->
-<section id="daftar-lowongan" class="section-jobs py-20 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
-    <div class="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-12 reveal">
-            <span class="inline-flex items-center gap-2 text-xs font-bold tracking-[.16em] uppercase text-blue-700 bg-blue-50 border border-blue-200 px-4 py-1.5 rounded-full mb-4">
-                <i class="fas fa-briefcase text-[11px]"></i> Lowongan Terbaru
-            </span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-800 mb-4 leading-tight">Temukan Peluang Magang Terbaik</h2>
-            <p class="text-slate-500 text-base max-w-2xl mx-auto leading-relaxed">Jelajahi daftar lowongan magang terbaru dari berbagai mitra pendidikan and industri kami. Temukan peluang yang sesuai dengan minat dan keahlianmu.</p>
-        </div>
-
-        @if($lowongans->isEmpty())
-            <div class="rounded-3xl border border-dashed border-slate-300 bg-white/80 p-10 text-center shadow-sm reveal">
-                <i class="fas fa-briefcase text-4xl text-blue-500 mb-4"></i>
-                <h3 class="text-xl font-extrabold text-slate-800 mb-2">Belum ada lowongan magang tersedia</h3>
-                <p class="text-slate-500 max-w-xl mx-auto leading-relaxed">Saat ini belum ada lowongan magang yang dipublikasikan. Lowongan akan muncul di sini setelah mitra atau industri mengunggahnya.</p>
-            </div>
-        @else
-            <div class="flex flex-wrap items-center gap-3 mb-5 reveal">
-                <div class="relative flex-1 min-w-[200px] max-w-sm">
-                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
-                    <input type="text" id="lowonganSearch" placeholder="Cari posisi, divisi..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-400 transition" oninput="filterLowongan()">
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button onclick="setStatusFilter(this,'semua')" data-status="semua" class="filter-pill active px-4 py-2 rounded-full text-xs font-bold border transition">Semua</button>
-                    <button onclick="setStatusFilter(this,'dibuka')" data-status="dibuka" class="filter-pill px-4 py-2 rounded-full text-xs font-bold border transition"><i class="fas fa-circle-check mr-1"></i>Dibuka</button>
-                    <button onclick="setStatusFilter(this,'ditutup')" data-status="ditutup" class="filter-pill px-4 py-2 rounded-full text-xs font-bold border transition"><i class="fas fa-circle-xmark mr-1"></i>Ditutup</button>
-                </div>
-                <div class="ml-auto flex items-center gap-3">
-                    <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-500">
-                        <span id="statTotal" class="font-semibold text-slate-700"></span> lowongan • <span id="statDibuka" class="text-green-600 font-semibold"></span> dibuka
-                    </div>
-                    <button id="btnPrev" onclick="scrollCards(-1)" class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-500 shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
-                        <i class="fas fa-arrow-left text-xs"></i>
-                    </button>
-                    <button id="btnNext" onclick="scrollCards(1)" class="w-8 h-8 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-500 shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
-                        <i class="fas fa-arrow-right text-xs"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div id="lowonganGrid" class="flex gap-5 overflow-x-auto scroll-smooth pb-3" style="scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;">
-                @foreach($lowongans as $lowongan)
-                @php
-                    $logo = optional($lowongan->industri)->logo_industri ? asset('storage/' . $lowongan->industri->logo_industri) : 'https://ui-avatars.com/api/?name=' . urlencode(optional($lowongan->industri)->nama_industri ?? 'Industri');
-                    $status = $lowongan->status ?? 'dibuka';
-                @endphp
-                <div class="lowongan-card group flex-shrink-0 w-72" style="scroll-snap-align: start;" data-status="{{ $status }}" data-search="{{ strtolower($lowongan->judul_lowongan . ' ' . $lowongan->posisi_magang . ' ' . $lowongan->divisi) }}">
-                    <div class="flex justify-end">
-                        <span class="status-badge {{ $status === 'dibuka' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200' }} border">
-                            <i class="fas {{ $status === 'dibuka' ? 'fa-check-circle' : 'fa-times-circle' }} text-[10px]"></i> {{ ucfirst($status) }}
-                        </span>
-                    </div>
-                    <h3 class="card-title">{{ $lowongan->judul_lowongan ?? '-' }}</h3>
-                    <div class="card-meta">
-                        @if($lowongan->posisi_magang)
-                            <span class="meta-chip"><i class="fas fa-briefcase"></i> {{ Str::limit($lowongan->posisi_magang, 20) }}</span>
-                        @endif
-                        @if($lowongan->divisi)
-                            <span class="meta-chip"><i class="fas fa-layer-group"></i> {{ Str::limit($lowongan->divisi, 20) }}</span>
-                        @endif
-                        <span class="meta-chip"><i class="fas fa-users"></i> {{ $lowongan->kuota_peserta ?? 0 }} Peserta</span>
-                        @php
-                            $industriLok = $lowongan->industri;
-                            $alamatLowongan = collect([optional($industriLok)->alamat_industri, optional($industriLok)->kota_kabupaten])
-                                ->filter(fn ($v) => filled($v) && $v !== '-')->unique()->implode(', ');
-                        @endphp
-                        @if($alamatLowongan)
-                            <span class="meta-chip" style="flex-basis: 100%; min-width: 0;" title="{{ $alamatLowongan }}">
-                                <i class="fas fa-location-dot"></i>
-                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $alamatLowongan }}</span>
-                            </span>
-                        @endif
-                    </div>
-                    <div class="card-footer">
-                        <div class="card-company">
-                            <div class="company-logo">
-                                <img src="{{ $logo }}" alt="{{ optional($lowongan->industri)->nama_industri ?? 'Industri' }}">
-                            </div>
-                            <div>
-                                <p class="company-name">{{ optional($lowongan->industri)->nama_industri ?? 'BBLSDM Komdigi Makassar' }}</p>
-                                <p class="company-sub">{{ optional($lowongan->created_at)->translatedFormat('d M Y') ?? '-' }}</p>
-                            </div>
-                        </div>
-                        <div class="card-actions">
-                            <a href="{{ route('institusi.create') }}" class="btn-card btn-detail">Detail</a>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-
-            <div id="emptyState" class="hidden text-center py-16 text-slate-400">
-                <i class="fas fa-search text-4xl mb-3 block"></i>
-                <p class="font-semibold text-slate-500 text-base">Tidak ada lowongan ditemukan</p>
-                <p class="text-sm mt-1">Coba ubah kata kunci atau filter yang digunakan</p>
-            </div>
-        @endif
-
-        @if(!$lowongans->isEmpty())
-            <div class="mt-10 text-center reveal">
-                <a href="{{ route('daftar_lowongan') }}" class="inline-flex items-center gap-2 text-sm font-bold px-6 py-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 transition">
-                    Lihat Semua Lowongan <i class="fas fa-arrow-right text-xs"></i>
-                </a>
-            </div>
-        @endif
-    </div>
-</section>
+@include('mitra-publik._landing-kantor')
 
 <!-- ===== PROSES ===== -->
 <section id="process" class="section-process">
@@ -1722,28 +1638,7 @@
 </section>
 
 <!-- ===== PARTNERS ===== -->
-<section id="partners" class="section-partners">
-    <div class="container">
-        <div class="section-header reveal">
-            <span class="section-eyebrow-alt">Mitra</span>
-            <h2 class="section-title">Institusi Pendidikan dan Industri yang Telah Bergabung</h2>
-            <p class="section-desc">Dengan simagang, bersama kita menciptakan sistem magang yang mudah, transparan dan terkendali guna menciptakan pengalaman kerja yang seru, dinamis dan menyenangkan bagi para talenta muda.</p>
-        </div>
-        <div class="partners-grid">
-            @php $partners = $partners ?? []; @endphp
-            @forelse($partners as $partner)
-                <div class="partner-card reveal">
-                    <img src="{{ $partner }}" alt="Logo partner">
-                </div>
-            @empty
-                <div class="partner-empty reveal">
-                    <i class="fas fa-building" style="font-size:2rem;color:#bfdbfe;margin-bottom:0.75rem;display:block"></i>
-                    <p style="margin:0;font-size:15px">Belum ada logo partner yang ditambahkan.</p>
-                </div>
-            @endforelse
-        </div>
-    </div>
-</section>
+@include('mitra-publik._landing')
 
 <!-- ===== AKTIVITAS TERBARU DINAMIS ===== -->
 <section id="news" class="section-news">
@@ -2175,14 +2070,19 @@
     <div id="daftar" class="container">
         <div class="cta-inner">
             <div class="reveal">
-                <div class="cta-tag">Pendaftaran Mitra</div>
+                <div class="cta-tag">Pengajuan Akun Mitra</div>
                 <h2 class="cta-title">Bergabung Sebagai Mitra Simagang</h2>
                 <p class="cta-desc">Simagang mendukung kerja sama antara institusi pendidikan dan industri dalam pengelolaan program magang yang lebih modern, terstruktur, dan efisien.</p>
                 <div class="cta-checks">
-                    <div class="cta-check"><i class="fas fa-check-circle"></i> Gratis pendaftaran mitra</div>
-                    <div class="cta-check"><i class="fas fa-check-circle"></i> Verifikasi dan dukungan admin</div>
+                    <div class="cta-check"><i class="fas fa-check-circle"></i> Gratis, tanpa biaya</div>
+                    <div class="cta-check"><i class="fas fa-check-circle"></i> Diverifikasi admin sebelum akun aktif</div>
                     <div class="cta-check"><i class="fas fa-check-circle"></i> Kolaborasi pendidikan dan industri</div>
                 </div>
+                <ol class="cta-flow" aria-label="Alur pengajuan akun">
+                    <li><b>1</b> Buat akun</li>
+                    <li><b>2</b> Lengkapi profil</li>
+                    <li><b>3</b> Admin memverifikasi</li>
+                </ol>
                 <a href="{{ route('login') }}" class="cta-login">Sudah punya akun mitra? <b>Masuk di sini</b> <i class="fas fa-arrow-right" style="font-size:12px"></i></a>
             </div>
 
@@ -2196,7 +2096,7 @@
                             <li><i class="fas fa-check-circle"></i> Ajukan magang untuk siswa dan mahasiswa</li>
                             <li><i class="fas fa-check-circle"></i> Pantau absensi, logbook, dan nilai peserta</li>
                         </ul>
-                        <span class="cta-card-btn">Daftar sebagai Mitra Pendidikan <i class="fas fa-arrow-right"></i></span>
+                        <span class="cta-card-btn">Ajukan akun Mitra Pendidikan <i class="fas fa-arrow-right"></i></span>
                     </div>
                 </a>
 
@@ -2209,7 +2109,7 @@
                             <li><i class="fas fa-check-circle"></i> Buka lowongan dan terima pengajuan magang</li>
                             <li><i class="fas fa-check-circle"></i> Kelola peserta dan pantau kehadirannya</li>
                         </ul>
-                        <span class="cta-card-btn">Daftar sebagai Mitra Industri <i class="fas fa-arrow-right"></i></span>
+                        <span class="cta-card-btn">Ajukan akun Mitra Industri <i class="fas fa-arrow-right"></i></span>
                     </div>
                 </a>
             </div>
@@ -2551,6 +2451,18 @@ function closeInstagramModal(event) {
 </script>
 
 @include('chatbot')
+
+@if ($hero3d ?? false)
+{{-- Latar 3D hero dimuat setelah halaman selesai dan peramban senggang, supaya tidak memperlambat tampilan awal. --}}
+<script>
+    (function () {
+        var src = @js(asset('js/hero-3d.js') . '?v=' . @filemtime(public_path('js/hero-3d.js')));
+        function go() { var s = document.createElement('script'); s.src = src; s.async = true; document.body.appendChild(s); }
+        function idle() { ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 600); }
+        if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle);
+    })();
+</script>
+@endif
 
 </body>
 </html>

@@ -28,7 +28,7 @@ class LegacyRouteSecurityTest extends TestCase
     /** Route yang memang publik (landing, artikel, login, daftar, reset password, API institusi, chatbot). */
     private const PUBLIC_URIS = [
         '/', 'aktivitas', 'aktivitas/{activityPost}', 'api/institutions/all', 'api/institutions/search',
-        'artikel1', 'artikel2', 'artikel3', 'chatbot', 'convert-font', 'daftar-lowongan',
+        'artikel1', 'artikel2', 'artikel3', 'chatbot', 'convert-font', 'daftar-lowongan', 'mitra', 'mitra/{id}/{slug?}',
         'forgot-password', 'login', 'register', 'register-industri', 'reset-password', 'reset-password/{token}',
         'sharing-session/{sharingSession}', 'institusi/create',
     ];

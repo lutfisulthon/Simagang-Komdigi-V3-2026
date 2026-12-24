@@ -35,6 +35,25 @@ class MitraVerifikasiService
         ],
     ];
 
+    /** Poin yang harus dicentang admin sebelum menyetujui (kunci => teks). */
+    public const CHECKLIST = [
+        'industri' => [
+            'nib' => 'NIB terdaftar dan cocok dengan nama perusahaan di OSS (instansi pemerintah boleh tanpa NIB)',
+            'kontak' => 'Email dan telepon perusahaan bisa dihubungi',
+            'identitas' => 'Nama dan alamat jelas, bukan akun percobaan',
+            'duplikat' => 'Bukan data ganda dari mitra yang sudah terdaftar',
+        ],
+        'institusi' => [
+            'npsn' => 'NPSN atau kode PT cocok di Dapodik/PDDikti',
+            'kontak' => 'Penanggung jawab dan emailnya wajar dan bisa dihubungi',
+            'identitas' => 'Nama dan data institusi jelas, bukan akun percobaan',
+            'duplikat' => 'Bukan data ganda dari mitra yang sudah terdaftar',
+        ],
+    ];
+
+    /** Pengajuan yang menunggu lebih dari sekian hari ditandai terlambat. */
+    public const BATAS_HARI = 3;
+
     /** Status di database => status di tampilan. */
     private const STATUS_TAMPIL = ['pending' => 'menunggu'];
 
@@ -66,7 +85,7 @@ class MitraVerifikasiService
         $status = self::STATUS_TAMPIL[$mitra->status] ?? $mitra->status;
 
         $riwayat = $mitra->exists ? $mitra->riwayatVerifikasi()->get()->map(fn ($r) => [
-            'event' => $r->event, 'at' => $r->created_at?->toIso8601String(), 'by' => $r->actor_name, 'note' => $r->note,
+            'event' => $r->event, 'at' => $r->created_at?->toIso8601String(), 'by' => $r->actor_name, 'note' => $r->note, 'checks' => $r->checks,
         ])->all() : [];
 
         return [
@@ -95,6 +114,7 @@ class MitraVerifikasiService
                 'Telepon' => $mitra->no_hp,
             ],
             'submitted_at' => $mitra->submitted_at?->toIso8601String(),
+            'late' => self::terlambat($mitra),
             'reviewed_at' => $mitra->reviewed_at?->toIso8601String(),
             'reviewer' => $mitra->reviewed_at ? ($mitra->peninjau?->name ?? 'Sistem') : null,
             'reason' => $mitra->rejection_reason,
@@ -107,6 +127,11 @@ class MitraVerifikasiService
         ];
     }
 
+    public static function terlambat(Industri|Institusi $mitra): bool
+    {
+        return $mitra->status === 'pending' && (bool) $mitra->submitted_at?->lt(Carbon::now()->subDays(self::BATAS_HARI));
+    }
+
     // ── Antrean admin ───────────────────────────────────────────
 
     /** Semua industri (tanpa kantor BBLSDM sendiri), terlepas dari penyaring tenant yang sedang aktif. */
@@ -117,7 +142,7 @@ class MitraVerifikasiService
         return Industri::withoutGlobalScope(TenantScope::class)->when($pusat, fn ($q) => $q->whereKeyNot($pusat));
     }
 
-    /** @return array{menunggu: int, disetujui: int, ditolak: int, semua: int} */
+    /** @return array{menunggu: int, disetujui: int, ditolak: int, semua: int, draf: int} */
     public function jumlah(): array
     {
         $n = [];
@@ -129,7 +154,8 @@ class MitraVerifikasiService
 
         $hasil = ['menunggu' => $n['pending'] ?? 0, 'disetujui' => $n['disetujui'] ?? 0, 'ditolak' => $n['ditolak'] ?? 0];
 
-        return $hasil + ['semua' => array_sum($hasil)];
+        // Akun yang belum mengajukan tidak dihitung sebagai pengajuan.
+        return $hasil + ['semua' => array_sum($hasil), 'draf' => $n['draf'] ?? 0];
     }
 
     public function jumlahMenunggu(): int
@@ -138,7 +164,26 @@ class MitraVerifikasiService
     }
 
     /**
-     * Mitra yang sudah pernah mengajukan, sesuai filter dan sudah terurut.
+     * Ringkasan antrean untuk dashboard admin: jumlah, yang terlambat, dan 4 pengajuan terbaru.
+     *
+     * @return array{count: int, late_count: int, draf_count: int, items: array}
+     */
+    public function ringkasanAntrean(): array
+    {
+        $menunggu = $this->antrean('menunggu', null, '');
+
+        return [
+            'count' => $menunggu->count(),
+            'late_count' => $menunggu->filter(fn ($m) => self::terlambat($m))->count(),
+            'draf_count' => $this->jumlah()['draf'],
+            'items' => $menunggu->take(4)->map(fn ($m) => array_intersect_key(
+                $this->data($m), array_flip(['key', 'nama', 'jenis', 'submitted_at', 'late'])
+            ))->all(),
+        ];
+    }
+
+    /**
+     * Mitra sesuai filter, terbaru di atas. "semua" = yang sudah pernah mengajukan; "draf" = belum mengajukan.
      *
      * @return Collection<int, Industri|Institusi>
      */
@@ -161,10 +206,8 @@ class MitraVerifikasiService
             $semua = $semua->concat($ambil(Institusi::query(), 'nama_institusi'));
         }
 
-        // Yang menunggu: paling lama di atas. Lainnya: keputusan/pengajuan terbaru di atas.
-        return $status === 'menunggu'
-            ? $semua->sortBy(fn ($m) => $m->submitted_at?->timestamp ?? 0)->values()
-            : $semua->sortByDesc(fn ($m) => max($m->submitted_at?->timestamp ?? 0, $m->reviewed_at?->timestamp ?? 0))->values();
+        return $semua->sortByDesc(fn ($m) => max($m->submitted_at?->timestamp ?? 0, $m->reviewed_at?->timestamp ?? 0)
+            ?: ($m->created_at?->timestamp ?? 0))->values();
     }
 
     public function cari(string $key): Industri|Institusi|null
@@ -173,9 +216,7 @@ class MitraVerifikasiService
             return null;
         }
 
-        $mitra = $m[1] === 'industri' ? $this->industri()->find($m[2]) : Institusi::find($m[2]);
-
-        return $mitra?->status === 'draf' ? null : $mitra;
+        return $m[1] === 'industri' ? $this->industri()->find($m[2]) : Institusi::find($m[2]);
     }
 
     // ── Perubahan status ────────────────────────────────────────
@@ -201,9 +242,10 @@ class MitraVerifikasiService
         return $berhasil;
     }
 
-    public function setujui(Industri|Institusi $mitra, User $admin): bool
+    /** @param array<int, string> $poin teks poin pemeriksaan yang dicentang admin, disimpan di riwayat */
+    public function setujui(Industri|Institusi $mitra, User $admin, array $poin = []): bool
     {
-        $berhasil = $this->putuskan($mitra, $admin, 'disetujui', null);
+        $berhasil = $this->putuskan($mitra, $admin, 'disetujui', null, $poin);
 
         if ($berhasil) {
             $this->kirim($mitra->user, new MitraApprovedNotification($admin));
@@ -231,20 +273,20 @@ class MitraVerifikasiService
         ], 'disetujui', $admin, 'Ditambahkan langsung oleh admin.');
     }
 
-    private function putuskan(Industri|Institusi $mitra, User $admin, string $status, ?string $alasan): bool
+    private function putuskan(Industri|Institusi $mitra, User $admin, string $status, ?string $alasan, array $poin = []): bool
     {
         return $this->ubah($mitra, ['pending'], [
             'status' => $status,
             'reviewed_at' => Carbon::now(),
             'reviewed_by' => $admin->id,
             'rejection_reason' => $alasan,
-        ], $status, $admin, $alasan);
+        ], $status, $admin, $alasan, $poin);
     }
 
     /** Baris dikunci dulu, supaya dua admin yang memutuskan bersamaan tidak saling menimpa. */
-    private function ubah(Industri|Institusi $mitra, array $dari, array $nilai, string $event, User $pelaku, ?string $catatan = null): bool
+    private function ubah(Industri|Institusi $mitra, array $dari, array $nilai, string $event, User $pelaku, ?string $catatan = null, array $poin = []): bool
     {
-        return DB::transaction(function () use ($mitra, $dari, $nilai, $event, $pelaku, $catatan) {
+        return DB::transaction(function () use ($mitra, $dari, $nilai, $event, $pelaku, $catatan, $poin) {
             $status = $mitra->newQueryWithoutScopes()->whereKey($mitra->getKey())->lockForUpdate()->value('status');
 
             if (! in_array($status, $dari, true)) {
@@ -255,6 +297,7 @@ class MitraVerifikasiService
             $mitra->unsetRelation('peninjau');
             $mitra->riwayatVerifikasi()->create([
                 'event' => $event, 'actor_id' => $pelaku->id, 'actor_name' => $pelaku->name, 'note' => $catatan,
+                'checks' => $poin ?: null,
             ]);
 
             return true;

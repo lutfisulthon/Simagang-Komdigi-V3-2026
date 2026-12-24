@@ -9,7 +9,9 @@ class MitraVerification extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['event', 'actor_id', 'actor_name', 'note'];
+    protected $fillable = ['event', 'actor_id', 'actor_name', 'note', 'checks'];
+
+    protected $casts = ['checks' => 'array'];
 
     public function mitra()
     {

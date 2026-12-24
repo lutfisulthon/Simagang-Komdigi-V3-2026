@@ -14,7 +14,7 @@
         <p class="sm-theme__title">Pengaturan</p>
 
         {{-- Tutorial otomatis: selalu bisa dinyalakan/dimatikan. Pilihan disimpan per akun di browser dan tidak
-             berubah sendiri saat keluar-masuk; diatur public/js/workspace/tour.js (ada di halaman yang memuat Workspace). --}}
+             berubah sendiri saat keluar-masuk; diatur public/js/workspace/tour.js (halaman Workspace) atau public/js/page-guide.js (peran tanpa Workspace, mis. industri). --}}
         <div class="sm-theme__row" data-tour-row hidden>
             <span class="sm-theme__icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></span>
             <span class="sm-theme__text" id="{{ $themeMenuId }}-tour-label">
@@ -22,6 +22,20 @@
                 <small>Tampilkan panduan singkat di halaman baru</small>
             </span>
             <button type="button" role="switch" class="sm-switch" data-tour-switch aria-checked="true" aria-labelledby="{{ $themeMenuId }}-tour-label"><span></span></button>
+        </div>
+
+        {{-- Ikon menu sidebar: berwarna (bawaan), polos, atau tanpa ikon. Disimpan di browser; public/js/nav-icons.js.
+             Baris ini disembunyikan di halaman yang tidak punya sidebar. --}}
+        <div class="sm-theme__row sm-theme__row--stack" data-navicons-row hidden>
+            <span class="sm-theme__text">
+                <strong>Ikon menu</strong>
+                <small>Tampilan ikon di menu samping</small>
+            </span>
+            <div class="sm-seg" role="radiogroup" aria-label="Ikon menu">
+                <button type="button" role="radio" aria-checked="true" data-navicons="color">Berwarna</button>
+                <button type="button" role="radio" aria-checked="false" data-navicons="mono">Polos</button>
+                <button type="button" role="radio" aria-checked="false" data-navicons="none">Tanpa ikon</button>
+            </div>
         </div>
 
         {{-- Panduan & Buku Manual (dulu di dasar sidebar). Tampil bila public/js/page-guide.js termuat di halaman. --}}
