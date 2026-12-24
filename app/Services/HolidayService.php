@@ -2,48 +2,26 @@
 
 namespace App\Services;
 
+use App\Models\HariLibur;
+use App\Models\Scopes\TenantScope;
+use App\Models\Tenant;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 
+/**
+ * Hari libur per kantor: akhir pekan, daftar resmi (config/hari_libur.php), lalu pengaturan kantor (HariLibur).
+ * Tanpa $tenantId dipakai kantor yang sedang aktif; tanpa kantor sama sekali hanya daftar resmi yang berlaku.
+ */
 class HolidayService
 {
-    const API_URL = 'https://api-harilibur.vercel.app/api';
-    const CACHE_TTL = 86400; // 24 jam
-
-    /**
-     * Ambil daftar tanggal hari libur nasional untuk tahun tertentu.
-     * Hasilnya di-cache 24 jam agar tidak membebani API.
-     */
-    public static function getHolidays(int $year): array
+    /** Libur nasional dan cuti bersama menurut SKB 3 Menteri: ['YYYY-MM-DD' => nama]. */
+    public static function liburResmi(int $year): array
     {
-        $cacheKey = 'holiday_list_' . $year;
-
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($year) {
-            try {
-                $response = Http::timeout(10)->get(self::API_URL, ['year' => $year]);
-
-                if ($response->successful()) {
-                    $data = $response->json();
-
-                    return collect($data)
-                        ->filter(fn($h) => !empty($h['holiday_date']) && ($h['is_national_holiday'] ?? false))
-                        ->pluck('holiday_date')
-                        ->values()
-                        ->toArray();
-                }
-            } catch (\Throwable $e) {
-                // Fallback: kembalikan array kosong jika API gagal
-            }
-
-            return [];
-        });
+        return config("hari_libur.{$year}") ?? [];
     }
 
-
-    public static function isHoliday(Carbon $date): bool
+    public static function isHoliday(Carbon $date, ?int $tenantId = null): bool
     {
-        return self::isWeekend($date) || self::isNationalHoliday($date);
+        return self::getHolidayName($date, $tenantId) !== null;
     }
 
     /**
@@ -55,48 +33,39 @@ class HolidayService
     }
 
     /**
-     * Cek apakah tanggal termasuk tanggal merah nasional.
+     * Cek apakah tanggal ditandai libur (libur resmi atau libur kantor), di luar akhir pekan biasa.
      */
-    public static function isNationalHoliday(Carbon $date): bool
+    public static function isNationalHoliday(Carbon $date, ?int $tenantId = null): bool
     {
-        $holidays = self::getHolidays($date->year);
-        return in_array($date->toDateString(), $holidays);
+        return self::namaTanggalMerah($date, $tenantId) !== null;
     }
 
     /**
-     * Ambil nama hari libur untuk tanggal tertentu (jika ada).
+     * Ambil nama hari libur untuk tanggal tertentu; NULL bila hari kerja.
      */
-    public static function getHolidayName(Carbon $date): ?string
+    public static function getHolidayName(Carbon $date, ?int $tenantId = null): ?string
     {
         if (self::isWeekend($date)) {
             return $date->isSaturday() ? 'Sabtu' : 'Minggu';
         }
 
-        try {
-            $response = Http::timeout(10)->get(self::API_URL, ['year' => $date->year]);
-
-            if ($response->successful()) {
-                $data = $response->json();
-                $dateStr = $date->toDateString();
-
-                foreach ($data as $holiday) {
-                    if (($holiday['holiday_date'] ?? '') === $dateStr && ($holiday['is_national_holiday'] ?? false)) {
-                        return $holiday['holiday_name'] ?? 'Hari Libur Nasional';
-                    }
-                }
-            }
-        } catch (\Throwable $e) {
-            // ignore
-        }
-
-        return null;
+        return self::namaTanggalMerah($date, $tenantId);
     }
 
-    /**
-     * Hapus cache hari libur untuk tahun tertentu (untuk refresh manual).
-     */
-    public static function clearCache(int $year): void
+    private static function namaTanggalMerah(Carbon $date, ?int $tenantId): ?string
     {
-        Cache::forget('holiday_list_' . $year);
+        $tenantId ??= Tenant::currentId();
+        $tanggal = $date->toDateString();
+
+        $kantor = $tenantId === null ? null : HariLibur::withoutGlobalScope(TenantScope::class)
+            ->where('tenant_id', $tenantId)
+            ->where('tanggal', $tanggal)
+            ->first();
+
+        if ($kantor) {
+            return $kantor->jenis === HariLibur::MASUK ? null : ($kantor->keterangan ?: 'Libur kantor');
+        }
+
+        return self::liburResmi($date->year)[$tanggal] ?? null;
     }
 }

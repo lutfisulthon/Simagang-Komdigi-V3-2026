@@ -439,6 +439,12 @@ Route::middleware(['auth', 'industri', 'mitra.approved'])->prefix('industri')->n
         Route::get('/pratinjau', 'pratinjau')->name('pratinjau');
         Route::get('/panduan', 'panduan')->name('panduan');
     });
+    Route::controller(\App\Http\Controllers\HariLiburController::class)->prefix('hari-libur')->name('hari-libur.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{tanggal}/masuk', 'masuk')->name('masuk');
+        Route::delete('/{tanggal}', 'destroy')->name('destroy');
+    });
     Route::resource('sharing-session', \App\Http\Controllers\Industri\IndustriSharingSessionController::class)->except(['show']);
     Route::get('/monitoring', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'index'])->name('monitoring.index');
     Route::get('/monitoring/search-suggest', [\App\Http\Controllers\Industri\IndustriMonitoringController::class, 'searchSuggest'])->name('monitoring.search-suggest');
@@ -640,6 +646,14 @@ Route::middleware(['auth', 'admin', 'tenant-pusat'])->prefix('admin')->name('adm
         Route::get('/verifikasi-lowongan/{id}', [AdminVerifikasiLowonganController::class, 'show'])->name('verifikasi.show');
         Route::patch('/verifikasi-lowongan/{id}/approve', [AdminVerifikasiLowonganController::class, 'approve'])->name('verifikasi.approve');
         Route::patch('/verifikasi-lowongan/{id}/reject', [AdminVerifikasiLowonganController::class, 'reject'])->name('verifikasi.reject');
+    });
+
+    // Hari libur BBLSDM
+    Route::middleware('permission:manage_attendance')->controller(\App\Http\Controllers\HariLiburController::class)->prefix('hari-libur')->name('hari-libur.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{tanggal}/masuk', 'masuk')->name('masuk');
+        Route::delete('/{tanggal}', 'destroy')->name('destroy');
     });
 
     // Attendance Monitoring Route

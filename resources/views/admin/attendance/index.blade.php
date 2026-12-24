@@ -82,6 +82,7 @@
 @section('content')
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
+            <x-penanda-libur class="mb-6" />
 
             {{-- ── SANITASI FOTO ABSENSI ── --}}
 <div class="panel mb-6">

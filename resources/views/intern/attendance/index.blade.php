@@ -10,6 +10,8 @@
     <div class="dash-bg py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
+            <x-penanda-libur />
+
             <!-- Statistics Cards (Optional - untuk informasi tambahan) -->
             @if ($attendances->count() > 0 || $todayVirtualAbsent)
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
@@ -26,7 +28,7 @@
                     <i class="fas fa-clipboard-list"></i>
                     <h2>Riwayat Absensi</h2>
                     <div class="table-actions">
-                        @if ($cekaktif && ($attendances->count() > 0 || $todayVirtualAbsent))
+                        @if ($cekaktif && !$namaLibur && ($attendances->count() > 0 || $todayVirtualAbsent))
                             <a href="{{ route('intern.attendance.create') }}" class="page-btn"><i class="fas fa-plus"></i> Absensi Baru</a>
                         @endif
                     </div>
@@ -190,8 +192,10 @@
                                             <div class="flex flex-col items-center justify-center text-gray-500">
                                                 <i class="fas fa-inbox text-5xl mb-3 text-gray-300"></i>
                                                 <p class="text-lg font-medium">Belum ada data absensi.</p>
-                                                <p class="text-sm mt-2">Mulai dengan membuat absensi baru.</p>
-                                                @if ($cekaktif)
+                                                @if (!$namaLibur)
+                                                    <p class="text-sm mt-2">Mulai dengan membuat absensi baru.</p>
+                                                @endif
+                                                @if ($cekaktif && !$namaLibur)
                                                     <a href="{{ route('intern.attendance.create') }}"
                                                         class="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-300">
                                                         <i class="fas fa-plus mr-2"></i>Buat Absensi

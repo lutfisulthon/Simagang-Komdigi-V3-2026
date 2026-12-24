@@ -9,6 +9,8 @@
 @section('content')
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <x-penanda-libur />
+
 
             {{-- ── FILTER PANEL ────────────────────────────── --}}
             <div class="panel panel-filter a2">

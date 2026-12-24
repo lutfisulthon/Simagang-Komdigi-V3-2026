@@ -36,7 +36,8 @@ class AttendanceController extends Controller
 
 
         $todayVirtualAbsent = false;
-        $isWorkday = !HolidayService::isHoliday($nowWita);
+        $namaLibur = HolidayService::getHolidayName($nowWita);
+        $isWorkday = $namaLibur === null;
         $hasTodayRecord = Attendance::where('intern_id', $intern->id)
             ->whereDate('date', $todayWita)
             ->exists();
@@ -51,7 +52,7 @@ class AttendanceController extends Controller
 
         return view('intern.attendance.index', compact(
             'attendances', 'totalHadir', 'totalIzin', 'totalSakit', 'totalTidakHadir',
-            'todayVirtualAbsent', 'todayWita', 'cekaktif'
+            'todayVirtualAbsent', 'todayWita', 'cekaktif', 'namaLibur'
         ));
     }
 
@@ -71,7 +72,7 @@ class AttendanceController extends Controller
         if (HolidayService::isNationalHoliday($nowWita)) {
             $holidayName = HolidayService::getHolidayName($nowWita) ?? 'Hari Libur Nasional';
             return redirect()->route('intern.attendance.index')
-                ->with('info', "Hari ini libur nasional ({$holidayName}), tidak ada absensi.");
+                ->with('info', "Hari ini libur ({$holidayName}), tidak ada absensi.");
         }
 
         $checkInStart = env('ATTENDANCE_CHECKIN_START', '08:00');
@@ -109,7 +110,7 @@ class AttendanceController extends Controller
 
         if (HolidayService::isNationalHoliday($nowWita)) {
             $holidayName = HolidayService::getHolidayName($nowWita) ?? 'Hari Libur Nasional';
-            return back()->withErrors(['error' => "Hari ini libur nasional ({$holidayName}), tidak bisa melakukan absensi."]);
+            return back()->withErrors(['error' => "Hari ini libur ({$holidayName}), tidak bisa melakukan absensi."]);
         }
 
         $todayAttendance = Attendance::where('intern_id', $intern->id)

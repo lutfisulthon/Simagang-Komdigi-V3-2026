@@ -55,19 +55,25 @@ class MarkAlfaCommand extends Command
             return self::SUCCESS;
         }
 
-        // Skip jika tanggal merah nasional
-        if (HolidayService::isNationalHoliday($nowWita)) {
-            $holidayName = HolidayService::getHolidayName($nowWita) ?? 'Hari Libur Nasional';
-            $this->info("Hari ini libur ({$holidayName}) — tidak ada proses alfa.");
-            return self::SUCCESS;
+        // Hari libur diatur per kantor, jadi kantor yang libur dikeluarkan dulu.
+        $kantorMasuk = [];
+        foreach (Tenant::where('zona_waktu', $zona)->get(['id', 'nama_tenant']) as $tenant) {
+            $libur = HolidayService::getHolidayName($nowWita, $tenant->id);
+            if ($libur === null) {
+                $kantorMasuk[] = $tenant->id;
+            } else {
+                $this->info("{$tenant->nama_tenant} libur ({$libur}) — tidak ada proses alfa.");
+            }
         }
+
+        // Peserta tanpa kantor mengikuti zona bawaan dan daftar libur resmi.
+        $tanpaKantorMasuk = $zona === TimeService::ZONA_BAWAAN && ! HolidayService::isHoliday($nowWita);
 
         $interns = Intern::query()
             ->where('is_active', true)
             ->where(fn ($q) => $q
-                ->whereIn('tenant_id', Tenant::where('zona_waktu', $zona)->select('id'))
-                // Peserta tanpa kantor mengikuti zona bawaan.
-                ->when($zona === TimeService::ZONA_BAWAAN, fn ($w) => $w->orWhereNull('tenant_id')))
+                ->whereIn('tenant_id', $kantorMasuk)
+                ->when($tanpaKantorMasuk, fn ($w) => $w->orWhereNull('tenant_id')))
             ->whereDate('start_date', '<=', $todayWita)
             ->whereDate('end_date', '>=', $todayWita)
             ->get(['id']);

@@ -147,6 +147,9 @@ class DashboardController extends Controller
 
         $cekaktif = $intern && $intern->is_active;
 
+        // NULL pada hari kerja
+        $namaLibur = \App\Services\HolidayService::getHolidayName(\App\Services\TimeService::now());
+
         // Sharing Session Hari Ini
         $todaySharingSessions = SharingSession::with(['speakerUser', 'moderatorUser'])
             ->whereDate('session_date', \App\Services\TimeService::now()->toDateString())
@@ -213,6 +216,7 @@ class DashboardController extends Controller
             'microSkillApproved',
             'topMicroSkills',
             'cekaktif',
+            'namaLibur',
             'latestApprovedLogbook',
             'todaySharingSessions',
             'mustFillSharingMaterial',

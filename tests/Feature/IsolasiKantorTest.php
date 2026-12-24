@@ -18,7 +18,6 @@ use App\Services\TimeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\WorkspaceScenario;
@@ -154,10 +153,6 @@ class IsolasiKantorTest extends TestCase
 
     public function test_absen_keluar_memakai_jam_setempat(): void
     {
-        foreach (range(2025, 2027) as $tahun) {
-            Cache::put('holiday_list_' . $tahun, [], 3600); // jangan memanggil API hari libur
-        }
-
         Storage::fake('local');
 
         // Rabu 15:30 WITA = 16:30 WIT: kantor Jayapura sudah boleh absen keluar, BBLSDM belum.
@@ -179,10 +174,6 @@ class IsolasiKantorTest extends TestCase
 
     public function test_alfa_ditandai_menurut_zona_kantor(): void
     {
-        foreach (range(2025, 2027) as $tahun) {
-            Cache::put('holiday_list_' . $tahun, [], 3600);
-        }
-
         // 09:30 WITA = 10:30 WIT: batas masuk (10:00) baru lewat di Jayapura.
         Carbon::setTestNow(Carbon::parse('2026-12-23 09:30:00', 'Asia/Makassar'));
         $this->artisan('attendance:mark-alfa')->assertSuccessful();

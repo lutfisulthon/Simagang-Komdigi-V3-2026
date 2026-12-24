@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Institusi;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Intern;
+use App\Models\Tenant;
 use App\Services\HolidayService;
 use App\Services\TimeService;
 use Illuminate\Http\Request;
@@ -99,13 +100,18 @@ class AttendanceController extends Controller
         // absen hari ini
         $todayAbsentInterns = collect();
 
-        $isWorkday = !HolidayService::isHoliday($nowWita);
+        // Peserta kampus bisa tersebar di beberapa kantor; hari liburnya mengikuti kantor masing-masing.
+        $libur = $interns->pluck('tenant_id')->unique()
+            ->mapWithKeys(fn ($id) => [(int) $id => HolidayService::getHolidayName($nowWita, $id)])
+            ->filter();
+        $namaKantor = Tenant::whereIn('id', $libur->keys())->pluck('nama_tenant', 'id');
+        $kantorLibur = $libur->mapWithKeys(fn ($nama, $id) => [$namaKantor[$id] ?? 'Tanpa kantor' => $nama])->all();
 
         $showAbsentToday =
             !$request->filled('date_from')
             && !$request->filled('date_to');
 
-        if ($isWorkday && $showAbsentToday) {
+        if ($showAbsentToday) {
 
             $presentIds = Attendance::whereIn('intern_id', $internIds)
                 ->whereDate('date', $todayWita)
@@ -115,6 +121,7 @@ class AttendanceController extends Controller
             // sedang berjalan. Alumni (dilepas atau lewat end_date) tidak perlu absen.
             $todayAbsentInterns = $interns
                 ->filter(fn ($intern) => $intern->is_active
+                    && !$libur->has((int) $intern->tenant_id)
                     && (!$intern->end_date || $intern->end_date->toDateString() >= $todayWita)
                     && (!$intern->start_date || $intern->start_date->toDateString() <= $todayWita))
                 ->whereNotIn('id', $presentIds->toArray());
@@ -131,6 +138,7 @@ class AttendanceController extends Controller
             'interns',
             'todayAbsentInterns',
             'todayWita',
+            'kantorLibur',
             'internStatistics'
         ));
     }

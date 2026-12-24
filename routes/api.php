@@ -57,7 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/sharing-sessions/{id}', [SharingSessionController::class, 'show']);
     Route::post('/sharing-sessions/{id}/update-materi', [SharingSessionController::class, 'updateMateri']);
 
-    // Cek hari libur (akhir pekan / libur nasional). ?date=YYYY-MM-DD, default hari ini (WITA).
+    // Cek hari libur (akhir pekan / libur resmi / libur kantor). ?date=YYYY-MM-DD, default hari ini (WITA).
     Route::get('/holiday/check', [HolidayController::class, 'check']);
 
     // Chatbot asisten SIMAGANG (RAG), controller sama dengan web. Body: { message }.

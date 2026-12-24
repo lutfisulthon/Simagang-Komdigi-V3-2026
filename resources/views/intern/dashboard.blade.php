@@ -221,6 +221,8 @@ document.addEventListener('DOMContentLoaded', function() {
                                     @else background:#fee2e2;color:#b91c1c; @endif">
                                     {{ ucfirst($todayAttendance->status) }}
                                 </span>
+                            @elseif($namaLibur)
+                                <span class="m-badge" style="background:#fef3c7;color:#92400e;">Libur</span>
                             @else
                                 <span class="m-badge" style="background:#f1f5f9;color:#64748b;">Belum Absen</span>
                             @endif
@@ -377,6 +379,12 @@ document.addEventListener('DOMContentLoaded', function() {
                                             </div>
                                         </div>
                                     @endif
+                                </div>
+                            @elseif($namaLibur)
+                                <div class="m-empty py-8">
+                                    <i class="fas fa-calendar-day text-amber-500"></i>
+                                    <p class="font-bold text-slate-800 dark:text-slate-200">Hari ini libur: {{ $namaLibur }}</p>
+                                    <p>Anda tidak perlu melakukan absensi dan tidak dihitung Tidak Hadir.</p>
                                 </div>
                             @else
                                 <div class="m-empty py-8">

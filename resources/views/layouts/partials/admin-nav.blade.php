@@ -19,6 +19,7 @@
             ['route' => 'admin.verifikasi.index', 'match' => ['admin.verifikasi.*'], 'icon' => 'fa-clipboard-check', 'label' => 'Verifikasi Lowongan', 'tone' => 'teal', 'can' => 'view_verifikasi_lowongan'],
             ['route' => 'admin.pengajuan.index', 'match' => ['admin.pengajuan.*'], 'icon' => 'fa-file-contract', 'label' => 'Pengajuan', 'tone' => 'orange', 'can' => 'manage_pengajuan'],
             ['route' => 'admin.attendance.index', 'match' => ['admin.attendance.*'], 'icon' => 'fa-calendar-check', 'label' => 'Absensi', 'tone' => 'green', 'can' => 'view_attendance'],
+            ['route' => 'admin.hari-libur.index', 'match' => ['admin.hari-libur.*'], 'icon' => 'fa-calendar-day', 'label' => 'Hari Libur', 'tone' => 'amber', 'can' => 'manage_attendance'],
             ['route' => 'admin.logbook.index', 'match' => ['admin.logbook.*'], 'icon' => 'fa-book-open', 'label' => 'Logbook', 'tone' => 'amber', 'can' => 'view_logbook'],
             ['route' => 'admin.microskill.index', 'match' => ['admin.microskill.index', 'admin.microskill.create', 'admin.microskill.edit', 'admin.microskill.show'], 'icon' => 'fa-award', 'label' => 'Mikro Skill', 'tone' => 'orange'],
             ['route' => 'admin.sharing-session.index', 'match' => ['admin.sharing-session.*'], 'icon' => 'fa-comments', 'label' => 'Sharing Session', 'tone' => 'teal'],

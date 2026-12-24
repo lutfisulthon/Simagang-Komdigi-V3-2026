@@ -11,6 +11,7 @@
             ['route' => 'industri.mentor.index', 'match' => ['industri.mentor.*'], 'icon' => 'fa-chalkboard-user', 'label' => 'Mentor', 'tone' => 'teal'],
             ['route' => 'industri.sharing-session.index', 'match' => ['industri.sharing-session.*'], 'icon' => 'fa-comments', 'label' => 'Sharing Session', 'tone' => 'green'],
             ['route' => 'industri.aktivitas.index', 'match' => ['industri.aktivitas.*'], 'icon' => 'fa-newspaper', 'label' => 'Aktivitas', 'tone' => 'rose'],
+            ['route' => 'industri.hari-libur.index', 'match' => ['industri.hari-libur.*'], 'icon' => 'fa-calendar-day', 'label' => 'Hari Libur', 'tone' => 'amber'],
             ['route' => 'industri.sertifikat.edit', 'match' => ['industri.sertifikat.*'], 'icon' => 'fa-certificate', 'label' => 'Template Sertifikat', 'tone' => 'amber'],
         ],
         'Monitoring' => [

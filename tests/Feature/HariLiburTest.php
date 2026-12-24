@@ -1,0 +1,256 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Attendance;
+use App\Models\HariLibur;
+use App\Models\Industri;
+use App\Models\Institusi;
+use App\Models\Lowongan;
+use App\Models\Pengajuan;
+use App\Models\PengajuanDetail;
+use App\Models\Tenant;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
+use Spatie\Permission\Models\Permission;
+use Tests\Concerns\WorkspaceScenario;
+use Tests\TestCase;
+
+/** Hari libur (termasuk cuti bersama) tidak perlu absensi dan diberi penanda. */
+class HariLiburTest extends TestCase
+{
+    use RefreshDatabase, WorkspaceScenario;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::preventStrayRequests();
+        $this->setUpScenario();
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function padaTanggal(string $waktu): void
+    {
+        Carbon::setTestNow(Carbon::parse($waktu, 'Asia/Makassar'));
+    }
+
+    public function test_kamis_cuti_bersama_diberi_penanda_dan_absensi_ditutup(): void
+    {
+        $this->padaTanggal('2026-12-24 09:00:00');
+        $this->actingAs($this->ahmad->user);
+
+        $this->get(route('intern.dashboard'))->assertOk()
+            ->assertSee('Hari ini libur: Cuti Bersama Natal')
+            ->assertDontSee('Anda belum melakukan absensi hari ini');
+        $this->get(route('intern.attendance.index'))->assertOk()
+            ->assertSee('Hari ini libur: Cuti Bersama Natal')
+            ->assertDontSee('Belum melakukan absensi hari ini')
+            ->assertDontSee(route('intern.attendance.create'));
+        $this->get(route('intern.attendance.create'))->assertRedirect(route('intern.attendance.index'));
+
+        $this->post(route('intern.attendance.store'), ['status' => 'sakit', 'note' => 'x'])->assertSessionHasErrors('error');
+        $this->assertSame(0, Attendance::count());
+    }
+
+    public function test_alfa_tidak_ditandai_saat_cuti_bersama(): void
+    {
+        $this->padaTanggal('2026-12-24 12:05:00');
+        $this->artisan('attendance:mark-alfa', ['--zona' => 'Asia/Makassar'])->assertSuccessful();
+
+        $this->assertSame(0, Attendance::count());
+    }
+
+    public function test_mentor_melihat_penanda_libur(): void
+    {
+        $this->padaTanggal('2026-12-24 13:00:00');
+        $this->actingAs($this->rudy->user)->get(route('mentor.attendance.index'))->assertOk()
+            ->assertSee('Hari ini libur: Cuti Bersama Natal');
+    }
+
+    public function test_hari_kerja_tidak_diberi_penanda(): void
+    {
+        $this->padaTanggal('2026-12-23 09:00:00');
+        $this->actingAs($this->ahmad->user);
+
+        $this->get(route('intern.dashboard'))->assertOk()
+            ->assertSee('Anda belum melakukan absensi hari ini')->assertDontSee('Hari ini libur');
+        $this->get(route('intern.attendance.index'))->assertOk()
+            ->assertSee('Belum melakukan absensi hari ini')->assertDontSee('Hari ini libur');
+    }
+
+    public function test_api_mobile_mengirim_status_libur(): void
+    {
+        $this->padaTanggal('2026-12-24 09:00:00');
+        $this->actingAs($this->ahmad->user, 'sanctum')->getJson('/api/attendance/today')->assertOk()
+            ->assertJsonPath('is_holiday', true)->assertJsonPath('holiday_name', 'Cuti Bersama Natal');
+    }
+
+    // ── Pengaturan per kantor ──
+
+    private function tandaiLibur(User $pengelola, string $tanggal, string $keterangan = 'Acara kantor')
+    {
+        auth()->forgetGuards();
+
+        return $this->actingAs($pengelola)->post(route('industri.hari-libur.store'), compact('tanggal', 'keterangan'));
+    }
+
+    public function test_libur_satu_kantor_tidak_berlaku_di_kantor_lain(): void
+    {
+        [$a, , $kantorA] = $this->makeKantor('Kantor A');
+        [$b, , $kantorB] = $this->makeKantor('Kantor B');
+        $this->kantorUji = $kantorA;
+        $internA = $this->makeIntern('Intern A');
+        $this->kantorUji = $kantorB;
+        $internB = $this->makeIntern('Intern B');
+        $this->kantorUji = null;
+
+        $this->padaTanggal('2026-12-23 09:00:00');
+        $this->tandaiLibur($a, '2026-12-23')->assertSessionHasNoErrors();
+
+        $this->actingAs($internA->user)->get(route('intern.dashboard'))->assertSee('Hari ini libur: Acara kantor');
+        auth()->forgetGuards();
+        $this->actingAs($internB->user)->get(route('intern.dashboard'))->assertDontSee('Hari ini libur');
+        auth()->forgetGuards();
+        $this->actingAs($b)->get(route('industri.hari-libur.index'))->assertOk()->assertDontSee('Acara kantor');
+
+        // Kantor B tidak bisa menghapus libur kantor A.
+        $this->delete(route('industri.hari-libur.destroy', '2026-12-23'))->assertNotFound();
+        $this->assertSame(1, HariLibur::withoutGlobalScopes()->count());
+
+        auth()->forgetGuards();
+        $this->padaTanggal('2026-12-23 12:05:00');
+        $this->artisan('attendance:mark-alfa')->assertSuccessful();
+        $alfa = Attendance::withoutGlobalScopes()->pluck('intern_id');
+        $this->assertFalse($alfa->contains($internA->id));
+        $this->assertTrue($alfa->contains($internB->id));
+        $this->assertTrue($alfa->contains($this->ahmad->id));
+    }
+
+    public function test_kantor_bisa_tetap_masuk_saat_cuti_bersama_lalu_libur_lagi(): void
+    {
+        [$a, , $kantorA] = $this->makeKantor('Kantor A');
+        $this->kantorUji = $kantorA;
+        $internA = $this->makeIntern('Intern A');
+        $this->kantorUji = null;
+        $this->padaTanggal('2026-12-24 12:05:00');
+
+        $this->actingAs($a)->put(route('industri.hari-libur.masuk', '2026-12-24'))->assertSessionHas('success');
+        $this->get(route('industri.hari-libur.index'))->assertOk()->assertSee('Tetap masuk');
+        auth()->forgetGuards();
+        $this->artisan('attendance:mark-alfa')->assertSuccessful();
+        // BBLSDM tetap libur, jadi hanya peserta kantor A yang alfa.
+        $this->assertSame([$internA->id], Attendance::withoutGlobalScopes()->pluck('intern_id')->all());
+
+        $this->actingAs($a)->delete(route('industri.hari-libur.destroy', '2026-12-24'))->assertSessionHas('success');
+        $this->assertSame(0, Attendance::withoutGlobalScopes()->count());
+
+        // Hanya libur resmi yang bisa dijadikan "tetap masuk".
+        $this->put(route('industri.hari-libur.masuk', '2026-12-23'))->assertNotFound();
+        $this->put(route('industri.hari-libur.masuk', 'ngawur'))->assertNotFound();
+    }
+
+    public function test_menandai_libur_hanya_menghapus_alfa_kantor_itu_di_tanggal_itu(): void
+    {
+        [$a, , $kantorA] = $this->makeKantor('Kantor A');
+        $this->kantorUji = $kantorA;
+        [$satu, $dua] = [$this->makeIntern('Satu'), $this->makeIntern('Dua')];
+        $this->kantorUji = null;
+        $this->padaTanggal('2026-12-23 15:00:00');
+
+        $hapus = Attendance::create(['intern_id' => $satu->id, 'date' => '2026-12-22', 'status' => 'alfa']);
+        $tetap = [
+            Attendance::create(['intern_id' => $dua->id, 'date' => '2026-12-22', 'status' => 'hadir', 'check_in' => '08:00:00'])->id,
+            Attendance::create(['intern_id' => $satu->id, 'date' => '2026-12-21', 'status' => 'alfa'])->id,
+            Attendance::create(['intern_id' => $this->ahmad->id, 'date' => '2026-12-22', 'status' => 'alfa'])->id,
+        ];
+
+        $this->tandaiLibur($a, '2026-12-22')->assertSessionHasNoErrors();
+        $this->assertEqualsCanonicalizing($tetap, Attendance::withoutGlobalScopes()->pluck('id')->all());
+        $this->assertNotContains($hapus->id, $tetap);
+    }
+
+    public function test_tanggal_yang_sudah_libur_ditolak(): void
+    {
+        [$a] = $this->makeKantor('Kantor A');
+        $this->padaTanggal('2026-12-23 09:00:00');
+
+        $this->tandaiLibur($a, '2026-12-26')->assertSessionHasErrors('tanggal'); // Sabtu
+        $this->tandaiLibur($a, '2026-12-25')->assertSessionHasErrors('tanggal'); // Natal
+        $this->tandaiLibur($a, '2026-13-99')->assertSessionHasErrors('tanggal');
+        $this->tandaiLibur($a, '2026-12-22', '')->assertSessionHasErrors('keterangan');
+        $this->assertSame(0, HariLibur::withoutGlobalScopes()->count());
+    }
+
+    public function test_admin_mengatur_libur_bblsdm_dan_perlu_izin(): void
+    {
+        $this->padaTanggal('2026-12-23 09:00:00');
+        $data = ['tanggal' => '2026-12-23', 'keterangan' => 'Libur BBLSDM'];
+        Permission::findOrCreate('manage_attendance', 'web');
+
+        $this->actingAs($this->admin)->post(route('admin.hari-libur.store'), $data)->assertForbidden();
+        $this->admin->givePermissionTo('manage_attendance');
+        $this->post(route('admin.hari-libur.store'), $data)->assertSessionHasNoErrors();
+        $this->get(route('admin.hari-libur.index'))->assertOk()->assertSee('Libur BBLSDM');
+        $this->assertSame(Tenant::pusat()->id, HariLibur::withoutGlobalScopes()->sole()->tenant_id);
+
+        auth()->forgetGuards();
+        $this->actingAs($this->ahmad->user)->get(route('intern.dashboard'))->assertSee('Hari ini libur: Libur BBLSDM');
+        $this->get(route('industri.hari-libur.index'))->assertStatus(403);
+    }
+
+    /** Akun kampus mengenali pesertanya lewat email di pengajuan. */
+    private function daftarkanKampus(User $kampus, array $interns): void
+    {
+        $institusi = Institusi::create([
+            'user_id' => $kampus->id, 'nama_institusi' => 'Kampus Uji', 'jenis_institusi' => 'kampus',
+            'nomor_identitas' => '091001', 'no_hp' => '0812345678', 'is_active' => true,
+        ]);
+        $institusi->forceFill(['status' => 'disetujui'])->save();
+        $lowongan = Lowongan::create([
+            'industri_id' => Industri::withoutGlobalScopes()->firstOrFail()->id, 'judul_lowongan' => 'Magang',
+            'posisi_magang' => 'Backend', 'divisi' => 'TI', 'deskripsi_pekerjaan' => 'x', 'requirements' => 'x',
+            'fasilitas' => 'x', 'kuota_peserta' => 2, 'status' => 'dibuka', 'status_verifikasi' => 'disetujui',
+        ]);
+        $pengajuan = Pengajuan::create([
+            'institusi_id' => $institusi->id, 'lowongan_id' => $lowongan->id, 'surat_path' => 'uji.pdf', 'status' => 'pending',
+        ]);
+        foreach ($interns as $intern) {
+            PengajuanDetail::create(['pengajuan_id' => $pengajuan->id, 'nama' => $intern->user->name, 'email' => $intern->user->email]);
+        }
+    }
+
+    public function test_kampus_melihat_libur_menurut_kantor_pesertanya(): void
+    {
+        [$a, , $kantorA] = $this->makeKantor('Kantor A');
+        $this->kantorUji = $kantorA;
+        $internA = $this->makeIntern('Mahasiswa Kantor A');
+        $this->kantorUji = null;
+
+        $kampus = $this->makeUser('institusi', 'Kampus Uji');
+        $this->daftarkanKampus($kampus, [$internA, $this->ahmad]);
+        $this->padaTanggal('2026-12-23 09:00:00');
+        $this->tandaiLibur($a, '2026-12-23')->assertSessionHasNoErrors();
+
+        auth()->forgetGuards();
+        $r = $this->actingAs($kampus->fresh())->get(route('institusi.attendance.index'))->assertOk()
+            ->assertSee('Kantor A: Acara kantor');
+        $this->assertSame([$this->ahmad->id], $r->viewData('todayAbsentInterns')->pluck('id')->values()->all());
+    }
+
+    public function test_daftar_resmi_memakai_format_tanggal_yang_benar(): void
+    {
+        foreach (config('hari_libur') as $tahun => $daftar) {
+            foreach (array_keys($daftar) as $tanggal) {
+                $this->assertSame($tanggal, Carbon::parse($tanggal)->toDateString());
+                $this->assertStringStartsWith("{$tahun}-", $tanggal);
+            }
+        }
+    }
+}

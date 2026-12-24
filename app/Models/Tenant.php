@@ -225,6 +225,7 @@ class Tenant extends Model
     public function activityPosts()          { return $this->hasMany(ActivityPost::class); }
     public function publicChatMessages()     { return $this->hasMany(PublicChatMessage::class); }
     public function attendances()            { return $this->hasMany(Attendance::class); }
+    public function hariLiburs()             { return $this->hasMany(HariLibur::class); }
     public function logbooks()               { return $this->hasMany(Logbook::class); }
     public function certificates()           { return $this->hasMany(Certificate::class); }
     public function finalReports()           { return $this->hasMany(FinalReport::class); }

@@ -51,7 +51,7 @@ class AttendanceController extends Controller
         return response()->json([
             'success' => true,
             'data' => $todayAttendance,
-            'is_holiday' => HolidayService::isHoliday($nowWita) || HolidayService::isWeekend($nowWita),
+            'is_holiday' => HolidayService::isHoliday($nowWita),
             'holiday_name' => HolidayService::getHolidayName($nowWita),
             'server_time' => $nowWita->toDateTimeString(),
         ]);
@@ -94,7 +94,7 @@ class AttendanceController extends Controller
         $todayWita = $nowWita->toDateString();
 
         if (HolidayService::isWeekend($nowWita) || HolidayService::isNationalHoliday($nowWita)) {
-            return response()->json(['success' => false, 'message' => 'Hari ini libur.'], 400);
+            return response()->json(['success' => false, 'message' => 'Hari ini libur (' . HolidayService::getHolidayName($nowWita) . '), tidak perlu absensi.'], 400);
         }
 
         $todayAttendance = Attendance::where('intern_id', $intern->id)

@@ -30,7 +30,7 @@ Tanda **[BARU]** = ditambahkan pada pembaruan Desember 2026.
 | POST | `/notifications/read-all` **[BARU]** | Tandai semua dibaca |
 | GET/PUT | `/notifications/preferences` **[BARU]** | Pengaturan notifikasi. PUT body: `{ types: { "<jenis>": { in_app: bool, email: bool } } }` |
 | POST | `/chatbot` **[BARU]** | Body `{ message }` (maks 500 karakter) → `{ answer, sources, ... }`. Dibatasi 15 request/menit |
-| GET | `/holiday/check` **[BARU]** | `?date=YYYY-MM-DD` (default hari ini WITA) → `is_holiday, is_weekend, is_national_holiday, holiday_name` |
+| GET | `/holiday/check` **[BARU]** | `?date=YYYY-MM-DD` (default hari ini menurut zona kantor) → `is_holiday, is_weekend, is_national_holiday, holiday_name`. Mengikuti pengaturan libur kantor pengguna; `is_national_holiday` juga `true` untuk cuti bersama dan libur khusus kantor |
 
 ## Intern
 
