@@ -65,15 +65,15 @@
                     <table>
                         <thead>
                             <tr>
-                                <th style="min-width: 150px;">Nama</th>
+                                <th style="min-width: 140px;">Nama</th>
                                 @unless ($bisaMenilai)
-                                    <th style="min-width: 110px;">Mentor</th>
+                                    <th style="min-width: 100px;">Mentor</th>
                                 @endunless
-                                <th style="min-width: 110px;">Selesai Magang</th>
-                                <th style="min-width: 120px;">Laporan Akhir</th>
-                                <th style="min-width: 130px;">Sertifikat</th>
-                                <th style="min-width: 110px;">Tanggal Terbit</th>
-                                <th style="min-width: {{ $bisaMenilai ? 210 : 150 }}px;">Aksi</th>
+                                <th style="min-width: 95px;">Selesai Magang</th>
+                                <th style="min-width: 115px;">Laporan Akhir</th>
+                                <th style="min-width: 115px;">Sertifikat</th>
+                                <th style="min-width: 95px;">Tanggal Terbit</th>
+                                <th style="min-width: 200px;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -109,18 +109,20 @@
                                     </td>
                                     <td>{{ $sertifikat?->issue_date->locale('id')->translatedFormat('d M Y') ?? '—' }}</td>
                                     <td>
-                                        <div class="flex flex-wrap gap-2">
+                                        @php($labelNilai = ! $sertifikat ? 'Isi Nilai' : ($terbit || ! $bisaMenilai ? 'Lihat Nilai' : 'Ubah Nilai'))
+                                        <div class="aksi-baris">
                                             @if ($bisaMenilai)
-                                                <a href="{{ route('mentor.certificates.create', ['intern_id' => $intern->id]) }}" class="{{ $sertifikat ? 'page-back' : 'page-btn' }}">
-                                                    <i class="fas {{ $terbit ? 'fa-eye' : 'fa-star' }}"></i> {{ ! $sertifikat ? 'Isi Nilai' : ($terbit ? 'Lihat Nilai' : 'Ubah Nilai') }}
+                                                <a href="{{ route('mentor.certificates.create', ['intern_id' => $intern->id]) }}" title="{{ $labelNilai }}"
+                                                    class="aksi {{ $sertifikat ? 'aksi--biru' : 'aksi--utama' }}">
+                                                    <i class="fas {{ $terbit ? 'fa-eye' : 'fa-star' }}"></i> {{ $terbit ? 'Nilai' : $labelNilai }}
                                                 </a>
                                             @elseif ($sertifikat)
-                                                <a href="{{ route($rute . '.show', $sertifikat) }}" class="page-back"><i class="fas fa-eye"></i> Lihat Nilai</a>
+                                                <a href="{{ route($rute . '.show', $sertifikat) }}" title="{{ $labelNilai }}" class="aksi aksi--biru"><i class="fas fa-eye"></i> Nilai</a>
                                             @else
                                                 <span style="font-size: 12px; color: #6b7280;">Menunggu penilaian mentor</span>
                                             @endif
                                             @if ($sertifikat && $bisaCetak)
-                                                <a href="{{ route($rute . '.print', $sertifikat) }}" target="_blank" class="page-back"><i class="fas fa-certificate"></i> Lihat Sertifikat</a>
+                                                <a href="{{ route($rute . '.print', $sertifikat) }}" target="_blank" title="Lihat Sertifikat (PDF)" class="aksi aksi--kuning"><i class="fas fa-certificate"></i> Sertifikat</a>
                                             @endif
                                         </div>
                                     </td>

@@ -374,7 +374,7 @@
 
     T('industri-certificate', ['^/industri/certificates$'], 'Sertifikat Peserta', 'Melihat status, nilai, dan hasil cetak sertifikat peserta. Nilainya diisi mentor.', [
         S(FILTER, 'Cari dan saring', 'Cari nama peserta, atau saring menurut status sertifikatnya.'),
-        S(TABLE, 'Daftar peserta', 'Klik "Lihat Nilai" untuk rincian nilai, atau "Lihat Sertifikat" untuk membuka PDF-nya.'),
+        S(TABLE, 'Daftar peserta', 'Klik "Nilai" untuk rincian nilai, atau "Sertifikat" untuk membuka PDF-nya.'),
     ]),
     T('industri-report', ['^/industri/report$'], 'Monitoring Laporan', 'Memantau laporan akhir peserta magang di perusahaan Anda.', [
         S(FILTER, 'Saring laporan', 'Pilih peserta atau status laporan.'),
