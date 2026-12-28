@@ -171,7 +171,7 @@
                         <!-- Kolom Kanan -->
                         <div class="lg:col-span-1">
                             @if ($pengajuan->lowongan)
-                            <div class="section-card p-5 sm:p-6 sticky top-6 border-l-4 border-l-purple-500">
+                            <div class="section-card p-5 sm:p-6 sticky top-6">
                                 <div class="section-title">
                                     <div class="section-icon bg-purple-50 text-purple-600">
                                         <i class="fas fa-briefcase"></i>
@@ -240,7 +240,7 @@
 
                         <div class="space-y-4">
                             @foreach ($pengajuan->details as $detail)
-                                <div class="info-card p-5 sm:p-6 border-l-4 border-l-blue-400">
+                                <div class="info-card p-5 sm:p-6">
                                     <div class="flex items-center justify-between mb-4">
                                         <h3 class="text-base font-bold text-blue-600">
                                             <i class="fas fa-user-circle mr-2"></i>Peserta #{{ $loop->iteration }}
