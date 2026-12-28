@@ -12,6 +12,8 @@
 
             <x-penanda-libur />
 
+            @php $statusCheckIn = \App\Models\Attendance::statusCheckIn(); @endphp
+
             <!-- Statistics Cards (Optional - untuk informasi tambahan) -->
             @if ($attendances->count() > 0 || $todayVirtualAbsent)
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
@@ -29,7 +31,11 @@
                     <h2>Riwayat Absensi</h2>
                     <div class="table-actions">
                         @if ($cekaktif && !$namaLibur && ($attendances->count() > 0 || $todayVirtualAbsent))
-                            <a href="{{ route('intern.attendance.create') }}" class="page-btn"><i class="fas fa-plus"></i> Absensi Baru</a>
+                            @if ($statusCheckIn === 'buka')
+                                <a href="{{ route('intern.attendance.create') }}" class="page-btn"><i class="fas fa-plus"></i> Absensi Baru</a>
+                            @elseif ($todayVirtualAbsent)
+                                <span class="page-chip"><i class="fas fa-clock"></i> Absensi masuk pukul {{ \App\Models\Attendance::labelJamCheckIn() }}</span>
+                            @endif
                         @endif
                     </div>
                 </div>
@@ -82,7 +88,7 @@
                                             </span>
                                         </td>
                                         <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-400 italic">
-                                            Belum melakukan absensi hari ini
+                                            {{ $statusCheckIn === 'tutup' ? 'Tidak bisa absen, sudah lewat jam absensi' : 'Belum melakukan absensi hari ini' }}
                                         </td>
                                     </tr>
                                 @endif
@@ -192,10 +198,10 @@
                                             <div class="flex flex-col items-center justify-center text-gray-500">
                                                 <i class="fas fa-inbox text-5xl mb-3 text-gray-300"></i>
                                                 <p class="text-lg font-medium">Belum ada data absensi.</p>
-                                                @if (!$namaLibur)
+                                                @if (!$namaLibur && $statusCheckIn === 'buka')
                                                     <p class="text-sm mt-2">Mulai dengan membuat absensi baru.</p>
                                                 @endif
-                                                @if ($cekaktif && !$namaLibur)
+                                                @if ($cekaktif && !$namaLibur && $statusCheckIn === 'buka')
                                                     <a href="{{ route('intern.attendance.create') }}"
                                                         class="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-300">
                                                         <i class="fas fa-plus mr-2"></i>Buat Absensi

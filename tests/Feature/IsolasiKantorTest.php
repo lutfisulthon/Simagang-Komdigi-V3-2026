@@ -175,8 +175,8 @@ class IsolasiKantorTest extends TestCase
 
     public function test_alfa_ditandai_menurut_zona_kantor(): void
     {
-        // 09:30 WITA = 10:30 WIT: batas masuk (10:00) baru lewat di Jayapura.
-        Carbon::setTestNow(Carbon::parse('2026-12-23 09:30:00', 'Asia/Makassar'));
+        // 11:30 WITA = 12:30 WIT: batas masuk (12:00) baru lewat di Jayapura.
+        Carbon::setTestNow(Carbon::parse('2026-12-23 11:30:00', 'Asia/Makassar'));
         $this->artisan('attendance:mark-alfa')->assertSuccessful();
 
         $this->assertSame([$this->internJ->id], Attendance::where('status', 'alfa')->pluck('intern_id')->all());

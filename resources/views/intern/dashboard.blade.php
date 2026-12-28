@@ -87,12 +87,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="mdash py-7">
     <div class="mdash-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Tanpa banner profil: identitas & periode ada di kartu "Informasi Bimbingan"; persentase hadir di kartu ringkasan. --}}
-        @if($certificate && ($certificate->issue_date->isToday() || $certificate->issue_date->isPast()))
-            <div class="page-actions a1">
-                <a href="{{ route('intern.certificates.print', $certificate->id) }}" target="_blank" class="page-btn page-btn--warn"><i class="fas fa-award"></i> Unduh Sertifikat Magang</a>
-            </div>
-        @endif
-
         {{-- ── RINGKASAN (di luar area native agar ikut mode gelap umum) ── --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 a2" style="margin:0 0 20px;">
             <x-stat-card color="green" icon="fa-calendar-check" :value="$totalHadir" label="Hadir" :hint="$pctHadir . '% kehadiran'" />
@@ -101,6 +95,9 @@ document.addEventListener('DOMContentLoaded', function() {
             <x-stat-card color="slate" icon="fa-user-xmark" :value="$totalTidakHadir" label="Tidak Hadir" :hint="$pctAlfa . '% dari total'" />
             <x-stat-card color="teal" icon="fa-file-signature" :value="$hasFinalReport ? 'Sudah' : 'Belum'" label="Laporan Akhir" :hint="$hasFinalReport ? 'Terkirim' : 'Belum diunggah'" />
             <x-stat-card color="purple" icon="fa-award" label="Mikro Skill" :hint="$microPct . '% terselesaikan'">{{ $microSkillApproved }}<small>/{{ $microSkillTotal }}</small></x-stat-card>
+            @if($certificate && ($certificate->issue_date->isToday() || $certificate->issue_date->isPast()))
+                <x-stat-card color="orange" icon="fa-download" value="Terbit" label="Sertifikat" hint="Unduh Sertifikat Magang" :href="route('intern.certificates.print', $certificate->id)" target="_blank" />
+            @endif
         </div>
 
             {{-- ── WORKSPACE INTEGRATION (di luar area native agar ikut mode gelap otomatis) ── --}}
@@ -207,6 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     {{-- KARTU STATUS ABSENSI HARI INI & KAMERA CHECKOUT --}}
                     <div class="m-card a3">
+                        @php $statusCheckIn = \App\Models\Attendance::statusCheckIn(); @endphp
                         <div class="m-card__head">
                             <div class="m-ico tone-green"><i class="fas fa-calendar-check"></i></div>
                             <div>
@@ -219,17 +217,19 @@ document.addEventListener('DOMContentLoaded', function() {
                                     @elseif($todayAttendance->status=='izin') background:#fef9c3;color:#a16207;
                                     @elseif($todayAttendance->status=='sakit') background:#ffedd5;color:#c2410c;
                                     @else background:#fee2e2;color:#b91c1c; @endif">
-                                    {{ ucfirst($todayAttendance->status) }}
+                                    {{ $todayAttendance->status === 'alfa' ? 'Tidak Hadir' : ucfirst($todayAttendance->status) }}
                                 </span>
                             @elseif($namaLibur)
                                 <span class="m-badge" style="background:#fef3c7;color:#92400e;">Libur</span>
+                            @elseif($statusCheckIn === 'tutup')
+                                <span class="m-badge" style="background:#fee2e2;color:#b91c1c;">Absensi Ditutup</span>
                             @else
                                 <span class="m-badge" style="background:#f1f5f9;color:#64748b;">Belum Absen</span>
                             @endif
                         </div>
 
                         <div class="m-card__body">
-                            @if($todayAttendance)
+                            @if($todayAttendance && $todayAttendance->status !== 'alfa')
                                 <div class="space-y-4">
                                     {{-- Baris Info Waktu --}}
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -272,6 +272,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
                                     {{-- Form Checkout Kamera jika belum checkout --}}
                                     @if(!$todayAttendance->check_out && $todayAttendance->status === 'hadir')
+                                        @php
+                                            $sekarang = \App\Services\TimeService::now();
+                                            $bukaCheckOut = $sekarang->copy()->setTimeFromTimeString(\App\Models\Attendance::MULAI_CHECK_OUT);
+                                            $belumBisaCheckOut = $sekarang->lt($bukaCheckOut);
+                                        @endphp
                                         <form action="{{ route('intern.attendance.checkout') }}"
                                               method="POST"
                                               enctype="multipart/form-data"
@@ -289,6 +294,16 @@ document.addEventListener('DOMContentLoaded', function() {
                                                 </p>
                                             </div>
 
+                                            @if($belumBisaCheckOut)
+                                                <p id="checkoutBelumBuka"
+                                                   data-sisa-detik="{{ $bukaCheckOut->getTimestamp() - $sekarang->getTimestamp() }}"
+                                                   class="text-sm font-semibold text-amber-600">
+                                                    <i class="fas fa-clock mr-1"></i>
+                                                    Check out bisa dilakukan mulai pukul {{ \App\Models\Attendance::MULAI_CHECK_OUT }} {{ \App\Services\TimeService::label() }}.
+                                                </p>
+                                            @endif
+
+                                            <div id="checkoutIsian" class="space-y-4" @if($belumBisaCheckOut) hidden @endif>
                                             <div class="flex flex-col items-center justify-center">
                                                 <video id="checkoutVideo"
                                                        width="100%"
@@ -345,6 +360,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                                     Kirim Absensi Keluar
                                                 </button>
                                             </div>
+                                            </div>
                                         </form>
                                     @endif
 
@@ -386,6 +402,21 @@ document.addEventListener('DOMContentLoaded', function() {
                                     <p class="font-bold text-slate-800 dark:text-slate-200">Hari ini libur: {{ $namaLibur }}</p>
                                     <p>Anda tidak perlu melakukan absensi dan tidak dihitung Tidak Hadir.</p>
                                 </div>
+                            @elseif($todayAttendance || $statusCheckIn === 'tutup')
+                                <div class="m-empty py-8">
+                                    <i class="fas fa-calendar-xmark text-red-500"></i>
+                                    <p class="font-bold text-slate-800 dark:text-slate-200">Tidak bisa absen, sudah lewat jam absensi</p>
+                                    <p>Absensi masuk hanya bisa dilakukan pukul {{ \App\Models\Attendance::labelJamCheckIn() }}.</p>
+                                    @if($todayAttendance)
+                                        <p>Hari ini Anda tercatat Tidak Hadir.</p>
+                                    @endif
+                                </div>
+                            @elseif($statusCheckIn === 'belum')
+                                <div class="m-empty py-8">
+                                    <i class="fas fa-clock text-amber-500"></i>
+                                    <p class="font-bold text-slate-800 dark:text-slate-200">Absensi masuk belum dibuka</p>
+                                    <p>Absensi masuk bisa dilakukan pukul {{ \App\Models\Attendance::labelJamCheckIn() }}.</p>
+                                </div>
                             @else
                                 <div class="m-empty py-8">
                                     <i class="fas fa-calendar-plus text-blue-500"></i>
@@ -394,7 +425,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     @if($cekaktif)
                                         <div class="mt-4 flex justify-center">
                                             <a href="{{ route('intern.attendance.create') }}" class="m-btn m-btn-primary" style="width:auto;padding:10px 24px;">
-                                                <i class="fas fa-calendar-check mr-2"></i>
+                                                <i class="fas fa-calendar-check" style="display:inline;margin:0;font-size:inherit;opacity:1;"></i>
                                                 Absensi Sekarang
                                             </a>
                                         </div>
@@ -725,6 +756,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
 @push('scripts')
 <script>
+    // Form check out muncul sendiri saat jamnya tiba, tanpa perlu memuat ulang halaman
+    const checkoutBelumBuka = document.getElementById('checkoutBelumBuka');
+    if (checkoutBelumBuka) {
+        const waktuBuka = Date.now() + Number(checkoutBelumBuka.dataset.sisaDetik) * 1000;
+        const cekWaktuBuka = setInterval(() => {
+            if (Date.now() < waktuBuka) return;
+            clearInterval(cekWaktuBuka);
+            checkoutBelumBuka.remove();
+            document.getElementById('checkoutIsian').hidden = false;
+        }, 1000);
+    }
+
     // Inisialisasi Kamera Check Out
     const checkoutVideo = document.getElementById('checkoutVideo');
     const checkoutCanvas = document.getElementById('checkoutCanvas');

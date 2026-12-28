@@ -61,6 +61,7 @@ class Tenant extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'alfa_sampai' => 'date',
     ];
 
     /** Sedang di halaman publik: penyaring tenant dimatikan (lihat tanpaPenyaring()). */

@@ -59,6 +59,45 @@ class HariLiburTest extends TestCase
         $this->assertSame(0, Attendance::count());
     }
 
+    public function test_dashboard_memberi_keterangan_jam_sebelum_check_out_dibuka(): void
+    {
+        $this->padaTanggal('2026-12-28 15:59:00');
+        Attendance::create(['intern_id' => $this->ahmad->id, 'date' => '2026-12-28', 'status' => 'hadir', 'check_in' => now()]);
+        $this->actingAs($this->ahmad->user);
+
+        $this->get(route('intern.dashboard'))->assertOk()
+            ->assertSee('Check out bisa dilakukan mulai pukul 16:00 WITA.')
+            ->assertSee('data-sisa-detik="60"', false)
+            ->assertSee('id="checkoutIsian" class="space-y-4"  hidden', false);
+
+        $this->padaTanggal('2026-12-28 16:00:00');
+        $this->get(route('intern.dashboard'))->assertOk()
+            ->assertDontSee('Check out bisa dilakukan mulai pukul')
+            ->assertDontSee('id="checkoutIsian" class="space-y-4"  hidden', false)
+            ->assertSee('Kirim Absensi Keluar');
+    }
+
+    public function test_tombol_absensi_hanya_tampil_pada_jam_absensi_masuk(): void
+    {
+        $this->actingAs($this->ahmad->user);
+        $formAbsensi = route('intern.attendance.create');
+
+        foreach (['08:00', '12:00'] as $jam) {
+            $this->padaTanggal("2026-12-28 {$jam}:00");
+            $this->get(route('intern.dashboard'))->assertOk()->assertSee($formAbsensi);
+            $this->get(route('intern.attendance.index'))->assertOk()->assertSee($formAbsensi);
+        }
+
+        foreach (['07:59' => 'Absensi masuk belum dibuka', '12:01' => 'Tidak bisa absen, sudah lewat jam absensi'] as $jam => $keterangan) {
+            $this->padaTanggal("2026-12-28 {$jam}:00");
+            $this->get(route('intern.dashboard'))->assertOk()
+                ->assertSee($keterangan)->assertSee('08:00 - 12:00 WITA')->assertDontSee($formAbsensi);
+            $this->get(route('intern.attendance.index'))->assertOk()
+                ->assertSee('Absensi masuk pukul 08:00 - 12:00 WITA')->assertDontSee($formAbsensi);
+            $this->get($formAbsensi)->assertRedirect(route('intern.attendance.index'));
+        }
+    }
+
     public function test_alfa_tidak_ditandai_saat_cuti_bersama(): void
     {
         $this->padaTanggal('2026-12-24 12:05:00');

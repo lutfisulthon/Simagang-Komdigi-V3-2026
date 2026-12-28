@@ -75,13 +75,9 @@ class AttendanceController extends Controller
                 ->with('info', "Hari ini libur ({$holidayName}), tidak ada absensi.");
         }
 
-        $checkInStart = env('ATTENDANCE_CHECKIN_START', '08:00');
-        $checkInEnd = env('ATTENDANCE_CHECKIN_END', '12:00');
-        $currentTime = $nowWita->format('H:i');
-
-        if ($currentTime < $checkInStart || $currentTime > $checkInEnd) {
+        if (Attendance::statusCheckIn() !== 'buka') {
             return redirect()->route('intern.attendance.index')
-                ->with('info', 'Form absensi masuk hanya tersedia pukul ' . $checkInStart . ' - ' . $checkInEnd . ' ' . TimeService::label() . '.');
+                ->with('info', 'Form absensi masuk hanya tersedia pukul ' . Attendance::labelJamCheckIn() . '.');
         }
 
         $todayAttendance = Attendance::where('intern_id', $intern->id)
@@ -165,12 +161,8 @@ class AttendanceController extends Controller
         ];
 
         if ($validated['status'] === 'hadir') {
-            $checkInStart = env('ATTENDANCE_CHECKIN_START', '08:00');
-            $checkInEnd = env('ATTENDANCE_CHECKIN_END', '12:00');
-            $currentTime = $nowWita->format('H:i');
-
-            if ($currentTime < $checkInStart || $currentTime > $checkInEnd) {
-                return back()->withErrors(['error' => 'Absensi masuk hanya diperbolehkan antara ' . $checkInStart . ' - ' . $checkInEnd . ' ' . TimeService::label() . '.'])->withInput();
+            if (Attendance::statusCheckIn() !== 'buka') {
+                return back()->withErrors(['error' => 'Absensi masuk hanya diperbolehkan antara ' . Attendance::labelJamCheckIn() . '.'])->withInput();
             }
 
             $photoPath = null;
@@ -365,8 +357,8 @@ class AttendanceController extends Controller
             return back()->withErrors(['error' => 'Anda sudah melakukan absensi keluar hari ini.']);
         }
 
-        if ($nowWita->format('H:i') < '16:00') {
-            return back()->withErrors(['error' => 'Absensi keluar hanya bisa mulai pukul 16:00 ' . TimeService::label() . '.']);
+        if ($nowWita->format('H:i') < Attendance::MULAI_CHECK_OUT) {
+            return back()->withErrors(['error' => 'Absensi keluar hanya bisa mulai pukul ' . Attendance::MULAI_CHECK_OUT . ' ' . TimeService::label() . '.']);
         }
 
         $photoCheckoutPath = null;
