@@ -2,6 +2,17 @@
 
 @section('title', 'Hari Libur Kantor')
 
+@push('styles')
+<style>
+    .hl-aksi { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #eff6ff; color: #1d4ed8; }
+    .hl-aksi:hover { background: #dbeafe; }
+    .hl-aksi--hapus { background: #fee2e2; color: #b91c1c; }
+    .hl-aksi--hapus:hover { background: #fecaca; }
+    html[data-theme="dark"] .hl-aksi { background: rgba(59, 130, 246, .18); color: #93c5fd; }
+    html[data-theme="dark"] .hl-aksi--hapus { background: rgba(239, 68, 68, .18); color: #fca5a5; }
+</style>
+@endpush
+
 @section('content')
 <div class="py-8">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -43,7 +54,7 @@
             <p class="text-sm text-slate-500 mt-2">
                 Sabtu dan Minggu otomatis libur.
                 @if ($adaResmi)
-                    Libur nasional dan cuti bersama sudah terisi. Bila kantor Anda tetap masuk, pilih Tetap Masuk.
+                    Libur nasional dan cuti bersama sudah terisi. Bila kantor Anda tetap masuk pada tanggal itu, pilih Jadikan Hari Kerja.
                 @else
                     <strong class="text-amber-600">Daftar libur resmi {{ $tahun }} belum tersedia di aplikasi. Tandai sendiri tanggal liburnya.</strong>
                 @endif
@@ -79,16 +90,16 @@
                                 </td>
                                 <td class="py-3 text-right whitespace-nowrap">
                                     @if ($h['tanggal']->isWeekend())
-                                        <span class="text-slate-400">Akhir pekan</span>
+                                        <span class="text-slate-400">Selalu libur (akhir pekan)</span>
                                     @elseif ($h['resmi'] && ! $h['masuk'])
                                         <form method="POST" action="{{ route($rute . '.masuk', $tgl) }}"
-                                              data-confirm-title="Tetap masuk pada tanggal ini?"
+                                              data-confirm-title="Jadikan hari kerja?"
                                               data-confirm-message="Peserta wajib absensi, dan yang tidak absen akan ditandai Tidak Hadir."
                                               data-confirm-subject="{{ $label }} · {{ $h['nama'] }}"
-                                              data-confirm-ok="Ya, tetap masuk">
+                                              data-confirm-ok="Ya, jadikan hari kerja">
                                             @csrf
                                             @method('PUT')
-                                            <button type="submit" class="font-bold text-blue-600">Tetap Masuk</button>
+                                            <button type="submit" class="hl-aksi"><i class="fas fa-briefcase" aria-hidden="true"></i> Jadikan Hari Kerja</button>
                                         </form>
                                     @else
                                         <form method="POST" action="{{ route($rute . '.destroy', $tgl) }}"
@@ -98,7 +109,9 @@
                                               data-confirm-ok="{{ $h['masuk'] ? 'Ya, jadikan libur' : 'Ya, hapus' }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="font-bold {{ $h['masuk'] ? 'text-blue-600' : 'text-red-600' }}">{{ $h['masuk'] ? 'Jadikan Libur' : 'Hapus' }}</button>
+                                            <button type="submit" class="hl-aksi {{ $h['masuk'] ? '' : 'hl-aksi--hapus' }}">
+                                                <i class="fas {{ $h['masuk'] ? 'fa-calendar-xmark' : 'fa-trash' }}" aria-hidden="true"></i> {{ $h['masuk'] ? 'Jadikan Libur' : 'Hapus Libur' }}
+                                            </button>
                                         </form>
                                     @endif
                                 </td>
