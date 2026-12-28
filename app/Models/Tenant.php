@@ -46,6 +46,9 @@ class Tenant extends Model
         'sertifikat_ttd',
         'sertifikat_nama_ttd',
         'sertifikat_jabatan_ttd',
+        'surat_ttd',
+        'surat_nama_ttd',
+        'surat_jabatan_ttd',
         'is_active',
     ];
 
@@ -135,6 +138,14 @@ class Tenant extends Model
         return $ada($this->sertifikat_ttd) && ($this->sertifikat_jenis === 'sendiri'
             ? $ada($this->sertifikat_template)
             : $this->sertifikat_nama_ttd && $this->sertifikat_jabatan_ttd);
+    }
+
+    /** Penanda tangan surat balasan sudah lengkap. BBLSDM memakai berkas bawaan, jadi selalu siap. */
+    public function suratBalasanSiap(): bool
+    {
+        return $this->kode === self::KODE_PUSAT
+            || ($this->surat_nama_ttd && $this->surat_jabatan_ttd && $this->surat_ttd
+                && \Illuminate\Support\Facades\Storage::disk('local')->exists($this->surat_ttd));
     }
 
     /** Akun industri yang mengelola kantor ini. */

@@ -33,6 +33,19 @@ class Pengajuan extends Model
         'lowongan_id',
     ];
 
+    /** Surat balasan bisa dibuka: sudah disetujui, dan untuk kantor selain BBLSDM suratnya sudah diatur dan bernomor. */
+    public function suratBalasanTersedia(): bool
+    {
+        if ($this->status !== 'approved') {
+            return false;
+        }
+
+        $kantor = $this->tenant;
+
+        return ! $kantor || $kantor->kode === Tenant::KODE_PUSAT
+            || ($kantor->suratBalasanSiap() && filled($this->nomor_surat_balasan));
+    }
+
     public function details()
     {
         return $this->hasMany(PengajuanDetail::class);

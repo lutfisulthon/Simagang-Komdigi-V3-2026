@@ -429,12 +429,18 @@ Route::middleware(['auth', 'industri', 'mitra.approved'])->prefix('industri')->n
     Route::get('/pengajuan/{id}', [IndustriPengajuanController::class, 'show'])->name('pengajuan.show');
     Route::put('/pengajuan/{pengajuan}/update-status', [IndustriPengajuanController::class, 'updateStatus'])
     ->name('pengajuan.update-status');
+    Route::put('/pengajuan/{pengajuan}/nomor-surat', [IndustriPengajuanController::class, 'simpanNomorSurat'])->name('pengajuan.nomor-surat');
     Route::get('/pengajuan/surat-balasan/{pengajuan}', [IndustriPengajuanController::class, 'generateSuratBalasan'])->name('pengajuan.surat-balasan');
 
     // Tim/Bagian kantor
     Route::resource('team', \App\Http\Controllers\Industri\IndustriTeamController::class)->except(['show']);
     Route::resource('mentor', \App\Http\Controllers\Industri\IndustriMentorController::class)->except(['show']);
     Route::resource('aktivitas', \App\Http\Controllers\Industri\IndustriAktivitasController::class)->parameters(['aktivitas' => 'aktivita']);
+    Route::controller(\App\Http\Controllers\Industri\IndustriSuratBalasanController::class)->prefix('surat-balasan')->name('surat-balasan.')->group(function () {
+        Route::get('/', 'edit')->name('edit');
+        Route::put('/', 'update')->name('update');
+        Route::get('/pratinjau', 'pratinjau')->name('pratinjau');
+    });
     Route::controller(\App\Http\Controllers\Industri\IndustriSertifikatController::class)->prefix('sertifikat')->name('sertifikat.')->group(function () {
         Route::get('/', 'edit')->name('edit');
         Route::put('/', 'update')->name('update');

@@ -133,16 +133,14 @@
                                         </div>
                                     </div>
 
-                                    @php
-                                        $isKomdigi = $pengajuan->lowongan?->industri?->nama_industri === 'BBLSDM Komdigi Makassar';
-                                    @endphp
-
-                                    @if($isKomdigi && $pengajuan->status === 'approved')
+                                    @if ($pengajuan->suratBalasanTersedia())
                                         <a href="{{ route('institusi.pengajuan.surat-balasan', $pengajuan) }}" target="_blank"
                                             class="inline-flex items-center justify-center rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-green-700 hover:shadow-lg whitespace-nowrap">
                                             <i class="fas fa-download mr-2"></i>
                                             Download Surat Balasan
                                         </a>
+                                    @elseif ($pengajuan->status === 'approved')
+                                        <p class="text-sm text-slate-500">Surat balasan belum tersedia. Hubungi kantor tujuan.</p>
                                     @endif
                                 </div>
 

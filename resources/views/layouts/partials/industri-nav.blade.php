@@ -14,6 +14,7 @@
             ['route' => 'industri.aktivitas.index', 'match' => ['industri.aktivitas.*'], 'icon' => 'fa-newspaper', 'label' => 'Aktivitas', 'tone' => 'rose'],
             ['route' => 'industri.public-chat.index', 'match' => ['industri.public-chat.*'], 'icon' => 'fa-shield-halved', 'label' => 'Moderasi Chat Publik', 'tone' => 'teal'],
             ['route' => 'industri.hari-libur.index', 'match' => ['industri.hari-libur.*'], 'icon' => 'fa-calendar-day', 'label' => 'Hari Libur', 'tone' => 'amber'],
+            ['route' => 'industri.surat-balasan.edit', 'match' => ['industri.surat-balasan.*'], 'icon' => 'fa-envelope-open-text', 'label' => 'Surat Balasan', 'tone' => 'blue'],
             ['route' => 'industri.sertifikat.edit', 'match' => ['industri.sertifikat.*'], 'icon' => 'fa-certificate', 'label' => 'Template Sertifikat', 'tone' => 'amber'],
         ],
         'Monitoring' => [

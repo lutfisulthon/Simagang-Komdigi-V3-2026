@@ -190,7 +190,7 @@ class CertificatePdfService
      * Gambar siap cetak untuk TCPDF. JPG dipakai apa adanya; PNG/WebP dikecilkan ke 800 piksel dulu karena
      * TCPDF mengolah transparansinya per piksel dan gambar besar menghabiskan memori. Null bila tidak terbaca.
      */
-    private function gambar(string $path): ?string
+    public function gambar(string $path): ?string
     {
         $info = @getimagesize($path);
         if (! $info || $info[2] === IMAGETYPE_JPEG) {

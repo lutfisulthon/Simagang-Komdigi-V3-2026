@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use App\Services\MagangNotifier;
 use App\Services\PengajuanWhatsappService;
+use App\Services\SuratBalasanPdfService;
 use Illuminate\Support\Facades\DB;
 use App\Support\SafeUpload;
 
@@ -357,7 +358,7 @@ class PengajuanController extends Controller
             ->with('success', 'Pengajuan berhasil dihapus.');
     }
 
-    public function generateSuratBalasan(Pengajuan $pengajuan)
+    public function generateSuratBalasan(Pengajuan $pengajuan, SuratBalasanPdfService $surat)
     {
         // Hanya institusi pemilik pengajuan yang boleh mencetak surat balasannya.
         abort_unless(
@@ -366,109 +367,6 @@ class PengajuanController extends Controller
             'Anda tidak memiliki akses ke pengajuan ini.'
         );
 
-        $pengajuan->load('details');
-
-        $pdf = new \setasign\Fpdi\Tcpdf\Fpdi();
-
-        $pdf->setPrintHeader(false);
-        $pdf->setPrintFooter(false);
-
-        // Load template
-        $templatePath = storage_path('app/public/balasan_surat/template_balasanSurat.pdf');
-        $pdf->setSourceFile($templatePath);
-
-        $pdf->AddPage();
-        $tpl = $pdf->importPage(1);
-        $pdf->useTemplate($tpl, 0, 0, 210);
-
-        $pdf->SetFont('Helvetica', '', 12);
-
-        // Nomor surat
-         $pdf->SetXY(43.8, 57.8);
-        $pdf->Write(0, $pengajuan->nomor_surat_balasan ?? '-');
-
-        //Tanggal
-        $tanggalSurat= $pengajuan->updated_at;
-        $pdf->SetXY(146, 57.8);
-        $pdf->Write(0, "Makassar, " . $tanggalSurat->translatedFormat('d'). ' ' . bulanSingkat($tanggalSurat) . ' ' . $tanggalSurat->translatedFormat('Y')) ;
-
-        // Tujuan surat
-        $pdf->SetXY(18, 87.5); 
-        $pdf->Write(0, $pengajuan->tujuan_surat);
-
-        // Institusi
-         $pdf->SetXY(18, 94.7); 
-        if ($pengajuan->institusi->jenis_institusi === 'sekolah') {
-            $pdf->Write(0, $pengajuan->institusi->nama_institusi );
-        } else {
-            $pdf->Write(0, "Fakultas ". $pengajuan->institusi->fakultas . " " . $pengajuan->institusi->nama_institusi);
-        }
-
-        // isi
-       $tanggal = $pengajuan->created_at;
-
-        $teks = "Sehubungan dengan Surat Permohonan Izin Magang No. {$pengajuan->no_surat} "
-            . "tanggal "
-            . $tanggal->translatedFormat('d') . ' ' . bulanSingkat($tanggal) . ' ' . $tanggal->translatedFormat('Y')
-            . " yang diajukan oleh mahasiswa/siswa dari instansi Bapak/Ibu kepada kami, "
-            . "dengan ini kami menyampaikan bahwa permohonan tersebut dapat kami setujui.";
-
-        $pdf->SetFont('Helvetica', '', 12);
-        $pdf->setCellHeightRatio(1.8);
-
-        // paragraf
-        $pdf->SetXY(18, 114);
-        $pdf->MultiCell(173.3, 0, $teks, 0, 'J');
-
-        // ttd
-        $pdf->Image(
-            storage_path('app/public/images/ttd_baru5.png'),
-            117.5,
-            226.2,
-            80,
-            50
-        );
-            
-        // halaman 2
-        $pdf->AddPage();
-        $tpl2 = $pdf->importPage(2);
-        $pdf->useTemplate($tpl2, 0, 0, 210);
-
-        // TABEL
-        $pdf->SetFont('Helvetica', '', 12);
-
-        // posisi awal tabel
-        $startY = 77;
-        $pdf->SetXY(24, $startY);
-
-        // lebar kolom 
-        $wNo = 12;
-        $wNama = 86;
-        $wJurusan = 65;
-
-        // ================= HEADER =================
-        $pdf->SetFont('Helvetica', 12);
-        $pdf->SetX(24); 
-        $pdf->Cell($wNo, 8, 'No', 1, 0, 'C');
-        $pdf->Cell($wNama, 8, 'Nama', 1, 0, 'C');
-        $pdf->Cell($wJurusan, 8, 'Jurusan', 1, 1, 'C');
-
-        // ================= ISI =================
-        $pdf->SetFont('Helvetica', '', 12);
-
-        $no = 1;
-        foreach ($pengajuan->details as $detail) {
-
-            $pdf->SetX(24); 
-
-            $pdf->Cell($wNo, 7, $no++, 1, 0, 'C');
-            $pdf->Cell($wNama, 7, ' ' . $detail->nama, 1);
-            $pdf->Cell($wJurusan, 7, ' ' . $detail->jurusan ?? '-', 1);
-            
-            $pdf->Ln();
-        }
-        
-        return response($pdf->Output('surat_balasan.pdf', 'I'))
-            ->header('Content-Type', 'application/pdf');
+        return $surat->response($pengajuan);
     }
 }

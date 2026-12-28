@@ -36,6 +36,7 @@ class PengajuanReviewedNotification extends Notification implements ShouldQueue
             'kantor' => (Tenant::find($pengajuan->tenant_id) ?? Tenant::pusat())?->nama_tenant ?? 'BBLSDM Komdigi Makassar',
             'lowongan' => $pengajuan->lowongan?->judul_lowongan,
             'no_surat' => $pengajuan->no_surat,
+            'surat_tersedia' => $pengajuan->suratBalasanTersedia(),
             'catatan' => $pengajuan->status === 'revised' ? $pengajuan->admin_note : null,
         ];
     }
@@ -67,7 +68,7 @@ class PengajuanReviewedNotification extends Notification implements ShouldQueue
             }
         }
 
-        if ($this->isi['status'] === 'approved') {
+        if ($this->isi['surat_tersedia'] ?? false) {
             $mail->line('Surat balasan bisa diunduh di halaman pengajuan.');
         }
 

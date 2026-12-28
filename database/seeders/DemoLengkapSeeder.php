@@ -337,6 +337,8 @@ class DemoLengkapSeeder extends Seeder
                 'zona_waktu' => $zona,
                 'sertifikat_ttd' => $this->tandaTangan("private/sertifikat/{$tenant->id}/demo-ttd.png"),
                 'sertifikat_nama_ttd' => $pimpinan[0], 'sertifikat_jabatan_ttd' => $pimpinan[1],
+                'surat_ttd' => $this->tandaTangan("private/surat-balasan/{$tenant->id}/demo-ttd.png"),
+                'surat_nama_ttd' => $pimpinan[0], 'surat_jabatan_ttd' => $pimpinan[1],
             ]);
         }
 
