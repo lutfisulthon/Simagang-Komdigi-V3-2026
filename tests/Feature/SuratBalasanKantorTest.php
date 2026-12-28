@@ -9,6 +9,7 @@ use App\Models\Pengajuan;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\PengajuanReviewedNotification;
+use App\Services\PengajuanWhatsappService;
 use App\Services\SuratBalasanPdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -104,7 +105,11 @@ class SuratBalasanKantorTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('nomor_surat_balasan');
         $this->putJson("/industri/pengajuan/{$p->id}/update-status", ['status' => 'approved', 'nomor_surat_balasan' => '001/KJ/2026'])->assertOk();
 
-        $this->get("/industri/pengajuan/{$p->id}")->assertOk()->assertSee('Download Surat Balasan');
+        $this->get("/industri/pengajuan/{$p->id}")->assertOk()->assertSee('Download Surat Balasan')
+            ->assertSee('Kirim Notifikasi WhatsApp')->assertSee('https://wa.me/62812345678?text=', false);
+        $pesan = app(PengajuanWhatsappService::class)->buildMessage($p->fresh());
+        $this->assertStringContainsString('kepada Kantor Jakarta melalui', $pesan);
+        $this->assertStringContainsString('mengunduh surat balasan', $pesan);
         $this->assertStringStartsWith('%PDF', $this->get("/industri/pengajuan/surat-balasan/{$p->id}")->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent());
         $this->actingAs($this->kampus)->get("/institusi/pengajuan/{$p->id}")->assertOk()->assertSee('Download Surat Balasan');
         $this->get($url)->assertOk();
@@ -121,6 +126,7 @@ class SuratBalasanKantorTest extends TestCase
         $this->actingAs($this->kampus)->get("/institusi/surat-balasan/{$p->id}")->assertNotFound();
         $this->get("/institusi/pengajuan/{$p->id}")->assertOk()->assertSee('Surat balasan belum tersedia')->assertDontSee('Download Surat Balasan');
         $this->assertFalse($this->adaKalimatSurat($p));
+        $this->assertStringNotContainsString('surat balasan', app(PengajuanWhatsappService::class)->buildMessage($p->fresh()));
 
         // Setelah diatur, nomornya bisa disusulkan tanpa mengubah tanggal surat.
         $this->atur();
@@ -139,6 +145,7 @@ class SuratBalasanKantorTest extends TestCase
         $p->forceFill(['tenant_id' => Tenant::pusat()->id])->save();
 
         $this->assertTrue($p->fresh()->suratBalasanTersedia());
+        $this->assertStringContainsString('kepada BBPSDM Komdigi Makassar melalui', app(PengajuanWhatsappService::class)->buildMessage($p->fresh()));
         $this->assertTrue($this->adaKalimatSurat($p));
         if (is_file(storage_path('app/public/balasan_surat/template_balasanSurat.pdf'))) {
             $this->assertStringStartsWith('%PDF', app(SuratBalasanPdfService::class)->render($p->fresh()));

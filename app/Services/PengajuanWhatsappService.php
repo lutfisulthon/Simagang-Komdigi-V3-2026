@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Pengajuan;
+use App\Models\Tenant;
 
 class PengajuanWhatsappService
 {
@@ -41,6 +42,9 @@ class PengajuanWhatsappService
         $periode = trim(($pengajuan->start_date ?? '-') . ' s/d ' . ($pengajuan->end_date ?? '-'));
         $nomorSurat = $pengajuan->nomor_surat_balasan ?: ($pengajuan->no_surat ?? '-');
         $detailUrl = route('institusi.pengajuan.show', ['id' => $pengajuan->id]);
+        // Kantor lain memakai namanya sendiri; pesan BBLSDM tidak berubah.
+        $kantor = $pengajuan->tenant && $pengajuan->tenant->kode !== Tenant::KODE_PUSAT
+            ? $pengajuan->tenant->nama_tenant : 'BBPSDM Komdigi Makassar';
         $opening = 'Assalamualaikum warahmatullahi wabarakatuh';
 
         $lines = [
@@ -48,7 +52,7 @@ class PengajuanWhatsappService
             '',
             '*' . $greeting . '*',
             '',
-            'Terima kasih atas pengajuan magang yang telah disampaikan kepada BBPSDM Komdigi Makassar melalui Website Resmi Simagang. Bersama ini kami sampaikan informasi status pengajuan Anda:',
+            'Terima kasih atas pengajuan magang yang telah disampaikan kepada ' . $kantor . ' melalui Website Resmi Simagang. Bersama ini kami sampaikan informasi status pengajuan Anda:',
             '- Nomor Surat: ' . $nomorSurat,
             '- Nama Calon Magang: ' . $namaCalonMagang,
             '- Periode Magang: ' . $periode,
@@ -57,7 +61,8 @@ class PengajuanWhatsappService
 
         if ($pengajuan->status === 'approved') {
             $lines[] = '';
-            $lines[] = 'Kami telah menerima dan membaca surat pengajuan yang Anda kirimkan, dengan ini kami menyampaikan bahwa pengajuan Anda telah kami setujui. Silakan mengakses Website Simagang untuk mengunduh surat balasan dari kami:';
+            $lines[] = 'Kami telah menerima dan membaca surat pengajuan yang Anda kirimkan, dengan ini kami menyampaikan bahwa pengajuan Anda telah kami setujui. Silakan mengakses Website Simagang untuk '
+                . ($pengajuan->suratBalasanTersedia() ? 'mengunduh surat balasan dari kami:' : 'melihat detailnya:');
             $lines[] = $detailUrl;
         } elseif ($pengajuan->status === 'rejected') {
             $lines[] = '';

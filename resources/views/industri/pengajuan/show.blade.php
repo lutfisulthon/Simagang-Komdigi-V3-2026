@@ -519,11 +519,13 @@
 
                             <div class="form-actions flex flex-col gap-3 pt-6 border-t border-slate-100">
                                 @if ($pengajuan->status == 'approved')
-                                    {{-- <a href="{{ route('industri.pengajuan.surat-balasan', $pengajuan) }}" target="_blank"
+                                    @if ($pengajuan->suratBalasanTersedia())
+                                        <a href="{{ route('industri.pengajuan.surat-balasan', $pengajuan) }}" target="_blank"
                                         class="w-full inline-flex items-center px-6 py-3 bg-green-100 hover:bg-green-200 text-green-700 justify-center font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-300">
                                         <i class="fas fa-download mr-2"></i>
                                         Download Surat Balasan
-                                    </a> --}}
+                                    </a>
+                                    @endif
                                     <button type="button" disabled
                                         class="w-full inline-flex items-center px-6 py-3 bg-gray-300 text-gray-700 justify-center font-bold rounded-xl shadow-sm transition-all duration-300">
                                         Sudah Disetujui — Tidak dapat diubah
@@ -540,7 +542,7 @@
                                     </button>
                                 @endif
 
-                                {{-- <div id="whatsapp-resend-section"
+                                <div id="whatsapp-resend-section"
                                     class="mt-2 {{ empty($whatsapp['url']) ? 'hidden' : '' }}">
                                     <a id="whatsapp-resend-link" href="{{ $whatsapp['url'] ?? '#' }}" target="_blank"
                                         rel="noopener"
@@ -549,9 +551,9 @@
                                         Kirim Notifikasi WhatsApp
                                     </a>
                                     <p class="text-xs text-gray-500 text-center mt-2">
-                                        Gunakan tombol ini jika Anda memilih tidak mengirim WhatsApp setelah status disimpan.
+                                        Membuka WhatsApp ke nomor kampus atau sekolah dengan pesan yang sudah siap.
                                     </p>
-                                </div> --}}
+                                </div>
                             </div>
                         </form>
                     </div>
