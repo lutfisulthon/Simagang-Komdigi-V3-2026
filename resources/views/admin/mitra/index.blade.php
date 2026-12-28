@@ -139,7 +139,12 @@
 
                                     <form action="{{ route('admin.mitra.destroy', [$item->jenis_key, $item->id]) }}"
                                           method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus data mitra ini?')">
+                                          data-confirm-title="Hapus data mitra ini?"
+                                          data-confirm-message="Data mitra yang dihapus tidak bisa dikembalikan."
+                                          data-confirm-ok="Ya, hapus"
+                                          data-confirm-busy="Menghapus…"
+                                          data-confirm-tone="danger"
+                                          data-confirm-icon="fa-trash">
                                         @csrf
                                         @method('DELETE')
 

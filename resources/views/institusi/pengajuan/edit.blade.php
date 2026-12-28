@@ -370,7 +370,7 @@
                 card.remove();
                 updateTitles();
             } else {
-                alert('Minimal harus ada 1 peserta');
+                SimagangConfirm.info('Minimal harus ada 1 peserta.');
             }
         }
 

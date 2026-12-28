@@ -126,3 +126,5 @@ html.sc-confirm-open { overflow: hidden; }
     .sc-confirm__backdrop, .sc-confirm__dialog, .sc-btn { transition: none; }
     .sc-confirm__dialog { transform: none; }
 }
+
+.sc-btn[hidden] { display: none; }

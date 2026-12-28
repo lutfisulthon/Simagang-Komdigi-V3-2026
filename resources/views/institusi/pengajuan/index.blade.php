@@ -145,7 +145,7 @@
                                                     </a>
                                                 @else
                                                     <button type="button"
-                                                        onclick="alert('Pengajuan hanya bisa diedit ketika status revisi.')"
+                                                        onclick="SimagangConfirm.info('Pengajuan hanya bisa diedit ketika status revisi.')"
                                                         class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed"
                                                         title="Edit tidak tersedia untuk status ini">
                                                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

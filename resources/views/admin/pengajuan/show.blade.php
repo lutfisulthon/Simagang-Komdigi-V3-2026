@@ -303,15 +303,19 @@
                                 </div>
 
                                 <div id="no_surat_block">
-                                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                    <label for="nomor_surat_balasan" class="block text-sm font-semibold text-gray-700 mb-2">
                                         Nomor Surat Balasan
                                     </label>
-                                    <input type="text" name="nomor_surat_balasan"
+                                    <input type="text" name="nomor_surat_balasan" id="nomor_surat_balasan" maxlength="100"
+                                        data-wajib="1" aria-describedby="nomor-surat-error"
                                         placeholder="contoh: B-747/BBPSDMP.73/UM.01.01/12/2025"
                                         value="{{ old('nomor_surat_balasan', $pengajuan->nomor_surat_balasan ?? '') }}"
                                         class="w-full px-4 py-3 border border-gray-300 rounded-xl">
+                                    <p id="nomor-surat-error" role="alert" class="hidden mt-2 text-sm text-red-600"></p>
                                 </div>
                             </div>
+
+                            <p id="status-error" role="alert" class="hidden mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"></p>
 
                             <div class="mb-6" id="admin-note-block"
                                 style="display: {{ $pengajuan->status == 'revised' ? 'block' : 'none' }};">
@@ -422,6 +426,28 @@
 
                                     let latestWhatsappUrl = @json($whatsapp['url'] ?? null);
                                     let isSaving = false;
+                                    const nomorEl = document.getElementById('nomor_surat_balasan');
+                                    const nomorError = document.getElementById('nomor-surat-error');
+                                    const statusError = document.getElementById('status-error');
+
+                                    // Pesan kesalahan ditulis di halaman, bukan lewat alert browser.
+                                    function tampilkanError(el, pesan) {
+                                        el.textContent = pesan || '';
+                                        el.classList.toggle('hidden', !pesan);
+                                    }
+
+                                    function errorNomor(pesan) {
+                                        tampilkanError(nomorError, pesan);
+                                        nomorEl.style.borderColor = pesan ? '#dc2626' : '';
+                                        nomorEl.setAttribute('aria-invalid', pesan ? 'true' : 'false');
+                                        if (pesan) nomorEl.focus();
+                                    }
+
+                                    nomorEl.addEventListener('input', () => errorNomor(''));
+                                    statusEl.addEventListener('change', () => {
+                                        errorNomor('');
+                                        tampilkanError(statusError, '');
+                                    });
 
                                     function openModal(modal) {
                                         modal.classList.remove('hidden');
@@ -477,8 +503,14 @@
                                             });
 
                                             if (!response.ok) {
-                                                const errorData = await response.json();
-                                                throw new Error(errorData.message || 'Gagal menyimpan status');
+                                                const errorData = await response.json().catch(() => ({}));
+                                                const pesanNomor = errorData.errors?.nomor_surat_balasan?.[0];
+                                                closeModal(saveModal);
+                                                if (pesanNomor) {
+                                                    errorNomor(pesanNomor);
+                                                    return;
+                                                }
+                                                throw new Error(errorData.message);
                                             }
 
                                             const data = await response.json();
@@ -488,7 +520,11 @@
                                             updateWhatsappButton(data.whatsapp_url || null);
                                             openModal(whatsappModal);
                                         } catch (error) {
-                                            alert(error.message || 'Gagal menyimpan status.');
+                                            closeModal(saveModal);
+                                            // Gangguan jaringan dilempar browser sebagai TypeError berbahasa Inggris.
+                                            tampilkanError(statusError, error instanceof TypeError || !error.message
+                                                ? 'Status gagal disimpan. Periksa koneksi Anda, lalu coba lagi.' : error.message);
+                                            statusError.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                         } finally {
                                             isSaving = false;
                                             saveAcceptButton.disabled = false;
@@ -499,6 +535,11 @@
 
                                     form.addEventListener('submit', function(event) {
                                         event.preventDefault();
+                                        tampilkanError(statusError, '');
+                                        if (statusEl.value === 'approved' && nomorEl.dataset.wajib === '1' && !nomorEl.value.trim()) {
+                                            errorNomor('Isi nomor surat balasan.');
+                                            return;
+                                        }
                                         openModal(saveModal);
                                         saveCancelButton.focus();
                                     });
@@ -518,7 +559,7 @@
 
                                     whatsappAcceptButton.addEventListener('click', function() {
                                         if (!latestWhatsappUrl) {
-                                            alert('URL WhatsApp tidak tersedia');
+                                            SimagangConfirm.info('URL WhatsApp tidak tersedia');
                                             return;
                                         }
                                         window.open(latestWhatsappUrl, '_blank', 'noopener');

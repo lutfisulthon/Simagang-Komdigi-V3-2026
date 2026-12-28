@@ -199,12 +199,17 @@
                                         <i class="fas fa-edit"></i>
                                     </a>
 
-                                    <form action="{{ route('industri.sharing-session.destroy', $session) }}" method="POST">
+                                    <form action="{{ route('industri.sharing-session.destroy', $session) }}" method="POST"
+                                          data-confirm-title="Hapus jadwal ini?"
+                                          data-confirm-message="Jadwal sharing session yang dihapus tidak bisa dikembalikan."
+                                          data-confirm-ok="Ya, hapus"
+                                          data-confirm-busy="Menghapus…"
+                                          data-confirm-tone="danger"
+                                          data-confirm-icon="fa-trash">
                                         @csrf
                                         @method('DELETE')
 
                                         <button type="submit"
-                                                onclick="return confirm('Hapus jadwal ini?')"
                                                 class="w-9 h-9 rounded-xl bg-red-100 text-red-700 flex items-center justify-center"
                                                 title="Hapus jadwal">
                                             <i class="fas fa-trash"></i>

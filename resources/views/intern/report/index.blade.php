@@ -499,7 +499,7 @@
                 if (!display) return;
                 if (input.files && input.files.length) {
                     if (input.files.length > 3) {
-                        alert('Maksimal 3 file proyek. Silakan pilih ulang.');
+                        SimagangConfirm.info('Maksimal 3 file proyek. Silakan pilih ulang.');
                         input.value = '';
                         return;
                     }

@@ -274,7 +274,7 @@
                     capturePhotoBtn.classList.remove('hidden');
                     stopCameraBtn.classList.remove('hidden');
                 } catch (err) {
-                    alert('Tidak dapat mengakses kamera. Pastikan Anda memberikan izin akses kamera.');
+                    SimagangConfirm.info('Tidak dapat mengakses kamera. Pastikan Anda memberikan izin akses kamera.');
                     console.error(err);
                 }
             });
@@ -312,7 +312,7 @@
             document.getElementById('attendanceForm').addEventListener('submit', function(e) {
                 if (statusSelect.value === 'hadir' && !photoData.value) {
                     e.preventDefault();
-                    alert('Silakan ambil foto terlebih dahulu.');
+                    SimagangConfirm.info('Silakan ambil foto terlebih dahulu.');
                     return false;
                 }
 

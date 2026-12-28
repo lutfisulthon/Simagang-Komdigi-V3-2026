@@ -142,7 +142,10 @@
         <div class="lg:text-right">
             <form method="POST"
                 action="{{ route('admin.attendance.sanitize-photos') }}"
-                onsubmit="return confirm('Yakin ingin menjalankan sanitasi foto absensi lama? File foto yang berumur lebih dari 3 bulan akan dihapus, tetapi data absensi tetap tersimpan.');">
+                data-confirm-title="Jalankan sanitasi foto absensi lama?"
+                data-confirm-message="File foto yang berumur lebih dari 3 bulan akan dihapus, tetapi data absensi tetap tersimpan."
+                data-confirm-ok="Ya, jalankan"
+                data-confirm-tone="danger">
                 @csrf
 
                 <button type="submit"

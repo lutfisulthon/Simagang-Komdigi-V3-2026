@@ -1,5 +1,5 @@
 /*
- * Dialog konfirmasi (pengganti confirm() bawaan browser).
+ * Dialog konfirmasi dan pemberitahuan (pengganti confirm() dan alert() bawaan browser).
  * Pakai di form dengan atribut data-confirm-*; form dikirim hanya setelah pengguna menekan tombol konfirmasi.
  *
  *   <form method="POST" action="…"
@@ -14,6 +14,7 @@
  *         data-confirm-icon="fa-thumbs-up">
  *
  * Juga bisa dipanggil dari JS: SimagangConfirm.open({ title, message, … }) → Promise<boolean>.
+ * Pemberitahuan satu tombol: SimagangConfirm.info('Pesan', { title, tone, ok }) → Promise yang selesai saat ditutup.
  * Gaya: public/css/confirm-dialog.css.
  */
 (function () {
@@ -61,7 +62,7 @@
                 finish(false);
             } else if (e.key === 'Tab') {
                 // Fokus berputar di dalam dialog.
-                const items = [...root.querySelectorAll('button:not([disabled])')];
+                const items = [...root.querySelectorAll('button:not([disabled]):not([hidden])')];
                 if (!items.length) { e.preventDefault(); return; }
                 const first = items[0];
                 const last = items[items.length - 1];
@@ -95,17 +96,17 @@
         subject.hidden = !(o.subject || o.note);
         set('.sc-confirm__subject-title', o.subject).hidden = !o.subject;
         set('.sc-confirm__subject-note', o.note).hidden = !o.note;
-        set('[data-sc-cancel].sc-btn', o.cancel);
+        set('[data-sc-cancel].sc-btn', o.cancel).hidden = !!o.info;
         set('.sc-btn__label', o.ok);
         root.querySelector('.sc-btn__spin').hidden = true;
         root.querySelectorAll('.sc-btn').forEach((b) => { b.disabled = false; });
 
         return new Promise((resolve) => {
-            current = { resolve, trigger: document.activeElement, busy: false, busyLabel: o.busy, okLabel: o.ok };
+            current = { resolve, trigger: document.activeElement, busy: false, busyLabel: o.busy, okLabel: o.ok, info: !!o.info };
             root.hidden = false;
             document.documentElement.classList.add('sc-confirm-open');
             // Aksi merusak: fokus awal di "Batal". Lainnya: di tombol konfirmasi.
-            const target = tone === 'danger' ? root.querySelector('.sc-btn--ghost') : root.querySelector('[data-sc-ok]');
+            const target = tone === 'danger' && !o.info ? root.querySelector('.sc-btn--ghost') : root.querySelector('[data-sc-ok]');
             requestAnimationFrame(() => {
                 root.classList.add('is-visible');
                 target.focus();
@@ -125,10 +126,10 @@
 
     function finish(ok) {
         if (!current) return;
-        if (!ok) {
+        if (!ok || current.info) {
             const { resolve } = current;
             close();
-            resolve(false);
+            resolve(ok);
             return;
         }
         // Konfirmasi: dialog tetap terbuka (status memproses) sampai halaman berpindah; cegah klik ganda.
@@ -137,6 +138,11 @@
         root.querySelector('.sc-btn__spin').hidden = false;
         root.querySelector('.sc-btn__label').textContent = current.busyLabel;
         current.resolve(true);
+    }
+
+    /** Pemberitahuan dengan satu tombol "Mengerti". */
+    function info(message, opts) {
+        return open(Object.assign({ title: 'Perhatian', ok: 'Mengerti', tone: 'warning' }, opts, { message, info: true }));
     }
 
     // Form dengan data-confirm-title: tahan pengiriman sampai dikonfirmasi.
@@ -168,5 +174,5 @@
     });
 
     // close(): menutup dialog yang tetap "memproses" setelah konfirmasi, untuk pemakaian lewat JS tanpa pindah halaman.
-    window.SimagangConfirm = { open, close };
+    window.SimagangConfirm = { open, info, close };
 })();

@@ -14,6 +14,8 @@
 
     <link rel="stylesheet" href="{{ asset('css/pages/sharing-session-detail.css') }}?v={{ @filemtime(public_path('css/pages/sharing-session-detail.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v={{ @filemtime(public_path('css/tailwind.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/confirm-dialog.css') }}?v={{ @filemtime(public_path('css/confirm-dialog.css')) }}">
+    <script defer src="{{ asset('js/confirm-dialog.js') }}?v={{ @filemtime(public_path('js/confirm-dialog.js')) }}"></script>
 </head>
 
 <body class="detail-bg min-h-screen">
@@ -409,7 +411,7 @@
                 document.execCommand('copy');
                 showCopyAlert();
             } catch (err) {
-                alert('Link belum bisa disalin otomatis. Silakan salin dari address bar browser.');
+                SimagangConfirm.info('Link belum bisa disalin otomatis. Silakan salin dari address bar browser.');
             }
 
             document.body.removeChild(textarea);

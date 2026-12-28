@@ -270,9 +270,7 @@
             const jumlahPeserta = container.querySelectorAll('.intern-card').length;
 
             if (jumlahPeserta >= maxPeserta) {
-                alert(
-                    `Kuota yang tersedia hanya ${maxPeserta} peserta.`
-                );
+                SimagangConfirm.info(`Kuota yang tersedia hanya ${maxPeserta} peserta.`);
                 return;
             }
 
@@ -301,7 +299,7 @@
                 card.remove();
                 updateTitles();
             } else {
-                alert('Minimal harus ada 1 peserta');
+                SimagangConfirm.info('Minimal harus ada 1 peserta.');
             }
         }
     </script>

@@ -204,7 +204,12 @@
         {{-- Hapus --}}
         <form action="{{ route($rute . '.destroy', $post) }}"
               method="POST"
-              onsubmit="return confirm('Yakin ingin menghapus aktivitas ini?')">
+              data-confirm-title="Hapus aktivitas ini?"
+              data-confirm-message="Aktivitas yang dihapus tidak bisa dikembalikan."
+              data-confirm-ok="Ya, hapus"
+              data-confirm-busy="Menghapus…"
+              data-confirm-tone="danger"
+              data-confirm-icon="fa-trash">
             @csrf
             @method('DELETE')
 

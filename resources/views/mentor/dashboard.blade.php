@@ -696,15 +696,15 @@
                     })
                     .then(function(res) {
                         if (res.ok) {
-                            alert('Logbook berhasil disetujui!');
-                            window.location.reload();
+                            SimagangConfirm.info('Logbook berhasil disetujui.', { title: 'Berhasil', tone: 'success' })
+                                .then(function() { window.location.reload(); });
                         } else {
-                            alert('Terjadi kesalahan saat menyimpan approval.');
+                            SimagangConfirm.info('Terjadi kesalahan saat menyimpan approval.', { title: 'Gagal', tone: 'danger' });
                         }
                     })
                     .catch(function(err) {
                         console.error('Error:', err);
-                        alert('Terjadi kesalahan saat mengirim data.');
+                        SimagangConfirm.info('Terjadi kesalahan saat mengirim data.', { title: 'Gagal', tone: 'danger' });
                     });
             });
         </script>

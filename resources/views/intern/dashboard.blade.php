@@ -751,7 +751,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 checkoutCapturePhotoBtn.classList.remove('hidden');
                 checkoutStopCameraBtn.classList.remove('hidden');
             } catch (err) {
-                alert('Tidak dapat mengakses kamera. Pastikan izin kamera diberikan.');
+                SimagangConfirm.info('Tidak dapat mengakses kamera. Pastikan izin kamera diberikan.');
             }
         });
 
@@ -806,7 +806,7 @@ document.addEventListener('DOMContentLoaded', function() {
             checkoutForm.addEventListener('submit', function(e) {
                 if (!checkoutPhotoData.value && !checkoutPhotoInput.files.length) {
                     e.preventDefault();
-                    alert('Silakan ambil foto terlebih dahulu sebelum mengirim absensi keluar.');
+                    SimagangConfirm.info('Silakan ambil foto terlebih dahulu sebelum mengirim absensi keluar.');
                     return false;
                 }
 
