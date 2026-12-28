@@ -8,7 +8,9 @@ use App\Models\Industri;
 use App\Models\Intern;
 use App\Models\MicroSkillSubmission;
 use App\Services\HolidayService;
+use App\Services\RekapNasionalService;
 use App\Services\TimeService;
+use App\Support\KantorDilihat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -111,6 +113,8 @@ class AdminDashboardController extends Controller
             'todayAbsentInterns',
             'today',
             'topMicroSkills'
-        ));
+        ) + [
+            'rekapNasional' => KantorDilihat::semua() ? app(RekapNasionalService::class)->data() : null,
+        ]);
     }
 }

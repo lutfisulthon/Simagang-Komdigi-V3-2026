@@ -48,7 +48,7 @@
                         <svg viewBox="0 0 36 36" fill="none"><rect x="14" y="2.5" width="19" height="13.5" rx="6.5" fill="#fff" opacity=".5"/><path d="M9 9.5h13a6 6 0 0 1 6 6v6.5a6 6 0 0 1-6 6h-6.6l-5.5 4.4a.8.8 0 0 1-1.3-.62V28A6 6 0 0 1 3 22v-6.500a6 6 0 0 1 6-6Z" fill="#fff"/><circle cx="10.500" cy="19" r="1.900" fill="#2563eb"/><circle cx="16" cy="19" r="1.900" fill="#2563eb"/><circle cx="21.500" cy="19" r="1.900" fill="#2563eb"/></svg>
                     </span>
                     <div class="pcp__head-txt">
-                        <h1>{{ $kantor?->nama_tenant ?? 'Ruang Bersama' }}</h1>
+                        <h1>{{ $semuaKantor ? 'Semua kantor' : ($kantor?->nama_tenant ?? 'Ruang Bersama') }}</h1>
                         <p><span class="pc-dot" aria-hidden="true"></span><span id="pc-online">0 online</span><span id="pc-members" class="pcp__members"></span></p>
                     </div>
                     <button type="button" id="pc-hsearch" class="pcp__iconbtn" aria-label="Cari orang atau pesan" title="Cari">
@@ -70,7 +70,8 @@
                     </button>
                 </div>
 
-                <footer class="pc-foot">
+                {{-- Super admin hanya membaca ruang kantor lain; di "Semua kantor" pesannya masuk ke ruang BBLSDM. --}}
+                <footer class="pc-foot" style="{{ $hanyaBaca ? 'display: none' : '' }}">
                     {{-- data-no-live: cegah skrip "filter langsung" (live-filter.js) menyembunyikan tombol Kirim --}}
                     <form id="pc-compose" class="pc-compose" autocomplete="off" data-no-live>
                         @if ($pcIsMentor)
@@ -94,7 +95,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 15-6v14L3 13v-2Z"/><path d="M7 13.500V18a2 2 0 0 0 3.800.9L12 16"/><path d="M21 9.500v5"/></svg>
                                 </button>
                             @endif
-                            <textarea id="pc-text" class="pc-text" rows="1" placeholder="Ketik pesan" aria-label="Tulis pesan (Enter untuk baris baru, kirim dengan tombol Kirim)"></textarea>
+                            <textarea id="pc-text" class="pc-text" rows="1" placeholder="{{ $semuaKantor ? 'Ketik pesan ke ruang BBLSDM' : 'Ketik pesan' }}" aria-label="Tulis pesan (Enter untuk baris baru, kirim dengan tombol Kirim)"></textarea>
                             <button type="submit" id="pc-send" class="pc-send is-idle" aria-label="Kirim pesan" title="Kirim pesan">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
                                 <span class="pc-send__lbl">Kirim</span>

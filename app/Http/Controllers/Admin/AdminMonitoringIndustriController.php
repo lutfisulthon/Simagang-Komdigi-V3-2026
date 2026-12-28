@@ -8,6 +8,7 @@ use App\Models\Intern;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\Workspace;
+use App\Support\KantorDilihat;
 use Illuminate\Http\Request;
 
 class AdminMonitoringIndustriController extends Controller
@@ -19,7 +20,10 @@ class AdminMonitoringIndustriController extends Controller
 
     public function index(Request $request)
     {
+        $kantor = KantorDilihat::diMenu($request->user());
+
         $industris = Industri::where('id', '!=', Tenant::pusat()?->industri_id ?? 0)
+            ->when($kantor, fn ($q) => $q->whereKey(Tenant::find($kantor)?->industri_id ?? 0))
             ->get()
             ->map(function ($industri) {
                 $internQuery = Intern::whereHas('pengajuanDetail.pengajuan.lowongan', function ($q) use ($industri) {

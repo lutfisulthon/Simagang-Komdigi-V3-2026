@@ -22,6 +22,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use App\Support\KantorDilihat;
 use Illuminate\Support\Facades\Gate;
 
 /** Halaman HTML modul Workspace: daftar kelompok, detail kelompok, detail tugas. */
@@ -46,8 +47,9 @@ class WorkspacePageController extends Controller
         // Admin dan akun industri melihat semua kelompok di kantornya; mentor dan intern hanya yang diikuti.
         $kantor = $user->kantorPantauan();
         $isAdmin = $kantor !== null;
+        KantorDilihat::diMenu($user);
 
-        $base = Workspace::query()->when($isAdmin, fn ($q) => Tenant::saringKantor($q, $kantor), fn ($q) => $q->whereHas(
+        $base = Workspace::query()->when($isAdmin, fn ($q) => KantorDilihat::saringPantauan($q, $user), fn ($q) => $q->whereHas(
             'members',
             fn ($m) => $m->where('users.id', $user->id)->whereNull('workspace_members.left_at')
         ));
@@ -120,9 +122,9 @@ class WorkspacePageController extends Controller
             'sort' => $sort,
             'attention' => $attention,
             'ungrouped' => $this->ungrouped($user),
-            'teams' => $isAdmin ? Tenant::saringKantor(Team::query(), $kantor)->orderBy('name')->get(['id', 'name'])->toArray() : [],
+            'teams' => $isAdmin ? KantorDilihat::saringPantauan(Team::query(), $user)->orderBy('name')->get(['id', 'name'])->toArray() : [],
             'mentors' => $isAdmin
-                ? Tenant::saringKantor(Mentor::whereNotNull('user_id'), $kantor)->orderBy('name')->get(['user_id', 'name'])
+                ? KantorDilihat::saringPantauan(Mentor::whereNotNull('user_id'), $user)->orderBy('name')->get(['user_id', 'name'])
                     ->map(fn ($m) => ['id' => $m->user_id, 'name' => $m->name])->all()
                 : [],
             'can' => [
@@ -151,7 +153,7 @@ class WorkspacePageController extends Controller
 
         $user = $request->user();
         $gate = Gate::forUser($user);
-        $isManager = ! $user->isIndustri() && ($user->kantorPantauan() !== null || $user->isMentor());
+        $isManager = $user->isMentor() || $gate->allows('archive', $workspace);
 
         $canSprints = $gate->allows('manageSprints', $workspace);
 
@@ -238,7 +240,7 @@ class WorkspacePageController extends Controller
         }
 
         $teamId = $this->labelTeamId($task->workspace);
-        $isManager = ! $user->isIndustri() && ($user->kantorPantauan() !== null || $user->isMentor());
+        $isManager = $user->isMentor() || Gate::forUser($user)->allows('archive', $task->workspace);
 
         return view('workspace.tasks.show', [
             'task' => $detail,

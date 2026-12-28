@@ -59,7 +59,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
             <div class="inline-flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm w-fit">
                 @foreach($tabs as $key => [$label, $icon])
-                    <a href="{{ route($rute . '.index', array_filter(['status' => $key, 'q' => $q, 'kantor' => $batas ? null : $kantorId])) }}"
+                    <a href="{{ route($rute . '.index', array_filter(['status' => $key, 'q' => $q, 'kantor' => $kantors->isEmpty() ? null : $kantorId])) }}"
                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition
                        {{ $status === $key ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' : 'text-slate-500 hover:bg-slate-50' }}">
                         <i class="fas {{ $icon }} text-xs"></i>
@@ -71,7 +71,7 @@
 
             <form method="GET" action="{{ route($rute . '.index') }}" class="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="status" value="{{ $status }}">
-                @unless($batas)
+                @if($kantors->isNotEmpty())
                 <select name="kantor" aria-label="Kantor" onchange="this.form.submit()" style="max-width: 220px"
                         class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="">Semua kantor</option>
@@ -79,7 +79,7 @@
                         <option value="{{ $id }}" @selected($kantorId === $id)>{{ $nama }}</option>
                     @endforeach
                 </select>
-                @endunless
+                @endif
                 <input type="search" name="q" value="{{ $q }}" placeholder="Cari pesan atau nama"
                        class="w-64 px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition">

@@ -28,7 +28,7 @@
     </div>
 
     @if ($q['items'])
-        <ul style="list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;">
+        <ul style="list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;">
             @foreach ($q['items'] as $it)
                 <li>
                     <a href="{{ route('admin.verifikasi-mitra.show', $it['key']) }}"

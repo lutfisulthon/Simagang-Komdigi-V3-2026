@@ -27,6 +27,7 @@
                             placeholder="Cari lowongan atau perusahaan..."
                             class="filter-input">
                     </div>
+                    @if($perusahaans->isNotEmpty())
                     <div class="w-full sm:w-[200px]">
                         <select name="perusahaan" class="filter-select">
                             <option value="">Semua Perusahaan</option>
@@ -38,6 +39,7 @@
                             @endforeach
                         </select>
                     </div>
+                    @endif
                     <div class="w-full sm:w-[170px]">
                         <select name="divisi" class="filter-select">
                             <option value="">Semua Divisi</option>

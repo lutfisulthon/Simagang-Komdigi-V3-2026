@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PublicChatMember;
 use App\Models\PublicChatMessage;
 use App\Models\Tenant;
+use App\Support\KantorDilihat;
 use App\Support\PublicChat;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,12 +23,24 @@ class PublicChatController extends Controller
     public function page(Request $request)
     {
         $user = $request->user();
-        $this->markRead(PublicChatMember::for($user), PublicChat::kantorId($user));
+        $sendiri = PublicChat::kantorId($user);
+        // Super admin: ruang kantor yang dipilih di bar atas, null = semua kantor.
+        $ruang = $user->isSuperAdmin() ? KantorDilihat::diMenu($user) : $sendiri;
 
-        return view('chat-publik.index', ['kantor' => Tenant::find(PublicChat::kantorId($user))]);
+        if ($ruang === null || $ruang === $sendiri) {
+            $this->markRead(PublicChatMember::for($user), $sendiri);
+        }
+
+        return view('chat-publik.index', [
+            'kantor' => $ruang === null ? null : Tenant::find($ruang),
+            'semuaKantor' => $ruang === null,
+            'hanyaBaca' => $ruang !== null && $ruang !== $sendiri,
+            // Ruang selain ruang sendiri diperbarui lewat polling, karena channel realtime hanya untuk kantor sendiri.
+            'daftarPesan' => $ruang === $sendiri ? null : route('public-chat.messages.index', ['kantor' => $ruang ?? KantorDilihat::SEMUA]),
+        ]);
     }
 
-    /** GET /public-chat/messages?after=<id>[&viewing=1] */
+    /** GET /public-chat/messages?after=<id>[&viewing=1][&kantor=<id>|semua] (kantor: super admin saja) */
     public function index(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -37,10 +50,11 @@ class PublicChatController extends Controller
 
         $user = $request->user();
         $kantorId = PublicChat::kantorId($user);
+        $ruang = PublicChat::ruang($user, $request->query('kantor'));
         $member = PublicChatMember::for($user);
         $this->touch($member);
 
-        $query = PublicChat::pesan($kantorId)->visible()->with('user.roles');
+        $query = PublicChat::pesanRuang($ruang)->visible()->with('user.roles');
         if (isset($data['after'])) {
             $messages = $query->where('id', '>', (int) $data['after'])
                 ->orderBy('id')
@@ -50,7 +64,8 @@ class PublicChatController extends Controller
             $messages = $query->orderByDesc('id')->limit(config('public_chat.history'))->get()->reverse()->values();
         }
 
-        if ($request->boolean('viewing')) {
+        // Penanda baca hanya untuk ruang sendiri.
+        if ($request->boolean('viewing') && ($ruang === null || $ruang === $kantorId)) {
             $this->markRead($member, $kantorId);
         }
 
@@ -60,11 +75,12 @@ class PublicChatController extends Controller
             ->count();
 
         return response()->json([
-            'messages' => $messages->map->toChatArray()->all(),
+            'messages' => $messages->map(fn ($m) => $m->toChatArray()
+                + ($ruang === null ? ['kantor' => KantorDilihat::nama($m->tenant_id)] : []))->all(),
             'online' => PublicChatMember::where('last_active_at', '>=', now()->subSeconds(config('public_chat.online_window')))
-                ->whereHas('user', fn ($q) => Tenant::saringKantor($q, $kantorId))
+                ->when($ruang, fn ($w) => $w->whereHas('user', fn ($q) => Tenant::saringKantor($q, $ruang)))
                 ->count(),
-            'pins' => PublicChat::pins($kantorId),
+            'pins' => PublicChat::pins($ruang),
             'channel' => PublicChat::channel($kantorId),
             'unread' => min($unread, 99),
         ]);

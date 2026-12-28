@@ -314,9 +314,17 @@ a.sb-user:hover { background: #eff6ff; }
 .sb-help.has-new::after { content: "Baru"; margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .03em; }
 
 /* Pilihan kantor super admin (layouts/partials/kantor-dilihat) */
-.kantor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; font-size: 13px; color: #475569; background: #fff; border-bottom: 1px solid #e6ebf3; }
-.kantor-bar--lihat { background: #fffbeb; border-bottom-color: #fde68a; }
-.kantor-bar label { font-weight: 600; }
-.kantor-bar select { max-width: 100%; padding: 6px 32px 6px 10px; font-size: 13px; font-weight: 600; color: #1e293b; background-color: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
-.kantor-bar__info { color: #92400e; }
+.kantor-pil { position: relative; display: inline-flex; align-items: center; margin: 0 6px 0 0; }
+.kantor-pil > i { position: absolute; left: 13px; font-size: 13px; color: #2563eb; pointer-events: none; }
+.kantor-pil select { width: 230px; height: 38px; padding: 0 32px 0 34px; font-size: 13px; font-weight: 600; color: #1e293b; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px; cursor: pointer; text-overflow: ellipsis; }
+.kantor-pil select:hover { border-color: #bfdbfe; }
+.kantor-pil select:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+.tb-m .kantor-pil { display: flex; margin: 0; padding: 0 16px 12px; }
+.tb-m .kantor-pil > i { left: 29px; }
+.tb-m .kantor-pil select { width: 100%; }
 .nama-kantor { margin-top: 2px; font-size: 12px; font-weight: 500; color: #2563eb; white-space: normal; }
+.nama-kantor i { margin-right: 4px; }
+
+/* Data kantor lain hanya bisa dilihat: tombol tambah/ubah/hapus disembunyikan, server tetap menolaknya (KunciTenantPusat). */
+:is(main[data-hanya-lihat], main:has([data-kantor-lain="halaman"]), tr:has([data-kantor-lain]))
+:is(form[method="POST" i], a[href$="/create"], a[href*="/create?"], a[href$="/edit"], a[href*="/surat-balasan/"], button[onclick*="open-"][onclick*="-modal"]) { display: none !important; }

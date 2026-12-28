@@ -14,6 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use App\Models\User;
 use App\Services\MitraVerifikasiService;
+use App\Support\KantorDilihat;
 use Illuminate\Support\Facades\DB;
 
 class AdminMitraController extends Controller
@@ -23,10 +24,14 @@ class AdminMitraController extends Controller
         $search = $request->get('search');
         $jenis = $request->get('jenis', 'semua');
 
+        // Kantor yang dipilih super admin: industrinya sendiri dan institusi yang pernah mengajukan magang ke sana.
+        $kantor = KantorDilihat::diMenu($request->user());
+
         $dataMitra = collect();
 
         if ($jenis === 'semua' || $jenis === 'industri') {
             $industri = Industri::with('user')
+                ->when($kantor, fn ($query) => $query->whereKey(Tenant::find($kantor)?->industri_id ?? 0))
                 ->when($search, function ($query) use ($search) {
                     $query->where(function ($q) use ($search) {
                         $q->where('nama_industri', 'like', '%' . $search . '%')
@@ -58,6 +63,7 @@ class AdminMitraController extends Controller
 
         if ($jenis === 'semua' || $jenis === 'institusi') {
             $institusi = Institusi::with('user')
+                ->when($kantor, fn ($query) => $query->whereHas('pengajuans', fn ($q) => Tenant::saringKantor($q, $kantor)))
                 ->when($search, function ($query) use ($search) {
                     $query->where(function ($q) use ($search) {
                         $q->where('nama_institusi', 'like', '%' . $search . '%')

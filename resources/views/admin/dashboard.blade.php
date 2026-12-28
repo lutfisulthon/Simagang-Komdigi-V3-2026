@@ -29,8 +29,14 @@
     <div class="dash-bg py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
+            @if ($rekapNasional)
+                @include('admin._rekap-nasional')
+                <h2 class="section-label" style="margin-bottom:-10px;">Kehadiran Hari Ini, Semua Kantor</h2>
+            @endif
+
             {{-- ── STAT TILES ── --}}
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 anim-2">
+                @unless ($rekapNasional)
                 <div class="stat-tile" style="--stat-color:#3b82f6;">
                     <div class="flex items-start justify-between">
                         <div>
@@ -42,6 +48,7 @@
                         </div>
                     </div>
                 </div>
+                @endunless
                 <div class="stat-tile" style="--stat-color:#22c55e;">
                     <div class="flex items-start justify-between">
                         <div>

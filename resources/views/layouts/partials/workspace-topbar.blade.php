@@ -33,6 +33,7 @@
     </div>
 
     <div class="tb__right">
+        @include('layouts.partials.kantor-dilihat')
         @if ($wsEnabled)
             {{-- Status realtime: hanya tampil bila realtime dikonfigurasi (Reverb). Tanpa Reverb, aplikasi memakai polling. --}}
             <span class="ws-rt" x-data="{ s: WS.realtime ? WS.realtime.status : 'off' }" x-on:ws-realtime-status.window="s = $event.detail"

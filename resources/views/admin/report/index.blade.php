@@ -268,7 +268,7 @@
                                             </a>
 
                                             {{-- Kantor lain: hanya melihat sertifikat yang sudah ada --}}
-                                            @if (\App\Support\KantorDilihat::hanyaLihat() && $report->intern->certificate)
+                                            @if (\App\Support\KantorDilihat::milikKantorLain($report->tenant_id) && $report->intern->certificate)
                                                 <a href="{{ route('admin.certificates.print', $report->intern->certificate) }}" target="_blank" rel="noopener"
                                                     class="text-yellow-400 hover:text-yellow-300 inline-block transition-color"
                                                     title="lihat sertifikat">

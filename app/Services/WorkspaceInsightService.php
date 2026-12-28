@@ -12,6 +12,7 @@ use App\Models\Team;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Support\KantorDilihat;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -127,11 +128,9 @@ class WorkspaceInsightService
 
     private function mentorSummary(User $user): array
     {
-        $kantor = $user->kantorPantauan();
-
         $scope = fn () => Task::query()->whereHas('workspace', fn ($w) => $w
             ->where('is_archived', false)
-            ->when($kantor !== null, fn ($q) => Tenant::saringKantor($q, $kantor), fn ($q) => $q->whereHas('members', fn ($m) => $m
+            ->when($user->kantorPantauan() !== null, fn ($q) => KantorDilihat::saringPantauan($q, $user), fn ($q) => $q->whereHas('members', fn ($m) => $m
                 ->where('users.id', $user->id)
                 ->where('workspace_members.role', 'mentor')
                 ->whereNull('workspace_members.left_at'))));
@@ -209,11 +208,9 @@ class WorkspaceInsightService
     /** Id workspace aktif yang dibimbing mentor (admin dan akun industri: semua di kantornya), dasar widget progres dan beban kerja. */
     private function managedWorkspaceIds(User $user)
     {
-        $kantor = $user->kantorPantauan();
-
         return Workspace::query()
             ->where('is_archived', false)
-            ->when($kantor !== null, fn ($q) => Tenant::saringKantor($q, $kantor), fn ($q) => $q->whereHas('members', fn ($m) => $m
+            ->when($user->kantorPantauan() !== null, fn ($q) => KantorDilihat::saringPantauan($q, $user), fn ($q) => $q->whereHas('members', fn ($m) => $m
                 ->where('users.id', $user->id)
                 ->where('workspace_members.role', 'mentor')
                 ->whereNull('workspace_members.left_at')))
@@ -294,13 +291,13 @@ class WorkspaceInsightService
     // ------------------------------------------------------------------ Monitoring (admin)
 
     /**
-     * Progres per intern dan rekap per unit kerja di satu kantor.
+     * Progres per intern dan rekap per unit kerja di kantor yang dipantau user ini.
      *
      * @param  array<int, int>  $internIds  kosong = semua intern yang punya tugas; milik kantor lain diabaikan
      */
-    public function progress(array $internIds, int $kantor): array
+    public function progress(array $internIds, User $user): array
     {
-        $milikKantor = Tenant::saringKantor(Intern::query(), $kantor)
+        $milikKantor = KantorDilihat::saringPantauan(Intern::query(), $user)
             ->when($internIds, fn ($q) => $q->whereIn('id', $internIds))
             ->pluck('id')->map(fn ($id) => (int) $id)->all();
         $diminta = array_values(array_intersect($internIds, $milikKantor));
@@ -338,11 +335,11 @@ class WorkspaceInsightService
             ]];
         });
 
-        return ['interns' => (object) $interns->all(), 'teams' => $this->teamRecap($kantor)];
+        return ['interns' => (object) $interns->all(), 'teams' => $this->teamRecap($user)];
     }
 
     /** @return array<int, array> rekap tugas per unit kerja dengan mentor yang belum memberi tugas minggu ini */
-    private function teamRecap(int $kantor): array
+    private function teamRecap(User $user): array
     {
         $teamOf = 'coalesce(w.team_id, i.team_id)';
 
@@ -377,7 +374,7 @@ class WorkspaceInsightService
             ->get()
             ->groupBy('team_id');
 
-        return Tenant::saringKantor(Team::query(), $kantor)->orderBy('name')->get()->map(function (Team $team) use ($stats, $groups, $idle) {
+        return KantorDilihat::saringPantauan(Team::query(), $user)->orderBy('name')->get()->map(function (Team $team) use ($stats, $groups, $idle) {
             $group = $stats[$team->id] ?? collect();
             $byStatus = collect(TaskStatus::cases())->mapWithKeys(fn (TaskStatus $s) => [$s->value => (int) ($group->firstWhere('status', $s->value)->total ?? 0)]);
 
@@ -393,9 +390,13 @@ class WorkspaceInsightService
 
     // ------------------------------------------------------------------ detail intern dan rekap
 
-    /** Mentor pembimbing intern ini, atau admin / akun industri di kantornya. */
+    /** Mentor pembimbing intern ini, admin / akun industri di kantornya, atau super admin. */
     public function canViewIntern(User $user, Intern $intern): bool
     {
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
         if (($kantor = $user->kantorPantauan()) !== null) {
             return $kantor === (int) ($intern->tenant_id ?? Tenant::pusat()?->id);
         }

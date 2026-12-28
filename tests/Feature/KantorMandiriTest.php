@@ -367,25 +367,50 @@ class KantorMandiriTest extends TestCase
         $tugas = $this->tugasJakarta();
         $kanal = Channel::where('workspace_id', $this->space->id)->firstOrFail();
 
-        foreach ([$this->admin, $this->makeUser('super_admin', 'Super')] as $admin) {
-            $this->actingAs($admin)->get("/workspace/{$this->space->id}")->assertForbidden();
-            $this->getJson("/workspace/tasks/{$tugas->id}")->assertForbidden();
-            $this->postJson("/workspace/tasks/{$tugas->id}/comments", ['body' => 'x'])->assertForbidden();
-            $this->getJson("/workspace/channels/{$kanal->id}/messages")->assertForbidden();
-            $this->getJson("/workspace/channels?workspace_id={$this->space->id}")->assertOk()->assertJsonCount(0, 'data');
-            $this->getJson("/workspace/interns/{$this->peserta->id}/tasks")->assertForbidden();
-            $this->postJson("/workspace/teams/{$this->tim->id}/labels", ['name' => 'x', 'color' => '#000000'])->assertForbidden();
-            $this->get('/workspace')->assertOk()->assertDontSee('Peserta Jakarta')->assertDontSee('Tim Aplikasi')->assertSee('Ahmad Fauzi');
+        $this->actingAs($this->admin)->get("/workspace/{$this->space->id}")->assertForbidden();
+        $this->getJson("/workspace/tasks/{$tugas->id}")->assertForbidden();
+        $this->postJson("/workspace/tasks/{$tugas->id}/comments", ['body' => 'x'])->assertForbidden();
+        $this->getJson("/workspace/channels/{$kanal->id}/messages")->assertForbidden();
+        $this->getJson("/workspace/channels?workspace_id={$this->space->id}")->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson("/workspace/interns/{$this->peserta->id}/tasks")->assertForbidden();
+        $this->postJson("/workspace/teams/{$this->tim->id}/labels", ['name' => 'x', 'color' => '#000000'])->assertForbidden();
+        $this->get('/workspace')->assertOk()->assertDontSee('Peserta Jakarta')->assertDontSee('Tim Aplikasi')->assertSee('Ahmad Fauzi');
 
-            // BBLSDM sendiri tetap terbuka penuh.
-            $this->get("/workspace/{$this->wsGta->id}")->assertOk();
-            $this->getJson("/workspace/channels/{$this->dmSiti->id}/messages")->assertOk();
-        }
+        // BBLSDM sendiri tetap terbuka penuh.
+        $this->get("/workspace/{$this->wsGta->id}")->assertOk();
+        $this->getJson("/workspace/channels/{$this->dmSiti->id}/messages")->assertOk();
 
         $progres = $this->actingAs($this->admin)->getJson("/workspace/progress?intern_ids[]={$this->peserta->id}&intern_ids[]={$this->ahmad->id}")->assertOk();
         $this->assertSame([$this->ahmad->id], array_keys($progres->json('interns')));
         $this->assertNotContains('Tim Aplikasi', collect($progres->json('teams'))->pluck('team.name')->all());
         $this->assertNotContains($this->tim->id, collect($this->getJson('/workspace/dashboard')->assertOk()->json('data.teams'))->pluck('team_id')->all());
+    }
+
+    public function test_super_admin_membaca_workspace_kantor_lain_tanpa_bisa_mengubah(): void
+    {
+        $tugas = $this->tugasJakarta();
+        $dm = Channel::where('workspace_id', $this->space->id)->where('type', 'direct')->firstOrFail();
+        $umum = Channel::where('workspace_id', $this->teamWorkspace($this->tim)->id)->where('type', '!=', 'direct')->firstOrFail();
+        $pesan = $this->actingAs($this->mentor->user)->postJson("/workspace/channels/{$umum->id}/messages", ['body' => 'Halo tim'])->assertCreated()->json('data.id');
+
+        $this->actingAs($this->makeUser('super_admin', 'Super'))->get('/workspace')->assertOk()->assertSee('Peserta Jakarta')->assertSee('Ahmad Fauzi');
+        $this->get("/workspace/{$this->space->id}")->assertOk();
+        $this->getJson("/workspace/tasks/{$tugas->id}")->assertOk();
+        $this->getJson("/workspace/channels/{$umum->id}/messages")->assertOk();
+        $this->getJson("/workspace/interns/{$this->peserta->id}/tasks")->assertOk();
+        $progres = $this->getJson("/workspace/progress?intern_ids[]={$this->peserta->id}&intern_ids[]={$this->ahmad->id}")->assertOk();
+        $this->assertEqualsCanonicalizing([$this->ahmad->id, $this->peserta->id], array_keys($progres->json('interns')));
+
+        // Percakapan privat tertutup, dan tidak ada yang bisa diubah.
+        $this->getJson("/workspace/channels/{$dm->id}/messages")->assertForbidden();
+        $this->assertSame(0, collect($this->getJson("/workspace/channels?workspace_id={$umum->workspace_id}")->json('data'))->sum('unread_count'));
+        $this->postJson("/workspace/channels/{$umum->id}/messages", ['body' => 'x'])->assertForbidden();
+        $this->deleteJson("/workspace/messages/{$pesan}")->assertForbidden();
+        $this->postJson("/workspace/tasks/{$tugas->id}/comments", ['body' => 'x'])->assertForbidden();
+        $this->postJson("/workspace/teams/{$this->tim->id}/labels", ['name' => 'x', 'color' => '#000000'])->assertForbidden();
+
+        // BBLSDM sendiri tetap terbuka penuh.
+        $this->getJson("/workspace/channels/{$this->dmSiti->id}/messages")->assertOk();
     }
 
     public function test_admin_bblsdm_melihat_rekap_tugas_kantor_lain(): void

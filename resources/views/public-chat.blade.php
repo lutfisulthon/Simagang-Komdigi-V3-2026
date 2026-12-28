@@ -14,13 +14,14 @@
     // Identitas pengguna diambil dari sesi login; server tetap memakai sesi, bukan data ini, untuk penulis pesan.
     window.PublicChatConfig = Object.assign({ mock: false }, window.PublicChatConfig || {}, {
         endpoints: {
-            list: @js(route('public-chat.messages.index')),
+            list: @js($daftarPesan ?? route('public-chat.messages.index')),
             send: @js(route('public-chat.messages.store')),
         },
         user: @js(['id' => (string) $pcUser->id, 'name' => (string) $pcUser->name, 'role' => \App\Support\PublicChat::roleOf($pcUser)]),
-        // Realtime (Reverb) bila aktif; null = hanya polling.
-        realtime: @js(\App\Support\Realtime::clientConfig()),
+        // Realtime (Reverb) bila aktif; null = hanya polling (juga saat super admin membuka ruang kantor lain).
+        realtime: @js(isset($daftarPesan) ? null : \App\Support\Realtime::clientConfig()),
         channel: @js(\App\Support\PublicChat::channel(\App\Support\PublicChat::kantorId($pcUser))),
+        kantorSendiri: @js(empty($semuaKantor) ? null : \App\Support\KantorDilihat::nama(\App\Support\PublicChat::kantorId($pcUser))),
         authEndpoint: @js(url('/broadcasting/auth')),
     });
 </script>

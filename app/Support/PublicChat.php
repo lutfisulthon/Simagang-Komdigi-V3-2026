@@ -100,6 +100,29 @@ class PublicChat
         return (int) ($user->tenant_id ?? Tenant::pusat()?->id);
     }
 
+    /**
+     * Ruang yang dibuka lewat ?kantor=: id kantor, atau null untuk semua kantor. Hanya super admin yang bisa
+     * membuka ruang kantor lain, dan hanya untuk membaca; menulis selalu ke ruang kantorId().
+     */
+    public static function ruang(User $user, mixed $kantor): ?int
+    {
+        if (! $user->isSuperAdmin() || ! is_scalar($kantor)) {
+            return self::kantorId($user);
+        }
+
+        return match (true) {
+            $kantor === KantorDilihat::SEMUA => null,
+            KantorDilihat::daftar()->has((int) $kantor) => (int) $kantor,
+            default => self::kantorId($user),
+        };
+    }
+
+    /** Pesan satu ruang, atau semua ruang bila null. */
+    public static function pesanRuang(?int $ruang): Builder
+    {
+        return $ruang === null ? PublicChatMessage::query() : self::pesan($ruang);
+    }
+
     /** Pesan di ruang satu kantor (pesan lama tanpa kantor ikut BBLSDM). */
     public static function pesan(int $kantorId): Builder
     {
@@ -124,10 +147,10 @@ class PublicChat
         });
     }
 
-    /** Seluruh pengumuman aktif di ruang kantor, terbaru disematkan lebih dulu. */
-    public static function pins(int $kantorId): array
+    /** Seluruh pengumuman aktif di ruang kantor (null = semua kantor), terbaru disematkan lebih dulu. */
+    public static function pins(?int $kantorId): array
     {
-        return self::pesan($kantorId)->activePins()
+        return self::pesanRuang($kantorId)->activePins()
             ->with('user.roles')
             ->orderByDesc('pinned_at')
             ->orderByDesc('id')

@@ -260,7 +260,7 @@
         const mine = String(m.uid) === me.id;
         const role = roleOf(m);
         const pinned = isPinned(m.id);
-        const cont = prev && prev.uid === m.uid && sameDay(prev.ts, m.ts) && m.ts - prev.ts < 4 * 60000;
+        const cont = prev && prev.uid === m.uid && prev.kantor === m.kantor && sameDay(prev.ts, m.ts) && m.ts - prev.ts < 4 * 60000;
         const row = mk('div', 'pc-msg' + (mine ? ' is-mine' : '') + (role === 'admin' ? ' is-admin' : '') + (cont ? ' is-cont' : '') + (pinned ? ' is-pinned' : ''));
         row.dataset.id = m.id;
         row.dataset.uid = String(m.uid);
@@ -278,6 +278,7 @@
             const nm = mk('span', 'pc-msg__name', m.name);
             nm.style.setProperty('--h', String(hueOf(m.name)));
             head.append(nm, mk('span', 'pc-tag pc-tag--' + role, ROLES[role]));
+            if (m.kantor) head.append(mk('span', 'pc-msg__kantor', m.kantor)); // hanya saat super admin membuka semua kantor
             bub.appendChild(head);
         }
         const meta = mk('span', 'pc-msg__meta');
@@ -761,7 +762,7 @@
             sentAt.push(now);
             el.text.value = ''; autosize(); syncSend();
             if (days) { setAnn(0); await load(false); pinIdx = 0; renderPinbar(); }
-            addIncoming(Object.assign({ uid: me.id, name: me.name, role: me.role }, m));
+            addIncoming(Object.assign({ uid: me.id, name: me.name, role: me.role }, cfg.kantorSendiri ? { kantor: cfg.kantorSendiri } : {}, m));
             if (days) renderAll();
             toBottom();
             el.text.focus({ preventScroll: true });

@@ -7,6 +7,7 @@
 @endpush
 
 @section('content')
+    <x-nama-kantor :id="$lowongan->tenant_id" tanda="halaman" />
     @php
         $logo = optional($lowongan->industri)->logo_industri
             ? asset('storage/' . $lowongan->industri->logo_industri)

@@ -10,7 +10,7 @@
     $interns = collect($ws['members_preview'])->where('role', 'intern');
     // interns_count dari server; cadangan lama mengira satu mentor per kelompok.
     $internCount = $ws['interns_count'] ?? ($ws['members_count'] - 1);
-    $mentorList = $ws['mentors'] ?? [$ws['mentor']];
+    $mentorList = ($ws['mentors'] ?? null) ?: [$ws['mentor']]; // kelompok bisa belum punya mentor
     $mentorLabel = $mentorList[0]['name'] . (count($mentorList) > 1 ? ' +' . (count($mentorList) - 1) : '');
     $extra = max(0, $internCount - $interns->count());
     $date = fn ($iso) => \Illuminate\Support\Carbon::parse($iso)->locale('id');
@@ -44,6 +44,9 @@
                     Dibuat {{ $date($ws['created_at'])->diffForHumans() }}
                 @endif
             </p>
+            @if (\App\Support\KantorDilihat::untukPil() === \App\Support\KantorDilihat::SEMUA)
+                <p class="nama-kantor truncate"><i class="fas fa-building" aria-hidden="true"></i> {{ \App\Support\KantorDilihat::nama($ws['tenant_id']) }}</p>
+            @endif
         </div>
         @if ($ws['unread_messages'] > 0)
             <span class="ws-pill ws-pill--alert shrink-0" title="{{ $ws['unread_messages'] }} pesan belum dibaca">

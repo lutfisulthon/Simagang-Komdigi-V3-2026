@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityPost;
+use App\Models\Tenant;
+use App\Support\KantorDilihat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -18,7 +20,10 @@ class ActivityPostController extends Controller
     {
         $type = $request->query('type', 'semua');
 
-        $posts = ActivityPost::with('tenant')
+        $kantor = KantorDilihat::diMenu($request->user());
+        $konten = fn () => ActivityPost::query()->when($kantor, fn ($q) => Tenant::saringKantor($q, $kantor));
+
+        $posts = $konten()->with('tenant')
             ->when(in_array($type, ['artikel', 'youtube']), function ($query) use ($type) {
                 $query->where('type', $type);
             })
@@ -27,11 +32,11 @@ class ActivityPostController extends Controller
             ->paginate(8)
             ->withQueryString();
 
-        $totalAll = ActivityPost::count();
+        $totalAll = $konten()->count();
 
-        $totalArtikel = ActivityPost::where('type', 'artikel')->count();
+        $totalArtikel = $konten()->where('type', 'artikel')->count();
 
-        $totalYoutube = ActivityPost::where('type', 'youtube')->count();
+        $totalYoutube = $konten()->where('type', 'youtube')->count();
 
         return view('admin.activity-posts.index', compact(
             'posts',

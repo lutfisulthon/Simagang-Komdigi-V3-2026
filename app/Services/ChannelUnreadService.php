@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Channel;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +21,13 @@ class ChannelUnreadService
         // Akun industri hanya memantau (bukan anggota), jadi tidak punya penanda baca.
         if (! $channelIds || $user->isIndustri()) {
             return [];
+        }
+
+        // Super admin juga hanya memantau kantor selain BBLSDM.
+        if ($user->isSuperAdmin()) {
+            $channelIds = Channel::whereIn('id', $channelIds)
+                ->tap(fn ($q) => Tenant::saringKantor($q, (int) $user->kantorPantauan()))
+                ->pluck('id')->all();
         }
 
         return DB::table('messages')

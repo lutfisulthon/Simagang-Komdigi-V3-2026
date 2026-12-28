@@ -14,8 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  * absensi, logbook, dst.) penyaring tenant dikunci ke tenant pusat, sehingga
  * data kantor lain tidak tampil dan tidak bisa diubah lewat URL langsung.
  *
- * Pengecualian: super admin boleh memilih kantor lain atau semua kantor
- * (App\Support\KantorDilihat), tetapi hanya untuk melihat.
+ * Pengecualian: super admin boleh melihat kantor lain atau semua kantor
+ * (App\Support\KantorDilihat). Yang bisa diubah tetap hanya data BBLSDM.
  *
  * Harus berjalan sebelum SubstituteBindings (diatur di App\Http\Kernel) agar
  * model dari URL, mis. /admin/intern/{intern}, juga ikut tersaring.
@@ -40,17 +40,24 @@ class KunciTenantPusat
             return Tenant::runAs($pusat, fn () => $next($request));
         }
 
-        if (! $request->isMethodSafe() || $request->routeIs(...self::BUKAN_TAMPILAN)) {
-            $pesan = 'Data kantor lain hanya bisa dilihat. Pilih BBLSDM di "Data kantor" untuk mengubah data.';
+        $mengubah = ! $request->isMethodSafe() || $request->routeIs(...self::BUKAN_TAMPILAN);
+
+        // "Semua kantor": tampilan tanpa penyaring, perubahan dikunci ke BBLSDM (data kantor lain 404).
+        // Waktu dan hari libur juga memakai BBLSDM.
+        if ($dilihat === KantorDilihat::SEMUA) {
+            return Tenant::runAs($pusat, fn () => $mengubah
+                ? $next($request)
+                : Tenant::tanpaPenyaring(fn () => $next($request)));
+        }
+
+        if ($mengubah) {
+            $pesan = 'Data kantor lain hanya bisa dilihat.';
 
             return $request->expectsJson()
                 ? response()->json(['message' => $pesan], 403)
                 : redirect()->to(KantorDilihat::halamanDaftar($request->path()))->with('error', $pesan);
         }
 
-        // "Semua kantor": tanpa penyaring; waktu dan hari libur tetap memakai BBLSDM.
-        return $dilihat === KantorDilihat::SEMUA
-            ? Tenant::runAs($pusat, fn () => Tenant::tanpaPenyaring(fn () => $next($request)))
-            : Tenant::runAs($dilihat, fn () => $next($request));
+        return Tenant::runAs($dilihat, fn () => $next($request));
     }
 }

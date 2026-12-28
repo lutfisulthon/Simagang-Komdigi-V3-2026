@@ -48,6 +48,7 @@
 @endpush
 
 @section('content')
+    <x-nama-kantor :id="$attendance->tenant_id" tanda="halaman" />
     <div class="dash-bg py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl mx-auto">
 

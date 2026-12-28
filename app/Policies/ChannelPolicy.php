@@ -14,7 +14,7 @@ class ChannelPolicy
     use ChecksWorkspaceAccess;
 
     /**
-     * Admin melihat semua channel BBLSDM. Akun industri melihat channel kantornya, kecuali percakapan
+     * Admin melihat semua channel BBLSDM. Akun industri (kantornya) dan super admin (kantor lain) melihat channel, kecuali percakapan
      * privat (DM dan channel tertutup). Pengguna lain harus anggota channel dan anggota aktif
      * workspace-nya, sehingga channel tim lain dan DM intern lain tertutup (403).
      * #pengumuman (tanpa workspace) terbuka untuk semua pengguna di kantor yang sama.
@@ -27,7 +27,7 @@ class ChannelPolicy
             return true;
         }
 
-        if ($user->isIndustri()) {
+        if ($this->hanyaMemantau($user, $tenantId)) {
             return $this->memantau($user, $tenantId) && $channel->type !== 'direct' && ! $channel->is_private;
         }
 
@@ -52,7 +52,7 @@ class ChannelPolicy
             return false;
         }
 
-        if ($user->isIndustri()) {
+        if ($this->hanyaMemantau($user, $this->kantorChannel($channel))) {
             return false;
         }
 
@@ -69,10 +69,10 @@ class ChannelPolicy
         return $this->canWrite($user, $workspace);
     }
 
-    /** Memberi reaksi: semua yang boleh melihat, kecuali akun industri (hanya memantau). */
+    /** Memberi reaksi: semua yang boleh melihat, kecuali yang hanya memantau. */
     public function react(User $user, Channel $channel): bool
     {
-        return ! $user->isIndustri() && $this->view($user, $channel);
+        return ! $this->hanyaMemantau($user, $this->kantorChannel($channel)) && $this->view($user, $channel);
     }
 
     /** Membuat channel di workspace: admin atau mentor workspace itu. Pemakaian: can('create', [Channel::class, $workspace]) */

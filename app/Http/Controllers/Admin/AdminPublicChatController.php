@@ -7,6 +7,7 @@ use App\Models\PublicChatMember;
 use App\Models\PublicChatMessage;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\KantorDilihat;
 use App\Support\PublicChat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,10 +40,11 @@ class AdminPublicChatController extends Controller
         $status = in_array($request->query('status'), ['visible', 'hidden', 'pinned'], true) ? $request->query('status') : 'all';
         $q = trim((string) $request->query('q', ''));
 
-        // Admin mengawasi ruang semua kantor; ?kantor=<id> membatasi ke satu ruang.
+        // Admin mengawasi ruang semua kantor; ?kantor=<id> membatasi ke satu ruang (super admin: pil di bar atas).
         $batas = $this->batasKantor();
-        $kantors = $batas ? collect() : Tenant::orderBy('nama_tenant')->pluck('nama_tenant', 'id');
-        $kantorId = $batas ?? ($kantors->has($request->integer('kantor')) ? $request->integer('kantor') : null);
+        $super = ! $batas && $request->user()->isSuperAdmin();
+        $kantors = $batas || $super ? collect() : Tenant::orderBy('nama_tenant')->pluck('nama_tenant', 'id');
+        $kantorId = $super ? KantorDilihat::diMenu($request->user()) : $batas ?? ($kantors->has($request->integer('kantor')) ? $request->integer('kantor') : null);
         $pesan = fn () => $kantorId ? PublicChat::pesan($kantorId) : PublicChatMessage::query();
 
         $messages = $pesan()
@@ -61,7 +63,7 @@ class AdminPublicChatController extends Controller
 
         $mutedIds = PublicChatMember::whereNotNull('muted_at')
             ->where(fn ($w) => $w->whereNull('muted_until')->orWhere('muted_until', '>', now()))
-            ->when($batas, fn ($w) => $w->whereHas('user', fn ($u) => Tenant::saringKantor($u, $batas)))
+            ->when($super ? $kantorId : $batas, fn ($w, $id) => $w->whereHas('user', fn ($u) => Tenant::saringKantor($u, $id)))
             ->pluck('user_id')
             ->all();
 

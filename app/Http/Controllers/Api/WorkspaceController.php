@@ -57,7 +57,7 @@ class WorkspaceController extends Controller
 
         $user = $request->user();
         $gate = Gate::forUser($user);
-        $isManager = ! $user->isIndustri() && ($user->kantorPantauan() !== null || $user->isMentor());
+        $isManager = $user->isMentor() || $gate->allows('archive', $workspace);
 
         // Sama dengan halaman web: intern hanya boleh membuat tugas bila memimpin sprint yang belum selesai.
         $leadsSprint = $user->isIntern() && $user->intern && $workspace->type !== 'intern'

@@ -18,8 +18,8 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        if (($kantor = $user->kantorPantauan()) !== null) {
-            return response()->json(['role' => 'admin', 'data' => $this->dashboard->adminRecap($kantor)]);
+        if ($user->kantorPantauan() !== null) {
+            return response()->json(['role' => 'admin', 'data' => $this->dashboard->adminRecap($user)]);
         }
 
         if ($user->isMentor() && $user->mentor) {

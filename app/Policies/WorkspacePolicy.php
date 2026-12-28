@@ -25,10 +25,10 @@ class WorkspacePolicy
         return $this->canUseWorkspace($user) && $this->isMember($user, $workspace);
     }
 
-    /** Mengunggah berkas sebelum ditautkan: semua yang boleh melihat, kecuali akun industri (hanya memantau). */
+    /** Mengunggah berkas sebelum ditautkan: semua yang boleh melihat, kecuali yang hanya memantau. */
     public function upload(User $user, Workspace $workspace): bool
     {
-        return ! $user->isIndustri() && $this->view($user, $workspace);
+        return ! $this->hanyaMemantau($user, $workspace->tenant_id) && $this->view($user, $workspace);
     }
 
     public function create(User $user): bool

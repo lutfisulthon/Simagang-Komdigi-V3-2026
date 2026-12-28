@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Lowongan;
 use App\Models\Industri;
 use App\Models\Team;
+use App\Models\Tenant;
+use App\Support\KantorDilihat;
 
 class AdminVerifikasiLowonganController extends Controller
 {
@@ -24,12 +26,13 @@ class AdminVerifikasiLowonganController extends Controller
      */
     public function index(Request $request)
     {
-        $industri = auth()->user()->industri;
+        $kantor = KantorDilihat::diMenu($request->user());
+        // Lowongan mitra (BBLSDM tidak perlu diverifikasi), dari kantor yang dipilih super admin.
+        $lowonganMitra = fn () => Lowongan::with('industri')
+            ->whereHas('industri', fn ($q) => $q->whereKeyNot(Tenant::industriPusat()?->id ?? 0))
+            ->when($kantor, fn ($q) => Tenant::saringKantor($q, $kantor));
 
-        $query = Lowongan::with('industri')
-            ->whereHas('industri', function ($q) {
-                $q->whereKeyNot(\App\Models\Tenant::industriPusat()?->id ?? 0);
-            })
+        $query = $lowonganMitra()
             ->orderByRaw("
                 CASE
                     WHEN status_verifikasi = 'pending' THEN 1
@@ -72,11 +75,7 @@ class AdminVerifikasiLowonganController extends Controller
         }
 
         // data statistik
-        $lowonganIndustri = Lowongan::with('industri')
-            ->whereHas('industri', function ($q) {
-                $q->whereKeyNot(\App\Models\Tenant::industriPusat()?->id ?? 0);
-            })
-            ->get();
+        $lowonganIndustri = $lowonganMitra()->get();
 
         $totalLowongan = $lowonganIndustri->count();
 
@@ -87,7 +86,8 @@ class AdminVerifikasiLowonganController extends Controller
         $totalTolak = $lowonganIndustri->where('status_verifikasi', 'ditolak')->count();
 
         // data filter dropdown
-        $perusahaans = Industri::orderBy('nama_industri')->get();
+        // Super admin memilih kantor lewat pil di bar atas.
+        $perusahaans = $request->user()->isSuperAdmin() ? collect() : Industri::orderBy('nama_industri')->get();
 
         $divisis = Lowongan::select('divisi')
             ->whereNotNull('divisi')
