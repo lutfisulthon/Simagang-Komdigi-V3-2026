@@ -85,6 +85,10 @@
                         'ditutup' => 'fa-times-circle',
                         default   => 'fa-clock',
                     };
+
+                    // Kartu menampilkan kotanya; alamat lengkap muncul saat kursor diarahkan.
+                    $alamat = collect([$lowongan->industri?->alamat_industri, $lowongan->industri?->kota_kabupaten])
+                        ->filter(fn ($v) => filled($v) && $v !== '-')->unique();
                 @endphp
 
                 <div class="lowongan-card">
@@ -120,6 +124,12 @@
                             <i class="fas fa-users"></i>
                             {{ $lowongan->kuota_peserta ?? 0 }} Peserta
                         </span>
+                        @if($alamat->isNotEmpty())
+                            <span class="meta-chip" title="{{ $alamat->implode(', ') }}">
+                                <i class="fas fa-location-dot"></i>
+                                {{ Str::limit($alamat->last(), 35) }}
+                            </span>
+                        @endif
                     </div>
 
                     {{-- Footer --}}
