@@ -637,8 +637,6 @@ main table thead th {
     border: 0 !important; border-bottom: 1px solid #e5e7eb !important; border-radius: 0 !important;
 }
 main table thead th * { color: inherit !important; }
-main table thead tr:first-child > th:first-child { border-top-left-radius: 10px !important; border-bottom-left-radius: 10px !important; }
-main table thead tr:first-child > th:last-child { border-top-right-radius: 10px !important; border-bottom-right-radius: 10px !important; }
 main table tbody td:not([colspan]) { border-bottom: 1px solid #eef0f4 !important; font-size: 13px; vertical-align: middle; }
 @media (min-width: 769px) {
     main table thead th { padding: 12px 14px !important; }
