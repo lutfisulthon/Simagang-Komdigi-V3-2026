@@ -147,7 +147,9 @@ class EmailPengajuanTest extends TestCase
         $pengajuan->forceFill(['tenant_id' => $pusat->id])->save();
         \Spatie\Permission\Models\Permission::findOrCreate('manage_pengajuan', 'web');
         $this->admin->givePermissionTo('manage_pengajuan');
-        $ubah($pengajuan)->assertOk();
+        // Halaman admin membuka WhatsApp dari whatsapp.url di jawaban ini.
+        $this->assertStringStartsWith('https://wa.me/62812345678?text=', $ubah($pengajuan)->assertOk()->json('whatsapp.url'));
+        $this->get("/admin/pengajuan/{$pengajuan->id}")->assertOk()->assertSee('data.whatsapp?.url', false);
         $this->assertStringContainsString($pusat->nama_tenant, $this->email($this->kampus)[0]);
 
         $this->actingAs($this->kampus)->putJson('/notifications/preferences', ['types' => ['pengajuan_reviewed' => ['email' => false]]])->assertOk();

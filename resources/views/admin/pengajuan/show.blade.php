@@ -517,7 +517,7 @@
                                             closeModal(saveModal);
 
                                             whatsappModalMessage.textContent = buildWhatsappMessageLabel(statusEl.value);
-                                            updateWhatsappButton(data.whatsapp_url || null);
+                                            updateWhatsappButton(data.whatsapp?.url || null);
                                             openModal(whatsappModal);
                                         } catch (error) {
                                             closeModal(saveModal);
