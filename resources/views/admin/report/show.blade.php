@@ -385,18 +385,11 @@
                             </label>
                             <select name="status" id="status" required
                                 class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
-                                <option value="pending" {{ $report->status == 'pending' ? 'selected' : '' }}>
-                                    Pending
-                                </option>
-                                <option value="approved" {{ $report->status == 'approved' ? 'selected' : '' }}>
-                                    Approved
-                                </option>
-                                <option value="revised" {{ $report->needs_revision ? 'selected' : '' }}>
-                                    Perlu Revisi
-                                </option>
-                                <option value="rejected" {{ $report->status == 'rejected' ? 'selected' : '' }}>
-                                    Rejected
-                                </option>
+                                @php $statusKini = old('status', $report->needs_revision ? 'revised' : $report->status); @endphp
+                                <option value="" disabled @selected(! in_array($statusKini, ['approved', 'revised', 'rejected'], true))>Pilih status</option>
+                                <option value="approved" @selected($statusKini === 'approved')>Disetujui</option>
+                                <option value="revised" @selected($statusKini === 'revised')>Perlu Revisi</option>
+                                <option value="rejected" @selected($statusKini === 'rejected')>Ditolak</option>
                             </select>
                             <p class="mt-2 text-sm text-gray-500 flex items-start">
                                 <i class="fas fa-info-circle mr-2 mt-0.5 text-blue-500"></i>

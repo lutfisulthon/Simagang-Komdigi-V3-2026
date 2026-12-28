@@ -79,7 +79,7 @@ class AdminReportController extends Controller
 
         if (
             $validated['status'] === 'approved' &&
-            is_null($report->mentor_score)
+            is_null($report->score)
         ) {
             return back()->with(
                 'error',

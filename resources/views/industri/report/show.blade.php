@@ -370,10 +370,11 @@
                                 class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm
                                     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                                 onchange="handleStatusChange(this.value)">
-                                <option value="pending"  {{ $report->status == 'pending'  ? 'selected' : '' }}>Pending</option>
-                                <option value="approved" {{ $report->status == 'approved' ? 'selected' : '' }}>Approved</option>
-                                <option value="revised"  {{ $report->needs_revision       ? 'selected' : '' }}>Perlu Revisi</option>
-                                <option value="rejected" {{ $report->status == 'rejected' ? 'selected' : '' }}>Rejected</option>
+                                @php $statusKini = $report->needs_revision ? 'revised' : $report->status; @endphp
+                                <option value="" disabled @selected($statusKini === 'pending')>Pilih status</option>
+                                <option value="approved" @selected($statusKini === 'approved')>Disetujui</option>
+                                <option value="revised" @selected($statusKini === 'revised')>Perlu Revisi</option>
+                                <option value="rejected" @selected($statusKini === 'rejected')>Ditolak</option>
                             </select>
                         </div>
 
