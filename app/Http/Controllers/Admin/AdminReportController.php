@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FinalReport;
 use App\Models\Industri;
 use App\Models\Intern;
+use App\Services\MagangNotifier;
 use Illuminate\Http\Request;
 
 class AdminReportController extends Controller
@@ -103,6 +104,7 @@ class AdminReportController extends Controller
         }
 
         $report->update($data);
+        app(MagangNotifier::class)->laporanDiperiksa($report);
 
         return back()->with('success', 'Status laporan berhasil diperbarui.');
     }

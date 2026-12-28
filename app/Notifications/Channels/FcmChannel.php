@@ -31,6 +31,8 @@ class FcmChannel
         'announcement' => 'Pengumuman',
         'intern_joined' => 'Intern Baru',
         'intern_without_mentor' => 'Intern Tanpa Mentor',
+        'report_reviewed' => 'Laporan Akhir',
+        'certificate_issued' => 'Sertifikat Terbit',
     ];
 
     /** Kunci data yang diteruskan ke aplikasi untuk navigasi. */

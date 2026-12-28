@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mentor;
 
 use App\Http\Controllers\Controller;
 use App\Models\FinalReport;
+use App\Services\MagangNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -69,6 +70,7 @@ class ReportController extends Controller
             'status' => 'approved',
             'needs_revision' => false,
         ]);
+        app(MagangNotifier::class)->laporanDiperiksa($report);
 
         return back()->with('success', 'Nilai berhasil diberikan: ' . $grade . ' (Score: ' . $score . ')');
     }

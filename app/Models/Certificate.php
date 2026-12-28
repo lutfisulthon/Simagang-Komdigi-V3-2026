@@ -24,6 +24,7 @@ class Certificate extends Model
     ];
 
     protected $casts = [
+        'notified_at' => 'datetime',
         'issue_date' => 'date', // PENTING untuk translatedFormat()
     ];
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Mentor;
 
 use App\Models\FinalReport;
 use App\Models\Mentor;
+use App\Services\MagangNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -86,6 +87,7 @@ class ReportController extends MentorApiController
             'status' => 'approved',
             'needs_revision' => false,
         ]);
+        app(MagangNotifier::class)->laporanDiperiksa($report);
 
         return response()->json([
             'success' => true,

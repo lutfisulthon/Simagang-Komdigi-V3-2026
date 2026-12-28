@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Services\CertificatePdfService;
+use App\Services\MagangNotifier;
 use App\Models\CertificateScore;
 use App\Models\Intern;
 use App\Models\Attendance;
@@ -118,6 +119,8 @@ class AdminCertificateController extends Controller
                 ->count(),
         ]);
 
+        app(MagangNotifier::class)->sertifikatTerbit($certificate);
+
         return redirect()
             ->route('admin.report.index')
             ->with('success', 'Sertifikat berhasil dibuat');
@@ -161,6 +164,8 @@ class AdminCertificateController extends Controller
                 ->where('status', 'approved')
                 ->count(),
         ]);
+
+        app(MagangNotifier::class)->sertifikatTerbit($certificate);
 
         return redirect()
             ->route('admin.report.index')

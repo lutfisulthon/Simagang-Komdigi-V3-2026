@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Industri;
 use App\Http\Controllers\Controller;
 use App\Models\FinalReport;
 use App\Models\Intern;
+use App\Services\MagangNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -122,6 +123,7 @@ class IndustriReportController extends Controller
         }
 
         $report->update($data);
+        app(MagangNotifier::class)->laporanDiperiksa($report);
 
         return back()->with('success', $successMessage);
     }

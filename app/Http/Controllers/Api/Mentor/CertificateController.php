@@ -10,6 +10,7 @@ use App\Models\Mentor;
 use App\Models\MicroSkill;
 use App\Models\MicroSkillSubmission;
 use App\Services\CertificatePdfService;
+use App\Services\MagangNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -125,6 +126,8 @@ class CertificateController extends MentorApiController
             return $certificate;
         });
 
+        app(MagangNotifier::class)->sertifikatTerbit($certificate);
+
         return response()->json([
             'success' => true,
             'message' => 'Sertifikat berhasil dibuat.',
@@ -167,6 +170,8 @@ class CertificateController extends MentorApiController
                     + ['micro_skill' => $this->approvedMicroSkills($certificate->intern_id)]
             );
         });
+
+        app(MagangNotifier::class)->sertifikatTerbit($certificate);
 
         return response()->json([
             'success' => true,

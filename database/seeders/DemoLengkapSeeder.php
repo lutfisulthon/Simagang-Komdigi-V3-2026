@@ -632,6 +632,7 @@ class DemoLengkapSeeder extends Seeder
                 'intern_id' => $intern->id, 'certificate_number' => Certificate::nomorBaru(),
                 'issue_date' => $sekarang->copy()->addDays($terbit)->toDateString(),
             ]);
+            $sertifikat->forceFill(['notified_at' => now()])->save(); // data contoh tidak dikabarkan lewat email
             CertificateScore::create([
                 'certificate_id' => $sertifikat->id, 'discipline_attendance' => 86 + $intern->id % 9, 'responsibility' => 90, 'teamwork_communication' => 84 + $intern->id % 11,
                 'technical_skill' => 91, 'work_ethic' => 93, 'initiative_creativity' => 87,

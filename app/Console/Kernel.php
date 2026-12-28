@@ -35,6 +35,11 @@ class Kernel extends ConsoleKernel
             ->dailyAt('00:10')
             ->timezone('Asia/Makassar');
 
+        // Sertifikat yang tanggal terbitnya baru tiba, atau berkas kantornya baru lengkap.
+        $schedule->command('certificate:notify-issued')
+            ->dailyAt('08:00')
+            ->timezone('Asia/Makassar');
+
         $schedule->command('public-chat:prune')
             ->dailyAt('00:20')
             ->timezone('Asia/Makassar');

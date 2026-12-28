@@ -12,7 +12,7 @@ use App\Models\User;
 use App\Notifications\DeadlineExtendedNotification;
 use App\Notifications\TaskAssignedNotification;
 use App\Services\MitraVerifikasiService;
-use App\Services\PengajuanNotifier;
+use App\Services\MagangNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -97,7 +97,7 @@ class EmailPengajuanTest extends TestCase
     public function test_pengajuan_tanpa_lowongan_dikabarkan_ke_admin_bblsdm(): void
     {
         $pengajuan = $this->pengajuan(null);
-        app(PengajuanNotifier::class)->diajukan($pengajuan);
+        app(MagangNotifier::class)->diajukan($pengajuan);
 
         $this->assertStringContainsString("/admin/pengajuan/{$pengajuan->id}", $this->email($this->admin)[0]);
         $this->assertSame([], $this->email($this->pengelola));

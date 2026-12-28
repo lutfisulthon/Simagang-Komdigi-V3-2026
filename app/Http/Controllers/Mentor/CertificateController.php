@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Mentor;
 use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Services\CertificatePdfService;
+use App\Services\MagangNotifier;
 use App\Services\DaftarSertifikatService;
 use App\Models\CertificateScore;
 use App\Models\Intern;
@@ -150,6 +151,8 @@ class CertificateController extends Controller
                 ->count(),
         ]);
 
+        app(MagangNotifier::class)->sertifikatTerbit($certificate);
+
         return redirect()
             ->route('mentor.certificates.index')
             ->with('success', 'Sertifikat berhasil dibuat');
@@ -194,6 +197,8 @@ class CertificateController extends Controller
                 ->where('status', 'approved')
                 ->count(),
         ]);
+
+        app(MagangNotifier::class)->sertifikatTerbit($certificate);
 
         return redirect()
             ->route('mentor.certificates.index')

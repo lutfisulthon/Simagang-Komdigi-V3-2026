@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Pengajuan;
 use App\Models\PengajuanDetail;
 use Illuminate\Support\Facades\Auth;
-use App\Services\PengajuanNotifier;
+use App\Services\MagangNotifier;
 use App\Services\PengajuanWhatsappService;
 use Illuminate\Support\Facades\DB;
 use App\Models\Lowongan;
@@ -268,7 +268,7 @@ class IndustriPengajuanController extends Controller
         };
 
         $pengajuan->refresh();
-        app(PengajuanNotifier::class)->diputuskan($pengajuan);
+        app(MagangNotifier::class)->diputuskan($pengajuan);
 
         $whatsapp = $whatsappService->payloadFor(
             $pengajuan->load('institusi')

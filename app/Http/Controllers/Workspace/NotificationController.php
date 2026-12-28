@@ -12,9 +12,12 @@ use App\Notifications\MessageMentionNotification;
 use App\Notifications\MitraApprovedNotification;
 use App\Notifications\MitraRejectedNotification;
 use App\Notifications\MitraSubmittedNotification;
+use App\Notifications\CertificateIssuedNotification;
 use App\Notifications\DeadlineExtendedNotification;
 use App\Notifications\PengajuanReviewedNotification;
 use App\Notifications\PengajuanSubmittedNotification;
+use App\Notifications\LowonganReviewedNotification;
+use App\Notifications\ReportReviewedNotification;
 use App\Notifications\SprintLeaderNotification;
 use App\Notifications\SprintToDivideNotification;
 use App\Notifications\TaskAssignedNotification;
@@ -61,6 +64,7 @@ class NotificationController extends Controller
         'announcement' => [AnnouncementNotification::class],
         'intern' => [InternJoinedTeamNotification::class, InternWithoutMentorNotification::class],
         'pengajuan' => [PengajuanSubmittedNotification::class, PengajuanReviewedNotification::class],
+        'magang' => [LowonganReviewedNotification::class, ReportReviewedNotification::class, CertificateIssuedNotification::class],
         'mitra' => [MitraSubmittedNotification::class, MitraApprovedNotification::class, MitraRejectedNotification::class],
     ];
 
@@ -310,7 +314,8 @@ class NotificationController extends Controller
             ] : ['', null],
             'group_joined' => isset($d['workspace_name']) ? ["Dimasukkan ke {$d['workspace_name']}", $actor ? "Oleh {$actor}" : null] : ['', null],
             'sprint_to_divide' => isset($d['task_count']) ? ["{$d['task_count']} tugas menunggu Anda bagi", implode(', ', $d['task_titles'] ?? []) ?: null] : ['', null],
-            'pengajuan_submitted', 'pengajuan_reviewed', 'mitra_submitted', 'mitra_approved', 'mitra_rejected' => [$d['title'] ?? '', $d['body'] ?? null],
+            'pengajuan_submitted', 'pengajuan_reviewed', 'lowongan_reviewed', 'report_reviewed', 'certificate_issued',
+            'mitra_submitted', 'mitra_approved', 'mitra_rejected' => [$d['title'] ?? '', $d['body'] ?? null],
             default => ['', null],
         };
     }
@@ -344,6 +349,18 @@ class NotificationController extends Controller
 
         if ($kind === 'pengajuan_reviewed') {
             return route('institusi.pengajuan.show', $d['pengajuan_id']);
+        }
+
+        if ($kind === 'lowongan_reviewed') {
+            return route('industri.lowongan.show', $d['lowongan_id']);
+        }
+
+        if ($kind === 'report_reviewed') {
+            return route('intern.report.index');
+        }
+
+        if ($kind === 'certificate_issued') {
+            return route('intern.dashboard');
         }
 
         // Akun industri tidak punya Workspace: kabar pesertanya dibuka di menu Peserta Magang.

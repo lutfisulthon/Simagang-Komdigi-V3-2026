@@ -8,6 +8,7 @@ use App\Models\Lowongan;
 use App\Models\Industri;
 use App\Models\Team;
 use App\Models\Tenant;
+use App\Services\MagangNotifier;
 use Illuminate\Database\Eloquent\Builder;
 
 class AdminLowonganController extends Controller
@@ -291,6 +292,7 @@ class AdminLowonganController extends Controller
         $lowongan->update([
             'status_verifikasi' => 'disetujui',
         ]);
+        app(MagangNotifier::class)->lowonganDiverifikasi($lowongan);
 
         return redirect()
             ->route('admin.lowongan.index')
@@ -304,6 +306,7 @@ class AdminLowonganController extends Controller
         $lowongan->update([
             'status_verifikasi' => 'ditolak',
         ]);
+        app(MagangNotifier::class)->lowonganDiverifikasi($lowongan);
 
         return redirect()
             ->route('admin.lowongan.index')
