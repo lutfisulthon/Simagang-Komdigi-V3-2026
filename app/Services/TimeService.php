@@ -27,8 +27,19 @@ class TimeService
     /** Zona waktu kantor yang sedang aktif, mis. "Asia/Jayapura". */
     public static function zona(): string
     {
-        $id = Tenant::currentId();
+        return self::zonaKantor(Tenant::currentId());
+    }
 
+    /** Waktu untuk ditampilkan ke user ini menurut zona kantornya, mis. "5 Januari 2027 17:00 WIB". Dipakai email, yang dikirim tanpa login. */
+    public static function untukUser(\DateTimeInterface|string $waktu, object $user): string
+    {
+        $zona = self::zonaKantor($user->tenant_id ?? null);
+
+        return Carbon::parse($waktu)->setTimezone($zona)->locale('id')->translatedFormat('j F Y H:i') . ' ' . (Tenant::ZONA_WAKTU[$zona] ?? 'WITA');
+    }
+
+    private static function zonaKantor(?int $id): string
+    {
         return ($id ? Tenant::whereKey($id)->value('zona_waktu') : null) ?: self::ZONA_BAWAAN;
     }
 

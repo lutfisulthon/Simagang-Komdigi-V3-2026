@@ -5,9 +5,9 @@ namespace App\Notifications\Concerns;
 use App\Models\User;
 use App\Notifications\Channels\FcmChannel;
 use App\Services\NotificationPreferences;
+use App\Services\TimeService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Support\Carbon;
 
 /**
  * Notifikasi in-app + email. Tiap kanal mengikuti Pengaturan Notifikasi user (default aktif).
@@ -62,7 +62,7 @@ trait RespectsPreferencesAndEmail
         }
 
         if (! empty($data['due_at'])) {
-            $mail->line('Deadline: ' . Carbon::parse($data['due_at'])->timezone('Asia/Makassar')->locale('id')->translatedFormat('j F Y H:i') . ' WITA');
+            $mail->line('Deadline: ' . TimeService::untukUser($data['due_at'], $notifiable));
         }
 
         return $mail->action('Buka di Simagang', $this->emailUrl($data));

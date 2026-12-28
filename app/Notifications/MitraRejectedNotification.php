@@ -3,12 +3,14 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** Ke akun mitra: pengajuannya ditolak, beserta alasannya. */
-class MitraRejectedNotification extends Notification
+class MitraRejectedNotification extends Notification implements ShouldQueue
 {
-    use \App\Notifications\Concerns\RespectsPreferences;
+    use \App\Notifications\Concerns\RespectsPreferencesAndEmail;
 
     public function preferenceType(): string
     {
@@ -29,5 +31,16 @@ class MitraRejectedNotification extends Notification
             'actor_id' => $this->admin->id,
             'actor_name' => $this->admin->name,
         ];
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        return (new MailMessage)
+            ->subject('Pengajuan akun mitra ditolak')
+            ->greeting('Halo, ' . $notifiable->name)
+            ->line('Pengajuan akun mitra Anda di Simagang belum dapat disetujui.')
+            ->line('Alasan: ' . $this->alasan)
+            ->line('Perbaiki data Anda, lalu ajukan verifikasi lagi.')
+            ->action('Lihat status verifikasi', route('mitra.verifikasi.show'));
     }
 }

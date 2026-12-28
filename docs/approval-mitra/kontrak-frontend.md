@@ -121,7 +121,7 @@ Pakai notifikasi database Laravel yang sudah dipakai lonceng (`/notifications`).
 | `mitra_approved` | Akun mitra | Akun mitra Anda disetujui | `mitra.verifikasi.show` |
 | `mitra_rejected` | Akun mitra | Pengajuan akun mitra ditolak | `mitra.verifikasi.show` |
 
-Lonceng tampil untuk semua role yang login (`$wsBellOnly` di `layouts/app.blade.php`). Notifikasi ini hanya di aplikasi, tanpa email.
+Lonceng tampil untuk semua role yang login (`$wsBellOnly` di `layouts/app.blade.php`). `mitra_approved` dan `mitra_rejected` juga dikirim lewat email; `mitra_submitted` hanya di aplikasi.
 
 ## 5. Backend
 

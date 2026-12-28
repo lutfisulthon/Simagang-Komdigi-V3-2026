@@ -13,6 +13,8 @@ use App\Notifications\MitraApprovedNotification;
 use App\Notifications\MitraRejectedNotification;
 use App\Notifications\MitraSubmittedNotification;
 use App\Notifications\DeadlineExtendedNotification;
+use App\Notifications\PengajuanReviewedNotification;
+use App\Notifications\PengajuanSubmittedNotification;
 use App\Notifications\SprintLeaderNotification;
 use App\Notifications\SprintToDivideNotification;
 use App\Notifications\TaskAssignedNotification;
@@ -24,6 +26,7 @@ use App\Notifications\TaskReviewedNotification;
 use App\Notifications\TaskReviewRequestedNotification;
 use App\Services\ChannelUnreadService;
 use App\Services\NotificationPreferences;
+use App\Services\TimeService;
 use App\Services\WorkspacePresenter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -57,6 +60,7 @@ class NotificationController extends Controller
         'mention' => [MessageMentionNotification::class, TaskCommentMentionNotification::class],
         'announcement' => [AnnouncementNotification::class],
         'intern' => [InternJoinedTeamNotification::class, InternWithoutMentorNotification::class],
+        'pengajuan' => [PengajuanSubmittedNotification::class, PengajuanReviewedNotification::class],
         'mitra' => [MitraSubmittedNotification::class, MitraApprovedNotification::class, MitraRejectedNotification::class],
     ];
 
@@ -306,14 +310,21 @@ class NotificationController extends Controller
             ] : ['', null],
             'group_joined' => isset($d['workspace_name']) ? ["Dimasukkan ke {$d['workspace_name']}", $actor ? "Oleh {$actor}" : null] : ['', null],
             'sprint_to_divide' => isset($d['task_count']) ? ["{$d['task_count']} tugas menunggu Anda bagi", implode(', ', $d['task_titles'] ?? []) ?: null] : ['', null],
-            'mitra_submitted', 'mitra_approved', 'mitra_rejected' => [$d['title'] ?? '', $d['body'] ?? null],
+            'pengajuan_submitted', 'pengajuan_reviewed', 'mitra_submitted', 'mitra_approved', 'mitra_rejected' => [$d['title'] ?? '', $d['body'] ?? null],
             default => ['', null],
         };
     }
 
     private function shortDate(string $iso): string
     {
-        return Carbon::parse($iso)->locale('id')->translatedFormat('j M');
+        $waktu = Carbon::parse($iso);
+
+        // Deadline berjam mengikuti zona kantor pembaca; tanggal saja (mis. akhir sprint) tidak digeser.
+        if (str_contains($iso, 'T')) {
+            $waktu->setTimezone(TimeService::zona());
+        }
+
+        return $waktu->locale('id')->translatedFormat('j M');
     }
 
     /** Tautan paling spesifik: tugas membuka slide-over, mention dan pengumuman membuka channel. */
@@ -325,6 +336,14 @@ class NotificationController extends Controller
 
         if (in_array($kind, ['mitra_approved', 'mitra_rejected'], true)) {
             return route('mitra.verifikasi.show');
+        }
+
+        if ($kind === 'pengajuan_submitted') {
+            return PengajuanSubmittedNotification::url($n->notifiable, $d['pengajuan_id']);
+        }
+
+        if ($kind === 'pengajuan_reviewed') {
+            return route('institusi.pengajuan.show', $d['pengajuan_id']);
         }
 
         // Akun industri tidak punya Workspace: kabar pesertanya dibuka di menu Peserta Magang.

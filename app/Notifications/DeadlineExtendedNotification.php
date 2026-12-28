@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Task;
 use App\Models\User;
+use App\Services\TimeService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -41,7 +42,7 @@ class DeadlineExtendedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $format = fn (Carbon $date) => $date->copy()->locale('id')->translatedFormat('j F Y H:i');
+        $format = fn (Carbon $date) => TimeService::untukUser($date, $notifiable);
 
         $mail = (new MailMessage)
             ->subject("Deadline {$this->task->code} diperpanjang")

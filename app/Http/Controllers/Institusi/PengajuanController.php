@@ -9,6 +9,7 @@ use App\Models\Lowongan;
 use App\Models\PengajuanDetail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use App\Services\PengajuanNotifier;
 use App\Services\PengajuanWhatsappService;
 use Illuminate\Support\Facades\DB;
 use App\Support\SafeUpload;
@@ -209,6 +210,8 @@ class PengajuanController extends Controller
             }
 
             DB::commit();
+
+            app(PengajuanNotifier::class)->diajukan($pengajuan);
 
             return redirect()
                 ->route('institusi.pengajuan.index')

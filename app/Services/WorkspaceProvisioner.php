@@ -456,26 +456,10 @@ class WorkspaceProvisioner
         return $rejoined;
     }
 
-    /**
-     * Pengelola kantor yang diberi kabar: admin untuk BBLSDM, akun industri untuk kantor lain.
-     *
-     * @return Collection<int, User>
-     */
-    private function pengelola(?int $tenantId): Collection
-    {
-        $tenant = $tenantId ? Tenant::find($tenantId) : null;
-
-        if ($tenant && $tenant->kode !== Tenant::KODE_PUSAT) {
-            return collect([$tenant->pengurus()])->filter()->values();
-        }
-
-        return User::role(self::ADMIN_ROLES)->get()->toBase();
-    }
-
     private function notifyInternJoined(Intern $intern, Team $team, User $mentorUser): void
     {
         try {
-            $this->pengelola($intern->tenant_id)->push($mentorUser)->unique('id')
+            Tenant::pengelola($intern->tenant_id)->push($mentorUser)->unique('id')
                 ->each(fn (User $user) => $user->notify(new InternJoinedTeamNotification($intern, $team)));
         } catch (\Throwable $e) {
             report($e);
@@ -486,7 +470,7 @@ class WorkspaceProvisioner
     private function notifyAdminsWithoutMentor(Intern $intern): void
     {
         try {
-            foreach ($this->pengelola($intern->tenant_id) as $admin) {
+            foreach (Tenant::pengelola($intern->tenant_id) as $admin) {
                 $pending = $admin->notifications()
                     ->where('type', InternWithoutMentorNotification::class)
                     ->where('data->intern_id', $intern->id)

@@ -146,6 +146,22 @@ class Tenant extends Model
     }
 
     /**
+     * Pengelola kantor yang diberi kabar: admin untuk BBLSDM (juga data tanpa kantor), akun industri untuk kantor lain.
+     *
+     * @return \Illuminate\Support\Collection<int, User>
+     */
+    public static function pengelola(?int $tenantId): \Illuminate\Support\Collection
+    {
+        $tenant = $tenantId ? static::find($tenantId) : null;
+
+        if ($tenant && $tenant->kode !== self::KODE_PUSAT) {
+            return collect([$tenant->pengurus()])->filter()->values();
+        }
+
+        return User::role(['super_admin', 'admin_full'])->get()->toBase();
+    }
+
+    /**
      * Tenant milik sebuah kantor industri; dibuat bila belum ada.
      * Akun industri dan data industrinya ikut dipindah ke tenant itu.
      */

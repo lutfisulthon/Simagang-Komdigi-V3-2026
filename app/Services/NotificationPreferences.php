@@ -32,6 +32,8 @@ class NotificationPreferences
         ['type' => 'announcement', 'group' => 'Pengumuman', 'label' => 'Pengumuman baru', 'description' => 'Saat ada pengumuman di #pengumuman.', 'roles' => ['intern', 'mentor', 'admin']],
         ['type' => 'intern_joined', 'group' => 'Anak bimbingan', 'label' => 'Intern baru bergabung', 'description' => 'Saat anak bimbingan baru masuk tim.', 'roles' => ['mentor', 'admin', 'industri']],
         ['type' => 'intern_without_mentor', 'group' => 'Anak bimbingan', 'label' => 'Intern tanpa mentor', 'description' => 'Saat ada intern aktif yang belum punya mentor.', 'roles' => ['admin', 'industri']],
+        ['type' => 'pengajuan_submitted', 'group' => 'Pengajuan magang', 'label' => 'Pengajuan magang baru', 'description' => 'Saat kampus atau sekolah mengajukan peserta magang ke kantor Anda.', 'roles' => ['admin', 'industri']],
+        ['type' => 'pengajuan_reviewed', 'group' => 'Pengajuan magang', 'label' => 'Hasil pengajuan magang', 'description' => 'Saat pengajuan magang Anda diterima, ditolak, atau perlu diperbaiki.', 'roles' => ['institusi']],
         ['type' => 'mitra_submitted', 'group' => 'Mitra', 'label' => 'Pengajuan verifikasi mitra', 'description' => 'Saat industri atau kampus/sekolah mengajukan verifikasi akun.', 'roles' => ['admin']],
         ['type' => 'mitra_approved', 'group' => 'Mitra', 'label' => 'Akun disetujui', 'description' => 'Saat admin menyetujui akun Anda.', 'roles' => ['industri', 'institusi']],
         ['type' => 'mitra_rejected', 'group' => 'Mitra', 'label' => 'Pengajuan ditolak', 'description' => 'Saat admin menolak pengajuan verifikasi akun Anda.', 'roles' => ['industri', 'institusi']],
@@ -41,7 +43,7 @@ class NotificationPreferences
     public const EMAIL_TYPES = [
         'task_assigned', 'task_in_review', 'task_approved', 'task_revision', 'task_due_soon', 'task_overdue',
         'task_commented', 'deadline_extended', 'sprint_leader', 'sprint_to_divide', 'group_joined',
-        'mentioned', 'chat_unread',
+        'mentioned', 'chat_unread', 'pengajuan_submitted', 'pengajuan_reviewed', 'mitra_approved', 'mitra_rejected',
     ];
 
     /** Jenis yang hanya dikirim lewat email; toggle "Aplikasi"-nya tidak berpengaruh, jadi tidak ditampilkan. */

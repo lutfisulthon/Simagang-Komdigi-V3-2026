@@ -23,6 +23,8 @@
         sprint_to_divide:      { icon: 'fa-people-arrows',       color: '#0e7490', bg: '#ecfeff' },
         deadline_extended:     { icon: 'fa-calendar-plus',       color: '#b45309', bg: '#fffbeb' },
         intern_without_mentor: { icon: 'fa-user-clock',          color: '#d97706', bg: '#fffbeb' },
+        pengajuan_submitted:   { icon: 'fa-file-circle-plus',    color: '#2563eb', bg: '#eff6ff' },
+        pengajuan_reviewed:    { icon: 'fa-file-circle-check',   color: '#4f46e5', bg: '#eef2ff' },
         // Approval mitra (docs/approval-mitra/kontrak-frontend.md §4)
         mitra_submitted:       { icon: 'fa-user-check',          color: '#d97706', bg: '#fffbeb' },
         mitra_approved:        { icon: 'fa-circle-check',        color: '#059669', bg: '#ecfdf5' },
@@ -47,6 +49,8 @@
         sprint_to_divide: 'Bagi tugas',
         deadline_extended: 'Deadline diperpanjang',
         intern_without_mentor: 'Belum ada mentor',
+        pengajuan_submitted: 'Pengajuan baru',
+        pengajuan_reviewed: 'Hasil pengajuan',
         mitra_submitted: 'Verifikasi mitra',
         mitra_approved: 'Akun disetujui',
         mitra_rejected: 'Akun ditolak',
