@@ -10,7 +10,7 @@
             </div>
             <div class="panel overflow-hidden">
                 <div class="panel-header flex items-center">
-                    <i class="fas fa-file-medical"></i>
+                    <i class="fas fa-file-lines"></i>
                     <div class="min-w-0">
                         <h2>Detail Absensi {{ ucfirst($attendance->status) }}</h2>
                         <p class="text-xs text-slate-500 mt-0.5">Informasi lengkap pengajuan izin/sakit anak magang.</p>

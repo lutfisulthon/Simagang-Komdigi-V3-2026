@@ -292,7 +292,7 @@
                                         <span class="block text-sm text-slate-700 mt-0.5 line-clamp-3" x-html="excerpt(m, '')"></span>
                                     </button>
                                     <button type="button" class="text-xs font-semibold text-slate-600 hover:text-red-700 mt-2 py-1" x-show="m.can.pin" x-on:click="togglePin(m)">
-                                        <i class="fas fa-thumbtack-slash mr-1"></i>Lepas sematan
+                                        <i class="fas fa-thumbtack mr-1"></i>Lepas sematan
                                     </button>
                                 </li>
                             </template>
