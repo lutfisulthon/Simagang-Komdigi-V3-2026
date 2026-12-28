@@ -214,17 +214,9 @@
         {{-- TABLE --}}
         <div class="panel">
 
-            <div class="panel-header flex items-center justify-between">
-
-                <div class="flex items-center gap-2">
-                    <i class="fas fa-briefcase"></i>
-
-                    <h2 class="font-bold">
-                        Data Lowongan
-                    </h2>
-                </div>
-
-                
+            <div class="panel-header flex items-center">
+                <i class="fas fa-briefcase"></i>
+                <h2 class="font-bold">Data Lowongan</h2>
 
                 <div class="table-actions">
                     <span class="page-chip">{{ $totalLowonganFilter }} Data</span>
