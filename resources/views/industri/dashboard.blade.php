@@ -240,10 +240,19 @@
                                 </tr>
                             </thead>
                             <tbody>
+                                @php
+                                    $sudahTutup = \App\Models\Attendance::kantorSudahTutup($interns);
+                                    $hariIni = \App\Services\TimeService::now();
+                                @endphp
                                 @foreach ($interns as $intern)
                                     @php
                                         $att = $attendancesToday->get($intern->id);
-                                        [$al, $at] = $att ? ($statusAbsen[$att->status] ?? [ucfirst($att->status), 'tone-slate']) : ['Belum absen', 'tone-slate'];
+                                        [$al, $at] = $att ? ($statusAbsen[$att->status] ?? [ucfirst($att->status), 'tone-slate']) : match (true) {
+                                            \App\Services\HolidayService::isHoliday($hariIni, $intern->tenant_id) => ['Libur', 'tone-slate'],
+                                            $intern->start_date?->toDateString() > $hariIni->toDateString() => ['Belum mulai', 'tone-slate'],
+                                            $sudahTutup[(int) $intern->tenant_id] => ['Tidak Hadir', 'tone-rose'],
+                                            default => ['Belum Absen', 'tone-amber'],
+                                        };
                                         $nama = $intern->user->name ?? $intern->name;
                                     @endphp
                                     <tr class="att-tr {{ $att ? '' : 'idash-absent' }}">

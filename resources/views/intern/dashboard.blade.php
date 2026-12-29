@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             @elseif($statusCheckIn === 'tutup')
                                 <span class="m-badge" style="background:#fee2e2;color:#b91c1c;">Absensi Ditutup</span>
                             @else
-                                <span class="m-badge" style="background:#f1f5f9;color:#64748b;">Belum Absen</span>
+                                <span class="m-badge" style="background:#fef3c7;color:#92400e;">Belum Absen</span>
                             @endif
                         </div>
 

@@ -213,6 +213,10 @@ tbody tr.row-absent:hover {
     background: #fef2f2;
 }
 
+tbody tr.row-belum {
+    background: #fffbeb;
+}
+
 /* ── Date display ── */
 .date-cell {
     display: flex;
@@ -263,6 +267,11 @@ tbody tr.row-absent:hover {
 
 .badge-izin {
     background: #fef9c3;
+    color: #92400e;
+}
+
+.badge-belum {
+    background: #fef3c7;
     color: #92400e;
 }
 

@@ -19,7 +19,11 @@
         $alumniCount = is_countable($alumniCollection) ? $alumniCollection->count() : 0;
         $hadirCount = $todayAttendances->where('status', 'hadir')->count();
         $izinCount = $todayAttendances->whereIn('status', ['izin', 'sakit'])->count();
-        $alfaCount = $todayAttendances->where('status', 'alfa')->count() + $todayAbsentInterns->count();
+        $alfaCount = $todayAttendances->where('status', 'alfa')->count();
+        // Yang belum absen baru dihitung Tidak Hadir setelah jam absensi kantornya tutup.
+        $sudahTutup = \App\Models\Attendance::kantorSudahTutup($todayAbsentInterns);
+        $belumCount = $todayAbsentInterns->filter(fn ($i) => ! $sudahTutup[(int) $i->tenant_id])->count();
+        $alfaCount += $todayAbsentInterns->count() - $belumCount;
         $internsTotal = $interns->count();
         $hadirPct = $internsTotal ? round(($hadirCount / $internsTotal) * 100) : 0;
     @endphp
@@ -290,6 +294,9 @@
                                     <div><span><i style="background:#22c55e;"></i> Hadir</span><b class="mono">{{ $hadirCount }}</b></div>
                                     <div><span><i style="background:#f59e0b;"></i> Izin/Sakit</span><b class="mono">{{ $izinCount }}</b></div>
                                     <div><span><i style="background:#ef4444;"></i> Tidak Hadir</span><b class="mono">{{ $alfaCount }}</b></div>
+                                    @if ($belumCount)
+                                        <div><span><i style="background:#cbd5e1;"></i> Belum Absen</span><b class="mono">{{ $belumCount }}</b></div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -402,14 +409,15 @@
                                 @endforelse
 
                                 @forelse($todayAbsentInterns as $absentIntern)
+                                    @php $tutup = $sudahTutup[(int) $absentIntern->tenant_id]; @endphp
                                     <tr class="att-tr att-tr-absent">
                                         <td>
                                             <div class="m-who">
-                                                <div class="avatar-sm is-rose">{{ strtoupper(substr($absentIntern->name, 0, 1)) }}</div>
+                                                <div class="avatar-sm {{ $tutup ? 'is-rose' : '' }}">{{ strtoupper(substr($absentIntern->name, 0, 1)) }}</div>
                                                 <span>{{ $absentIntern->name }}</span>
                                             </div>
                                         </td>
-                                        <td><span class="s-badge tone-rose"><i class="fas fa-times-circle"></i> Belum Absen</span></td>
+                                        <td><span class="s-badge {{ $tutup ? 'tone-rose' : 'tone-amber' }}"><i class="fas {{ $tutup ? 'fa-times-circle' : 'fa-exclamation-circle' }}"></i> {{ $tutup ? 'Tidak Hadir' : 'Belum Absen' }}</span></td>
                                         <td colspan="4" class="m-dash" style="font-style:italic;">Belum melakukan absensi hari ini</td>
                                     </tr>
                                 @empty

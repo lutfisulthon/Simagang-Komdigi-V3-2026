@@ -266,12 +266,14 @@
                                     @endforeach
 
                                     {{-- Belum Absen ── --}}
+                                    @php $sudahTutup = \App\Models\Attendance::kantorSudahTutup($todayAbsentInterns); @endphp
                                     @forelse($todayAbsentInterns as $absentIntern)
-                                        <tr style="background:#fff8f8;">
+                                        @php $tutup = $sudahTutup[(int) $absentIntern->tenant_id]; @endphp
+                                        <tr style="background:{{ $tutup ? '#fff8f8' : '#fffdf7' }};">
                                             <td class="font-semibold text-gray-800">{{ $absentIntern->name }}</td>
                                             <td>
-                                                <span class="att-badge" style="background:#fee2e2;color:#b91c1c;">
-                                                    <i class="fas fa-exclamation-circle text-xs"></i> Belum Absen
+                                                <span class="att-badge" style="{{ $tutup ? 'background:#fee2e2;color:#b91c1c;' : 'background:#fef3c7;color:#92400e;' }}">
+                                                    <i class="fas fa-exclamation-circle text-xs"></i> {{ $tutup ? 'Tidak Hadir' : 'Belum Absen' }}
                                                 </span>
                                             </td>
                                             <td colspan="4" class="text-gray-400 italic text-xs">Belum melakukan

@@ -358,6 +358,36 @@ class HariLiburTest extends TestCase
         $this->assertSame([0, $belum], $jumlah($this->admin, 'admin.attendance.index', ['status' => 'alfa']));
     }
 
+    public function test_dashboard_dan_mentor_membedakan_belum_absen_dan_tidak_hadir(): void
+    {
+        [$industri, , $kantor] = $this->makeKantor('Kantor Uji Dasbor');
+        $this->kantorUji = $kantor;
+        $peserta = $this->makeIntern('Peserta Dasbor');
+        $this->kantorUji = null;
+        $this->daftarkanKampus($this->makeUser('institusi', 'Kampus Uji'), [$peserta]);
+        Permission::findOrCreate('view_attendance', 'web');
+        $this->admin->givePermissionTo('view_attendance');
+
+        $halaman = [
+            [$this->admin, 'admin.dashboard', '#fef3c7;color:#92400e;', '#fee2e2;color:#b91c1c;'],
+            [$this->ahmad->mentor->user, 'mentor.dashboard', 's-badge tone-amber', 's-badge tone-rose'],
+            [$this->ahmad->mentor->user, 'mentor.attendance.index', 'badge-belum', 'badge-absent'],
+            [$industri, 'industri.dashboard', 's-badge tone-amber', 's-badge tone-rose'],
+        ];
+        $cek = function (string $jam, bool $tutup) use ($halaman): void {
+            $this->padaTanggal("2026-12-23 {$jam}");
+            foreach ($halaman as [$user, $rute, $kuning, $merah]) {
+                auth()->forgetGuards();
+                $html = $this->actingAs($user->fresh())->get(route($rute))->assertOk()->getContent();
+                $label = fn (string $gaya, string $teks) => preg_match('/' . preg_quote($gaya, '/') . '">\s*(<i [^>]*><\/i>)?\s*' . $teks . '/', $html);
+                $this->assertSame($tutup ? 0 : 1, $label($kuning, 'Belum Absen'), "{$rute} {$jam}");
+                $this->assertSame($tutup ? 1 : 0, $label($merah, 'Tidak Hadir'), "{$rute} {$jam}");
+            }
+        };
+        $cek('09:00:00', false);
+        $cek('13:00:00', true);
+    }
+
     public function test_daftar_resmi_memakai_format_tanggal_yang_benar(): void
     {
         foreach (config('hari_libur') as $tahun => $daftar) {

@@ -63,6 +63,8 @@ class AttendanceController extends Controller
             if ($request->filled('intern_id')) {
                 $todayAbsentInterns = $todayAbsentInterns->where('id', $request->integer('intern_id'));
             }
+
+            $todayAbsentInterns = Attendance::saringBelumAbsen($todayAbsentInterns, $request->input('status'));
         }
 
         return view('mentor.attendance.index', compact(

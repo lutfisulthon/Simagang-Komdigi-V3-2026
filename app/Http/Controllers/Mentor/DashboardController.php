@@ -40,7 +40,8 @@ class DashboardController extends Controller
         $todayAbsentInterns = collect();
         if (!HolidayService::isHoliday($nowWita) && $mentor) {
             $presentIds = $todayAttendances->pluck('intern_id')->toArray();
-            $todayAbsentInterns = $interns->whereNotIn('id', $presentIds);
+            $todayAbsentInterns = $interns->whereNotIn('id', $presentIds)
+                ->filter(fn ($i) => ! $i->start_date || $i->start_date->toDateString() <= $nowWita->toDateString());
         }
 
         $internIds = $interns->pluck('id');

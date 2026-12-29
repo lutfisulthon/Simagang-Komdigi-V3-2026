@@ -100,8 +100,10 @@
                             </thead>
                             <tbody>
                                 {{-- Belum absen hari ini --}}
+                                @php $sudahTutup = \App\Models\Attendance::kantorSudahTutup($todayAbsentInterns); @endphp
                                 @foreach ($todayAbsentInterns as $absentIntern)
-                                    <tr class="row-absent">
+                                    @php $tutup = $sudahTutup[(int) $absentIntern->tenant_id]; @endphp
+                                    <tr class="{{ $tutup ? 'row-absent' : 'row-belum' }}">
                                         <td>
                                             <div class="date-cell">
                                                 <i class="fas fa-calendar"></i>
@@ -124,8 +126,8 @@
                                             </div>
                                         </td>
                                         <td>
-                                            <span class="status-badge badge-absent">
-                                                <i class="fas fa-times-circle"></i> Belum Absen
+                                            <span class="status-badge {{ $tutup ? 'badge-absent' : 'badge-belum' }}">
+                                                <i class="fas {{ $tutup ? 'fa-times-circle' : 'fa-exclamation-circle' }}"></i> {{ $tutup ? 'Tidak Hadir' : 'Belum Absen' }}
                                             </span>
                                         </td>
                                         <td colspan="4" style="color:#9ca3af; font-size:12px; font-style:italic;">
