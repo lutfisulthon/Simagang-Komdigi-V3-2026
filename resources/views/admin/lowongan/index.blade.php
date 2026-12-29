@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Verifikasi Lowongan')
+@section('title', 'Lowongan Magang')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/pages/admin-lowongan-index.css') }}?v={{ @filemtime(public_path('css/pages/admin-lowongan-index.css')) }}">
@@ -81,7 +81,6 @@
 
                                 <td>
                                     <div class="flex items-center gap-3">
-                                        <x-nama-kantor :id="$lowongan->tenant_id" tanda="baris" />
                                         <div class="tbl-logo">
                                             <img src="{{ $logo }}" alt="Logo">
                                         </div>

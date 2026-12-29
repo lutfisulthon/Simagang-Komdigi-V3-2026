@@ -267,15 +267,6 @@
                                                 <i class="fas fa-eye"></i>
                                             </a>
 
-                                            {{-- Kantor lain: hanya melihat sertifikat yang sudah ada --}}
-                                            @if (\App\Support\KantorDilihat::milikKantorLain($report->tenant_id) && $report->intern->certificate)
-                                                <a href="{{ route('admin.certificates.print', $report->intern->certificate) }}" target="_blank" rel="noopener"
-                                                    class="text-yellow-400 hover:text-yellow-300 inline-block transition-color"
-                                                    title="lihat sertifikat">
-                                                    <i class="fas fa-certificate"></i>
-                                                </a>
-                                            @endif
-
                                             {{-- Aksi Sertifikat --}}
                                             <a href="{{ route('admin.certificates.create', ['intern_id' => $report->intern->id]) }}"
                                                 class="text-yellow-400 hover:text-yellow-300 inline-block transition-color"

@@ -7,6 +7,7 @@ use App\Models\HariLibur;
 use App\Models\Tenant;
 use App\Services\HolidayService;
 use App\Services\TimeService;
+use App\Support\KantorDilihat;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Pengaturan hari libur kantor. Dipakai akun industri (kantornya sendiri) dan admin
- * (BBLSDM, karena rutenya dikunci middleware tenant-pusat).
+ * (BBLSDM, atau kantor yang dipilih super admin; diatur middleware tenant-pusat).
  */
 class HariLiburController extends Controller
 {
@@ -44,6 +45,7 @@ class HariLiburController extends Controller
             'daftar' => $daftar,
             'adaResmi' => $resmi !== [],
             'rute' => $this->rute(),
+            'kantorTujuan' => $this->kantorTujuan(),
         ]);
     }
 
@@ -136,7 +138,7 @@ class HariLiburController extends Controller
             $pesan .= " {$alfaDihapus} catatan Tidak Hadir pada tanggal itu dihapus.";
         }
 
-        return redirect()->route($this->rute() . '.index', ['tahun' => $tanggal->year])->with('success', $pesan);
+        return redirect()->route($this->rute() . '.index', ['tahun' => $tanggal->year] + $this->kantorTujuan())->with('success', $pesan);
     }
 
     private function tanggal(string $tanggal): Carbon
@@ -144,6 +146,12 @@ class HariLiburController extends Controller
         abort_unless(Carbon::hasFormat($tanggal, 'Y-m-d'), 404);
 
         return Carbon::parse($tanggal);
+    }
+
+    /** Super admin di "Semua kantor" memilih kantornya di halaman ini, jadi pilihannya dibawa di setiap tautan. */
+    private function kantorTujuan(): array
+    {
+        return KantorDilihat::perluTujuan() ? ['kantor_tujuan' => $this->kantor()->id] : [];
     }
 
     private function rute(): string

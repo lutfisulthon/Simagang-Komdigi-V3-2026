@@ -342,6 +342,7 @@
     {{-- ── FORM ── --}}
     <form method="POST" action="{{ route('admin.intern.store') }}" enctype="multipart/form-data">
     @csrf
+    <x-kantor-tujuan />
 
         {{-- ─ SECTION 1: Pilih Calon ─ --}}
         <div class="panel anim-2 mb-5">

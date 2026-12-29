@@ -28,7 +28,7 @@
             @if ($pageMeta)
                 <span class="tb__group" data-tone="{{ $pageMeta[0] }}">{{ $pageMeta[1] }}</span><span aria-hidden="true">·</span>
             @endif
-            <i class="far fa-calendar"></i>{{ now()->locale('id')->translatedFormat('l, j F Y') }}
+            <span class="tb__tgl"><i class="far fa-calendar"></i> {{ now()->locale('id')->translatedFormat('l, j F Y') }}</span>
         </p>
     </div>
 

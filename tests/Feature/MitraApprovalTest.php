@@ -58,6 +58,19 @@ class MitraApprovalTest extends TestCase
         $this->actingAs($industri)->postJson('/industri/lowongan', [])->assertForbidden();
     }
 
+    public function test_admin_melihat_data_profil_yang_belum_diisi(): void
+    {
+        [, $institusi] = $this->kampus('pending', ['no_hp' => '']);
+        $this->actingAs($this->admin);
+
+        $this->get('/admin/verifikasi-mitra/institusi-' . $institusi->id)->assertOk()
+            ->assertSee('Belum diisi: Nomor telepon')->assertSee('Mitra dikabari lewat lonceng dan email');
+        $this->get('/admin/verifikasi-mitra')->assertOk()->assertSee('title="Belum diisi: Nomor telepon"', false);
+
+        $institusi->update(['no_hp' => '0812345678']);
+        $this->get('/admin/verifikasi-mitra/institusi-' . $institusi->id)->assertOk()->assertDontSee('Belum diisi: ');
+    }
+
     public function test_alur_ajukan_tolak_perbaiki_ajukan_ulang_lalu_disetujui(): void
     {
         Notification::fake();

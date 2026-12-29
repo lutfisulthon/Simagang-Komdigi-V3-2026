@@ -34,7 +34,8 @@ class PublicChatController extends Controller
         return view('chat-publik.index', [
             'kantor' => $ruang === null ? null : Tenant::find($ruang),
             'semuaKantor' => $ruang === null,
-            'hanyaBaca' => $ruang !== null && $ruang !== $sendiri,
+            // Kantor tujuan pesan bila bukan ruang sendiri.
+            'kirimKe' => $ruang !== null && $ruang !== $sendiri ? $ruang : null,
             // Ruang selain ruang sendiri diperbarui lewat polling, karena channel realtime hanya untuk kantor sendiri.
             'daftarPesan' => $ruang === $sendiri ? null : route('public-chat.messages.index', ['kantor' => $ruang ?? KantorDilihat::SEMUA]),
         ]);
@@ -86,11 +87,11 @@ class PublicChatController extends Controller
         ]);
     }
 
-    /** POST /public-chat/messages  { text, pin_days? } */
+    /** POST /public-chat/messages[?kantor=<id>]  { text, pin_days? } (kantor: super admin saja) */
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
-        $kantorId = PublicChat::kantorId($user);
+        $kantorId = PublicChat::ruang($user, $request->query('kantor')) ?? PublicChat::kantorId($user);
         $role = PublicChat::roleOf($user);
         $member = PublicChatMember::for($user);
 

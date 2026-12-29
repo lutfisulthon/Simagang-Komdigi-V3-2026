@@ -95,11 +95,11 @@
                 </div>
 
                 <div class="panel-body">
-                    <div class="overflow-x-auto overflow-y-auto max-h-[500px]">
+                    <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead>
                                 <tr class="bg-blue-50">
-                                    <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tl-lg">Nomor Surat</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tl-lg">Nomor Surat</th>
                                     <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">Tanggal Pengajuan</th>
                                     <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">Status</th>
                                     <th class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tr-lg">Aksi</th>
@@ -184,6 +184,9 @@
                             </tbody>
                         </table>
                     </div>
+                    @if ($pengajuans->hasPages())
+                        <div class="mt-6">{{ $pengajuans->links() }}</div>
+                    @endif
                 </div>
             </div>
 

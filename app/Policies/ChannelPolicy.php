@@ -24,7 +24,7 @@ class ChannelPolicy
         $tenantId = $this->kantorChannel($channel);
 
         if ($this->isWorkspaceAdmin($user, $tenantId)) {
-            return true;
+            return ! $this->percakapanPrivatKantorLain($channel, $tenantId);
         }
 
         if ($this->hanyaMemantau($user, $tenantId)) {
@@ -88,8 +88,8 @@ class ChannelPolicy
     /** Menghapus pesan orang lain dan pin pesan: admin, atau mentor di channel timnya. */
     public function moderate(User $user, Channel $channel): bool
     {
-        if ($this->isWorkspaceAdmin($user, $this->kantorChannel($channel))) {
-            return true;
+        if ($this->isWorkspaceAdmin($user, $tenantId = $this->kantorChannel($channel))) {
+            return ! $this->percakapanPrivatKantorLain($channel, $tenantId);
         }
 
         return $channel->workspace_id !== null
@@ -107,6 +107,14 @@ class ChannelPolicy
     {
         return $this->post($user, $channel)
             && ($this->isWorkspaceAdmin($user, $this->kantorChannel($channel)) || $user->isMentor());
+    }
+
+    /** DM dan channel tertutup di kantor selain BBLSDM tidak dibuka untuk super admin. */
+    private function percakapanPrivatKantorLain(Channel $channel, ?int $tenantId): bool
+    {
+        $pusat = Tenant::pusat()?->id;
+
+        return ($channel->type === 'direct' || $channel->is_private) && (int) ($tenantId ?? $pusat) !== (int) $pusat;
     }
 
     private function kantorChannel(Channel $channel): ?int

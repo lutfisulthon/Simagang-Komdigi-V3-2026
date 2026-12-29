@@ -386,7 +386,7 @@ class KantorMandiriTest extends TestCase
         $this->assertNotContains($this->tim->id, collect($this->getJson('/workspace/dashboard')->assertOk()->json('data.teams'))->pluck('team_id')->all());
     }
 
-    public function test_super_admin_membaca_workspace_kantor_lain_tanpa_bisa_mengubah(): void
+    public function test_super_admin_mengelola_workspace_kantor_lain_kecuali_percakapan_privat(): void
     {
         $tugas = $this->tugasJakarta();
         $dm = Channel::where('workspace_id', $this->space->id)->where('type', 'direct')->firstOrFail();
@@ -401,13 +401,17 @@ class KantorMandiriTest extends TestCase
         $progres = $this->getJson("/workspace/progress?intern_ids[]={$this->peserta->id}&intern_ids[]={$this->ahmad->id}")->assertOk();
         $this->assertEqualsCanonicalizing([$this->ahmad->id, $this->peserta->id], array_keys($progres->json('interns')));
 
-        // Percakapan privat tertutup, dan tidak ada yang bisa diubah.
+        // Percakapan privat tetap tertutup.
         $this->getJson("/workspace/channels/{$dm->id}/messages")->assertForbidden();
+        $this->postJson("/workspace/channels/{$dm->id}/messages", ['body' => 'x'])->assertForbidden();
+
         $this->assertSame(0, collect($this->getJson("/workspace/channels?workspace_id={$umum->workspace_id}")->json('data'))->sum('unread_count'));
-        $this->postJson("/workspace/channels/{$umum->id}/messages", ['body' => 'x'])->assertForbidden();
-        $this->deleteJson("/workspace/messages/{$pesan}")->assertForbidden();
-        $this->postJson("/workspace/tasks/{$tugas->id}/comments", ['body' => 'x'])->assertForbidden();
-        $this->postJson("/workspace/teams/{$this->tim->id}/labels", ['name' => 'x', 'color' => '#000000'])->assertForbidden();
+
+        // Selain itu haknya sama seperti di BBLSDM.
+        $this->postJson("/workspace/channels/{$umum->id}/messages", ['body' => 'x'])->assertCreated();
+        $this->deleteJson("/workspace/messages/{$pesan}")->assertSuccessful();
+        $this->postJson("/workspace/tasks/{$tugas->id}/comments", ['body' => 'x'])->assertCreated();
+        $this->postJson("/workspace/teams/{$this->tim->id}/labels", ['name' => 'x', 'color' => '#000000'])->assertCreated();
 
         // BBLSDM sendiri tetap terbuka penuh.
         $this->getJson("/workspace/channels/{$this->dmSiti->id}/messages")->assertOk();

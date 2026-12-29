@@ -304,6 +304,60 @@ class HariLiburTest extends TestCase
         $this->assertSame([$this->ahmad->id], $r->viewData('attendances')->pluck('intern_id')->all());
     }
 
+    public function test_belum_absen_baru_disebut_tidak_hadir_setelah_jam_absensi_tutup(): void
+    {
+        [$industri, , $papua] = $this->makeKantor('Kantor Papua');
+        $papua->update(['zona_waktu' => 'Asia/Jayapura']);
+        $this->kantorUji = $papua;
+        $timur = $this->makeIntern('Mahasiswa Papua');
+        $this->kantorUji = null;
+        $kampus = $this->makeUser('institusi', 'Kampus Uji');
+        $this->daftarkanKampus($kampus, [$timur, $this->ahmad]);
+
+        $jumlah = function (User $user, string $rute, array $filter = []): array {
+            auth()->forgetGuards();
+            $html = $this->actingAs($user->fresh())->get(route($rute, $filter))->assertOk()->getContent();
+
+            return [
+                preg_match_all('/bg-amber-100 text-amber-800">\s*Belum Absen/', $html),
+                preg_match_all('/bg-red-100 text-red-800">\s*Tidak Hadir/', $html),
+            ];
+        };
+
+        Permission::findOrCreate('view_attendance', 'web');
+        $this->admin->givePermissionTo('view_attendance');
+
+        // 09.00 WITA = 10.00 WIT: semua kantor masih buka.
+        $this->padaTanggal('2026-12-23 09:00:00');
+        $this->assertSame([2, 0], $jumlah($kampus, 'institusi.attendance.index'));
+        $this->assertSame([1, 0], $jumlah($industri, 'industri.attendance.index'));
+        $this->assertSame([1, 0], $jumlah($this->ahmad->user, 'intern.attendance.index'));
+        [$belum, $tidakHadir] = $jumlah($this->admin, 'admin.attendance.index');
+        $this->assertGreaterThan(0, $belum);
+        $this->assertSame(0, $tidakHadir);
+        $this->assertSame([0, 0], $jumlah($this->admin, 'admin.attendance.index', ['status' => 'alfa']));
+
+        foreach (['hadir', 'alfa'] as $status) {
+            $this->assertSame([0, 0], $jumlah($kampus, 'institusi.attendance.index', ['status' => $status]));
+            $this->assertSame([0, 0], $jumlah($industri, 'industri.attendance.index', ['status' => $status]));
+        }
+
+        // 11.30 WITA = 12.30 WIT: hanya kantor Papua yang sudah tutup.
+        $this->padaTanggal('2026-12-23 11:30:00');
+        $this->assertSame([1, 1], $jumlah($kampus, 'institusi.attendance.index'));
+        $this->assertSame([0, 1], $jumlah($industri, 'industri.attendance.index'));
+        $this->assertSame([0, 1], $jumlah($kampus, 'institusi.attendance.index', ['status' => 'alfa']));
+        $this->assertSame([0, 1], $jumlah($industri, 'industri.attendance.index', ['status' => 'alfa']));
+        $this->assertSame([0, 0], $jumlah($kampus, 'institusi.attendance.index', ['status' => 'hadir']));
+
+        // 13.00 WITA: semua sudah tutup.
+        $this->padaTanggal('2026-12-23 13:00:00');
+        $this->assertSame([0, 2], $jumlah($kampus, 'institusi.attendance.index'));
+        $this->assertSame([0, 1], $jumlah($this->ahmad->user, 'intern.attendance.index'));
+        $this->assertSame([0, $belum], $jumlah($this->admin, 'admin.attendance.index'));
+        $this->assertSame([0, $belum], $jumlah($this->admin, 'admin.attendance.index', ['status' => 'alfa']));
+    }
+
     public function test_daftar_resmi_memakai_format_tanggal_yang_benar(): void
     {
         foreach (config('hari_libur') as $tahun => $daftar) {

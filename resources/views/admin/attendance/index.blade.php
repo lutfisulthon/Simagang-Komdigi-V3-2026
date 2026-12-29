@@ -260,8 +260,10 @@
                         <tbody class="bg-white divide-y divide-gray-100">
 
                             {{-- Baris peserta yang belum absen hari ini --}}
+                            @php $sudahTutup = \App\Models\Attendance::kantorSudahTutup($todayAbsentInterns); @endphp
                             @foreach ($todayAbsentInterns as $absentIntern)
-                                <tr class="bg-red-50">
+                                @php $tutup = $sudahTutup[(int) $absentIntern->tenant_id]; @endphp
+                                <tr class="{{ $tutup ? 'bg-red-50' : 'bg-amber-50' }}">
                                     <td class="px-6 py-4 whitespace-nowrap text-center">
                                         <div class="text-sm font-medium text-gray-900">
                                             {{ \Carbon\Carbon::parse($todayWita)->format('d/m/y') }}
@@ -273,8 +275,8 @@
                                         <x-nama-kantor :id="$absentIntern->tenant_id" />
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-center">
-                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                            Tidak Hadir
+                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {{ $tutup ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800' }}">
+                                            {{ $tutup ? 'Tidak Hadir' : 'Belum Absen' }}
                                         </span>
                                     </td>
                                     <td colspan="4" class="px-6 py-4 text-sm text-gray-400 italic text-center">

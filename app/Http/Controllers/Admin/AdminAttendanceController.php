@@ -88,7 +88,7 @@ class AdminAttendanceController extends Controller
                 $absentQuery->where('id', $request->integer('intern_id'));
             }
 
-            $todayAbsentInterns = $absentQuery->get();
+            $todayAbsentInterns = Attendance::saringBelumAbsen($absentQuery->get(), $request->input('status'));
         }
 
         $sanitizePhotoStatus = AdminSanitizeAttendancePhotosController::status();

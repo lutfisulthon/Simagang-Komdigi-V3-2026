@@ -7,6 +7,7 @@
     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
         <form action="{{ route('admin.sharing-session.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
+            <x-kantor-tujuan />
 
             @include('admin.sharing-session.form')
 

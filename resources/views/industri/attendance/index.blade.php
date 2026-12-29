@@ -156,8 +156,10 @@
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-100">
+                                @php $sudahTutup = \App\Models\Attendance::kantorSudahTutup($todayAbsentInterns); @endphp
                                 @foreach ($todayAbsentInterns as $absentIntern)
-                                    <tr class="bg-red-50">
+                                    @php $tutup = $sudahTutup[(int) $absentIntern->tenant_id]; @endphp
+                                    <tr class="{{ $tutup ? 'bg-red-50' : 'bg-amber-50' }}">
                                         <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
                                             <div class="flex items-center text-xs sm:text-sm text-slate-700">
                                                 <i class="fas fa-calendar mr-1 sm:mr-2 text-slate-400 text-xs"></i>
@@ -182,7 +184,7 @@
                                             </div>
                                         </td>
                                         <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
-                                            <span class="status-pill bg-red-100 text-red-800">Tidak Hadir</span>
+                                            <span class="status-pill {{ $tutup ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800' }}">{{ $tutup ? 'Tidak Hadir' : 'Belum Absen' }}</span>
                                         </td>
                                         <td colspan="4"
                                             class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-slate-400 italic">

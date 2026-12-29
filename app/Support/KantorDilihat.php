@@ -6,10 +6,11 @@ use App\Models\Industri;
 use App\Models\Scopes\TenantScope;
 use App\Models\Tenant;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 
-/** Kantor yang datanya sedang dilihat super admin di halaman operasional admin (disimpan di sesi). */
+/** Kantor yang datanya sedang dibuka super admin di halaman operasional admin (disimpan di sesi). */
 class KantorDilihat
 {
     public const SESI = 'kantor_dilihat';
@@ -108,18 +109,33 @@ class KantorDilihat
         return self::diHalamanIni() === self::SEMUA;
     }
 
-    /** Sedang melihat satu kantor selain BBLSDM: seluruh halaman hanya bisa dilihat. */
-    public static function hanyaLihat(): bool
+    /** Pemilihan kantor di formulir tambah data diperlukan: super admin sedang di "Semua kantor". */
+    public static function perluTujuan(): bool
     {
-        $pilihan = self::diHalamanIni();
-
-        return $pilihan !== null && $pilihan !== self::SEMUA && $pilihan !== Tenant::pusat()?->id;
+        return auth()->user()?->isSuperAdmin() && ($pusat = Tenant::pusat())
+            && self::pilihan(auth()->user(), $pusat) === self::SEMUA;
     }
 
-    /** Data ini milik kantor lain, jadi super admin hanya bisa melihatnya. */
-    public static function milikKantorLain(?int $tenantId): bool
+    /**
+     * Kantor untuk data baru yang dibuat super admin: pilihan di formulir (components/kantor-tujuan) saat
+     * "Semua kantor", selain itu kantor yang sedang dipilih di bar atas. Null untuk akun lain.
+     */
+    public static function tujuan(Request $request): ?int
     {
-        return self::hanyaLihat() || (self::semua() && $tenantId !== Tenant::pusat()?->id);
+        if (! $request->user()?->isSuperAdmin() || ! ($pusat = Tenant::pusat())) {
+            return null;
+        }
+
+        $pilihan = self::pilihan($request->user(), $pusat);
+
+        if ($pilihan !== self::SEMUA) {
+            return $pilihan;
+        }
+
+        $dipilih = $request->input('kantor_tujuan') ?? $request->old('kantor_tujuan');
+        $nilai = is_scalar($dipilih) ? (int) $dipilih : 0;
+
+        return self::daftar()->has($nilai) ? $nilai : $pusat->id;
     }
 
     /**

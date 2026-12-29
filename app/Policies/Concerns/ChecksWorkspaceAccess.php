@@ -19,7 +19,7 @@ trait ChecksWorkspaceAccess
 
     /**
      * Pemantau: boleh membuka workspace kantor ini tanpa menjadi anggota. Admin untuk BBLSDM,
-     * akun industri untuk kantornya sendiri, super admin untuk semua kantor (keduanya hanya membaca). Data tanpa kantor ikut BBLSDM.
+     * akun industri untuk kantornya sendiri, super admin untuk semua kantor. Akun industri hanya membaca. Data tanpa kantor ikut BBLSDM.
      */
     protected function memantau(User $user, ?int $tenantId): bool
     {
@@ -32,16 +32,20 @@ trait ChecksWorkspaceAccess
         return $kantor !== null && $kantor === (int) ($tenantId ?? Tenant::pusat()?->id);
     }
 
-    /** Admin modul Workspace (super_admin dan admin_full), hanya untuk workspace BBLSDM sendiri. */
+    /** Admin modul Workspace: super_admin untuk semua kantor, admin_full untuk workspace BBLSDM saja. */
     protected function isWorkspaceAdmin(User $user, ?int $tenantId): bool
     {
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
         return ! $user->isIndustri() && $user->kantorPantauan() === (int) ($tenantId ?? Tenant::pusat()?->id);
     }
 
-    /** Membaca saja tanpa hak apa pun: akun industri, dan super admin di kantor selain BBLSDM. */
+    /** Membaca saja tanpa hak apa pun: akun industri. */
     protected function hanyaMemantau(User $user, ?int $tenantId): bool
     {
-        return $user->isIndustri() || ($user->isSuperAdmin() && ! $this->isWorkspaceAdmin($user, $tenantId));
+        return $user->isIndustri();
     }
 
     /** Role Institusi tidak mendapat akses. */

@@ -7,7 +7,6 @@
 @endpush
 
 @section('content')
-    <x-nama-kantor :id="$pengajuan->tenant_id" tanda="halaman" />
     <div class="dash-bg py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
@@ -120,7 +119,7 @@
                                         </div>
                                     </div>
 
-                                    @if ($pengajuan->status == 'approved')
+                                    @if ($pengajuan->suratBalasanTersedia())
                                         <a href="{{ route('admin.pengajuan.surat-balasan', $pengajuan) }}" target="_blank"
                                             class="inline-flex items-center justify-center rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-green-700 hover:shadow-lg whitespace-nowrap">
                                             <i class="fas fa-download mr-2"></i>
@@ -307,7 +306,7 @@
                                         Nomor Surat Balasan
                                     </label>
                                     <input type="text" name="nomor_surat_balasan" id="nomor_surat_balasan" maxlength="100"
-                                        data-wajib="1" aria-describedby="nomor-surat-error"
+                                        data-wajib="{{ ($pengajuan->tenant?->suratBalasanSiap() ?? true) ? 1 : 0 }}" aria-describedby="nomor-surat-error"
                                         placeholder="contoh: B-747/BBPSDMP.73/UM.01.01/12/2025"
                                         value="{{ old('nomor_surat_balasan', $pengajuan->nomor_surat_balasan ?? '') }}"
                                         class="w-full px-4 py-3 border border-gray-300 rounded-xl">
@@ -570,11 +569,13 @@
 
                             <div class="form-actions flex flex-col gap-3 pt-6 border-t border-slate-100">
                                 @if ($pengajuan->status == 'approved')
+                                    @if ($pengajuan->suratBalasanTersedia())
                                     <a href="{{ route('admin.pengajuan.surat-balasan', $pengajuan) }}" target="_blank"
                                         class="w-full inline-flex items-center px-6 py-3 bg-green-100 hover:bg-green-200 text-green-700 justify-center font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-300">
                                         <i class="fas fa-download mr-2"></i>
                                         Download Surat Balasan
                                     </a>
+                                    @endif
                                     <button type="button" disabled
                                         class="w-full inline-flex items-center px-6 py-3 bg-gray-300 text-gray-700 justify-center font-bold rounded-xl shadow-sm transition-all duration-300">
                                         Sudah Disetujui — Tidak dapat diubah

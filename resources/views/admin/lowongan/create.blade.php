@@ -436,6 +436,7 @@
                     <div class="panel">
                         <form method="POST" action="{{ route('admin.lowongan.store') }}">
                             @csrf
+                            <x-kantor-tujuan />
 
                             {{-- Informasi Lowongan --}}
                             <div class="form-section">

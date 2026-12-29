@@ -113,15 +113,15 @@
                     </h2>
                 </div>
                 <div class="panel-content p-6">
-                    <div class="overflow-x-auto overflow-y-auto max-h-[500px]">
+                    <div class="overflow-x-auto">
                         <table class="pengajuan-table min-w-full divide-y divide-gray-200">
                             <thead>
                                 <tr class="bg-blue-50">
                                     <th
-                                        class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tl-lg">
+                                        class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tl-lg">
                                         Nomor Surat</th>
                                     <th
-                                        class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
+                                        class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">
                                         Institusi</th>
                                     <th
                                         class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
@@ -209,12 +209,9 @@
                         </table>
                     </div>
 
-                    {{-- <!-- Pagination -->
-                @if ($logbooks->count() > 0)
-                    <div class="mt-6">
-                        {{ $logbooks->links() }}
-                    </div>
-                @endif --}}
+                    @if ($pengajuanTabel->hasPages())
+                        <div class="mt-6">{{ $pengajuanTabel->links() }}</div>
+                    @endif
                 </div>
             </div>
         </div>

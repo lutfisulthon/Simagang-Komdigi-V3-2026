@@ -97,7 +97,7 @@ class ActivityPostController extends Controller
             $thumbnailPath = $request->file('thumbnail')->store('activity-posts', 'public');
         }
 
-        ActivityPost::create([
+        $post = new ActivityPost([
             'created_by'   => Auth::id(),
             'title'        => $validated['title'],
             'slug'         => Str::slug($validated['title']) . '-' . time(),
@@ -111,6 +111,11 @@ class ActivityPostController extends Controller
             'published_at' => $validated['published_at'] ?? now(),
             'is_published' => $request->has('is_published'),
         ]);
+        // Super admin menentukan kantornya; akun lain mengikuti kantor sendiri.
+        if ($kantor = KantorDilihat::tujuan($request)) {
+            $post->tenant_id = $kantor;
+        }
+        $post->save();
 
         return redirect()
             ->route($this->rute . '.index', ['type' => $request->type])

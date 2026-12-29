@@ -45,7 +45,9 @@ class PengajuanController extends Controller
         $pengajuans = $query
             ->orderByRaw("status = 'pending' DESC")
             ->orderByDesc('created_at')
-            ->get();
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
 
         // statistik
         $allPengajuans = Pengajuan::where(
@@ -54,7 +56,7 @@ class PengajuanController extends Controller
         )->get();
 
         $totalPengajuan = $allPengajuans->count();
-        $totalPengajuanFilter = $pengajuans->count();
+        $totalPengajuanFilter = $pengajuans->total();
         $pengajuanPending = $allPengajuans->where('status', 'pending')->count();
         $pengajuanApproved = $allPengajuans->where('status', 'approved')->count();
         $pengajuanRejected = $allPengajuans->where('status', 'rejected')->count();

@@ -43,7 +43,7 @@
                     <div class="info-row">
                         <div class="info-item">
                             <label>Jenis Institusi</label>
-                            <span>{{ $institusi->jenis_institusi ?? '-' }}</span>
+                            <span>{{ ucfirst($institusi->jenis_institusi ?? '-') }}</span>
                         </div>
                         <div class="info-item">
                             <label>Nomor Identitas</label>

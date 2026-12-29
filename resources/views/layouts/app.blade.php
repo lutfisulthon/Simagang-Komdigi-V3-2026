@@ -301,8 +301,7 @@
             </div>
 
             <!-- Main Content -->
-            <main class="relative flex-1 overflow-y-auto" @if (\App\Support\KantorDilihat::hanyaLihat()) data-hanya-lihat @endif
-                  @if ($pageMeta) data-tone="{{ $pageMeta[0] }}" @if ($pageMeta[2]) data-hero-icon="{{ $pageMeta[2] }}" style="--pt-icon: '{{ $pageMeta[2] }}'" @endif @endif>
+            <main class="relative flex-1 overflow-y-auto" @if ($pageMeta) data-tone="{{ $pageMeta[0] }}" @if ($pageMeta[2]) data-hero-icon="{{ $pageMeta[2] }}" style="--pt-icon: '{{ $pageMeta[2] }}'" @endif @endif>
                 @if(session('success'))
                     <div class="mb-4">
                         <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
@@ -421,5 +420,6 @@
         })();
     </script>
 
+<script src="{{ asset('js/password-eye.js') }}?v={{ @filemtime(public_path('js/password-eye.js')) }}" defer></script>
 </body>
 </html>

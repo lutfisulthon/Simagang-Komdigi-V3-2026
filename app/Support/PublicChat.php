@@ -102,7 +102,7 @@ class PublicChat
 
     /**
      * Ruang yang dibuka lewat ?kantor=: id kantor, atau null untuk semua kantor. Hanya super admin yang bisa
-     * membuka ruang kantor lain, dan hanya untuk membaca; menulis selalu ke ruang kantorId().
+     * membuka dan menulis di ruang kantor lain. Tulisan dari "semua kantor" masuk ke ruang kantorId().
      */
     public static function ruang(User $user, mixed $kantor): ?int
     {

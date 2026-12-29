@@ -94,6 +94,7 @@
             <div class="panel">
                 <form method="POST" action="{{ route('admin.team.store') }}" class="space-y-6">
                     @csrf
+                    <x-kantor-tujuan />
 
                     <div class="form-section p-8 border-b">
                         <div class="flex items-center gap-3">

@@ -70,8 +70,8 @@
                     </button>
                 </div>
 
-                {{-- Super admin hanya membaca ruang kantor lain; di "Semua kantor" pesannya masuk ke ruang BBLSDM. --}}
-                <footer class="pc-foot" style="{{ $hanyaBaca ? 'display: none' : '' }}">
+                {{-- Super admin menulis ke ruang kantor yang dipilih; di "Semua kantor" pesannya masuk ke ruang BBLSDM. --}}
+                <footer class="pc-foot">
                     {{-- data-no-live: cegah skrip "filter langsung" (live-filter.js) menyembunyikan tombol Kirim --}}
                     <form id="pc-compose" class="pc-compose" autocomplete="off" data-no-live>
                         @if ($pcIsMentor)

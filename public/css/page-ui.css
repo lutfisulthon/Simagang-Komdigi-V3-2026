@@ -657,6 +657,10 @@ main :has(> .kcard:not(.kcard--link)),
 main :has(> .stat-tile) { display: flex; flex-wrap: wrap; align-items: stretch; }
 main :has(> .kcard:not(.kcard--link)) > .kcard,
 main :has(> .stat-tile) > .stat-tile { flex: 1 1 160px; max-width: 215px; min-width: 0; }
+/* Tepat 4 kartu di layar lebar: isi satu baris penuh supaya rata dengan panel di bawahnya. */
+@media (min-width: 1100px) {
+    main :has(> .kcard:not(.kcard--link):nth-child(4):last-child) > .kcard { flex: 1 1 0; max-width: none; }
+}
 @media (max-width: 640px) {
     main :has(> .kcard:not(.kcard--link)) > .kcard,
     main :has(> .stat-tile) > .stat-tile { flex: 0 0 calc(50% - 8px); max-width: calc(50% - 8px); }

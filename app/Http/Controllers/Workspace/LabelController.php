@@ -55,7 +55,8 @@ class LabelController extends Controller
     {
         $user = $request->user();
 
-        $allowed = (! $user->isIndustri() && $user->kantorPantauan() !== null
+        $allowed = $user->isSuperAdmin()
+            || (! $user->isIndustri() && $user->kantorPantauan() !== null
                 && $user->kantorPantauan() === (int) ($team->tenant_id ?? Tenant::pusat()?->id))
             || ($user->isMentor() && optional($user->mentor)->team_id === $team->id);
 

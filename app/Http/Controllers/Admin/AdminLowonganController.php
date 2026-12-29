@@ -127,7 +127,7 @@ class AdminLowonganController extends Controller
         $industri = $this->kantorAdmin()?->industri;
 
         if (! $industri) {
-            return back()->withInput()->with('error', 'Data industri BBLSDM belum diatur, lowongan belum bisa ditambahkan.');
+            return back()->withInput()->with('error', 'Data industri kantor ini belum diatur, lowongan belum bisa ditambahkan.');
         }
 
         $statusverifikasi = 'disetujui';

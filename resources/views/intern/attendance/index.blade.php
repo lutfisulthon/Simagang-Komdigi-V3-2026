@@ -20,7 +20,7 @@
                     <x-stat-card color="green" icon="fa-calendar-check" :value="$totalHadir" label="Kehadiran" />
                     <x-stat-card color="amber" icon="fa-calendar-times" :value="$totalIzin" label="Izin" />
                     <x-stat-card color="red" icon="fa-calendar-minus" :value="$totalSakit" label="Sakit" />
-                    <x-stat-card color="orange" icon="fa-user-times" :value="$totalTidakHadir + ($todayVirtualAbsent ? 1 : 0)" label="Tidak Hadir" />
+                    <x-stat-card color="orange" icon="fa-user-times" :value="$totalTidakHadir + ($todayVirtualAbsent && $statusCheckIn === 'tutup' ? 1 : 0)" label="Tidak Hadir" />
                 </div>
             @endif
 
@@ -74,7 +74,7 @@
                             <tbody class="bg-white divide-y divide-gray-100">
                                 {{-- Baris virtual hari ini: belum absen di hari kerja --}}
                                 @if ($cekaktif && $todayVirtualAbsent)
-                                    <tr class="bg-red-50">
+                                    <tr class="{{ $statusCheckIn === 'tutup' ? 'bg-red-50' : 'bg-amber-50' }}">
                                         <td class="px-6 py-4 whitespace-nowrap text-center">
                                             <span class="text-sm font-medium text-gray-900">
                                                 {{ \Carbon\Carbon::parse($todayWita)->format('d/m/Y') }}
@@ -83,8 +83,8 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-center">
                                             <span
-                                                class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                                Tidak Hadir
+                                                class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {{ $statusCheckIn === 'tutup' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800' }}">
+                                                {{ $statusCheckIn === 'tutup' ? 'Tidak Hadir' : 'Belum Absen' }}
                                             </span>
                                         </td>
                                         <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-400 italic">

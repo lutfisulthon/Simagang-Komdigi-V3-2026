@@ -21,21 +21,12 @@ class AdminPengajuanMagang extends Controller
     }
 
     public function index()
-    {   
-        // KALAU MAU DITAMBAHKAN JUGA UNTUK FULL AKSES:
-        // $industri = Industri::where('nama_industri', 'BBLSDM Komdigi Makassar')->firstOrFail();
-        $industri = auth()->user()->industri;
-
+    {
+        // Kantor yang tampil diatur middleware tenant-pusat: BBLSDM, atau pilihan kantor super admin.
         $baseQuery = Pengajuan::with([
             'institusi',
             'lowongan'
         ]);
-
-        if ($industri) {
-            $baseQuery->whereHas('lowongan.industri', function ($query) {
-                $query->whereKey(\App\Models\Tenant::industriPusat()?->id ?? 0);
-            });
-        }
 
         // Filter pencarian
         if (request('search')) {
@@ -49,6 +40,9 @@ class AdminPengajuanMagang extends Controller
             });
         }
 
+        // Statistik semua halaman, dihitung sebelum filter status supaya kartunya tetap utuh
+        $jumlah = (clone $baseQuery)->toBase()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status');
+
         // Filter status
         if (request('status')) {
             $baseQuery->where('status', request('status'));
@@ -56,10 +50,13 @@ class AdminPengajuanMagang extends Controller
 
         $pengajuanTabel = $baseQuery
             ->latest()
-            ->get();
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
 
         // Hitung jumlah peserta per pengajuan
-        $jumlahPeserta = PengajuanDetail::selectRaw('pengajuan_id, COUNT(*) as total_peserta')
+        $jumlahPeserta = PengajuanDetail::whereIn('pengajuan_id', $pengajuanTabel->pluck('id'))
+            ->selectRaw('pengajuan_id, COUNT(*) as total_peserta')
             ->groupBy('pengajuan_id')
             ->pluck('total_peserta', 'pengajuan_id');
 
@@ -67,12 +64,11 @@ class AdminPengajuanMagang extends Controller
             $pengajuan->jumlah_peserta = $jumlahPeserta[$pengajuan->id] ?? 0;
         }
 
-        // Statistik
-        $totalPengajuan = $pengajuanTabel->count();
-        $totalDiterima = $pengajuanTabel->where('status', 'approved')->count();
-        $totalDitolak = $pengajuanTabel->where('status', 'rejected')->count();
-        $totalMenunggu = $pengajuanTabel->where('status', 'pending')->count();
-        $totalRevisi = $pengajuanTabel->where('status', 'revised')->count();
+        $totalPengajuan = $jumlah->sum();
+        $totalDiterima = $jumlah['approved'] ?? 0;
+        $totalDitolak = $jumlah['rejected'] ?? 0;
+        $totalMenunggu = $jumlah['pending'] ?? 0;
+        $totalRevisi = $jumlah['revised'] ?? 0;
 
         return view('admin.pengajuan.index', compact(
             'pengajuanTabel',
@@ -144,7 +140,8 @@ class AdminPengajuanMagang extends Controller
             'status' => ['required', 'in:approved,rejected,pending,revised'],
             'admin_note' => ['nullable', 'string', 'max:2000'],
             'nomor_surat_balasan' => [
-                $statusFromRequest === 'approved' ? 'required' : 'nullable',
+                // Kantor yang surat balasannya belum diatur boleh menyetujui tanpa nomor, sama seperti di akun industri.
+                $statusFromRequest === 'approved' && ($pengajuan->tenant?->suratBalasanSiap() ?? true) ? 'required' : 'nullable',
                 'string',
                 'max:100',
             ],

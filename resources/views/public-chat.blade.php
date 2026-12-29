@@ -16,6 +16,7 @@
         endpoints: {
             list: @js($daftarPesan ?? route('public-chat.messages.index')),
             send: @js(route('public-chat.messages.store')),
+            kirimKe: @js($kirimKe ?? null),
         },
         user: @js(['id' => (string) $pcUser->id, 'name' => (string) $pcUser->name, 'role' => \App\Support\PublicChat::roleOf($pcUser)]),
         // Realtime (Reverb) bila aktif; null = hanya polling (juga saat super admin membuka ruang kantor lain).

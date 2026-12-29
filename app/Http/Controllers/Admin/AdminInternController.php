@@ -149,16 +149,19 @@ class AdminInternController extends Controller
 
     public function create()
     {
-        $komdigi = \App\Models\Tenant::industriPusat();
+        $kantor = \App\Models\Tenant::current();
+        $industriId = ! $kantor || $kantor->kode === \App\Models\Tenant::KODE_PUSAT
+            ? \App\Models\Tenant::industriPusat()?->id
+            : $kantor->industri_id;
 
         $calonMagang = PengajuanDetail::with([
                 'pengajuan.institusi',
                 'pengajuan.lowongan.team'
             ])
-            ->whereHas('pengajuan', function ($q) use ($komdigi) {
+            ->whereHas('pengajuan', function ($q) use ($industriId) {
                 $q->where('status', 'approved')
-                ->whereHas('lowongan', function ($lowongan) use ($komdigi) {
-                    $lowongan->where('industri_id', optional($komdigi)->id);
+                ->whereHas('lowongan', function ($lowongan) use ($industriId) {
+                    $lowongan->where('industri_id', $industriId);
                 });
             })
             ->doesntHave('intern')

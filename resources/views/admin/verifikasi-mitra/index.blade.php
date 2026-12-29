@@ -108,7 +108,7 @@
                                         @endif
                                     </td>
                                     <td class="idash-sm-hide">
-                                        <span class="apv-pct" style="--p: {{ $r['completion']['percent'] }}%;"><i></i> {{ $r['completion']['percent'] }}%</span>
+                                        <span class="apv-pct" style="--p: {{ $r['completion']['percent'] }}%;" @if ($r['completion']['missing']) title="Belum diisi: {{ implode(', ', $r['completion']['missing']) }}" @endif><i></i> {{ $r['completion']['percent'] }}%</span>
                                     </td>
                                     <td class="text-right">
                                         <a href="{{ route('admin.verifikasi-mitra.show', $r['key']) }}" class="apv-review {{ $r['status'] === 'menunggu' ? 'apv-review--go' : '' }}">

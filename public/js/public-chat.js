@@ -196,7 +196,7 @@
             return j;
         },
         async send(text, pinDays) {
-            const r = await fetch(cfg.endpoints.send, {
+            const r = await fetch(cfg.endpoints.send + (cfg.endpoints.kirimKe ? '?kantor=' + cfg.endpoints.kirimKe : ''), {
                 method: 'POST', credentials: 'same-origin', headers: this.headers(true),
                 body: JSON.stringify(pinDays ? { text, pin_days: pinDays } : { text }),
             });

@@ -60,7 +60,9 @@
                         <dl class="apv-dl apv-dl--3">
                             <div><dt>Penanggung jawab</dt><dd>{{ $r['pic'][0] }}</dd></div>
                             <div><dt>Email akun</dt><dd>{{ $r['pic'][1] }}</dd></div>
-                            <div><dt>Kelengkapan profil</dt><dd>{{ $r['completion']['percent'] }}%</dd></div>
+                            <div><dt>Kelengkapan profil</dt><dd>{{ $r['completion']['percent'] }}%</dd>
+                                @if ($r['completion']['missing'])<p class="m-meta" style="margin-top:2px;">Belum diisi: {{ implode(', ', $r['completion']['missing']) }}</p>@endif
+                            </div>
                         </dl>
                     </div>
 
@@ -96,7 +98,7 @@
                             <div class="m-ico {{ $bt }}"><i class="fas fa-clipboard-check"></i></div>
                             <div>
                                 <h2 class="m-title">Keputusan</h2>
-                                <p class="m-sub">{{ $s === 'menunggu' ? 'Mitra mendapat notifikasi di lonceng' : 'Pengajuan ini sudah diputuskan' }}</p>
+                                <p class="m-sub">{{ $s === 'menunggu' ? 'Mitra dikabari lewat lonceng dan email' : 'Pengajuan ini sudah diputuskan' }}</p>
                             </div>
                         </div>
                         <div class="m-card__body">
@@ -187,7 +189,7 @@
                         @csrf
                         <template x-for="k in cek" :key="k"><input type="hidden" name="cek[]" :value="k"></template>
                         <h3 id="apv-setuju-title">Setujui {{ $r['nama'] }}?</h3>
-                        <p>Akun langsung aktif: semua menu terbuka dan mitra mendapat notifikasi di lonceng.</p>
+                        <p>Akun langsung aktif: semua menu terbuka dan mitra dikabari lewat lonceng dan email.</p>
                         <div class="apv-actions">
                             <button type="button" class="apv-btn apv-btn--soft" x-on:click="setuju = false">Batal</button>
                             <button type="submit" class="apv-btn apv-btn--ok" :disabled="sending"><i class="fas" :class="sending ? 'fa-spinner fa-spin' : 'fa-check'"></i> Ya, setujui</button>
@@ -201,7 +203,7 @@
                     <form method="POST" action="{{ route('admin.verifikasi-mitra.reject', $r['key']) }}" class="apv-modal__box" x-on:submit="sending = true">
                         @csrf
                         <h3 id="apv-tolak-title">Tolak {{ $r['nama'] }}</h3>
-                        <p>Alasan dikirim ke mitra lewat notifikasi, supaya mereka tahu apa yang harus diperbaiki sebelum mengajukan ulang.</p>
+                        <p>Alasan dikirim ke mitra lewat lonceng dan email, supaya mereka tahu apa yang harus diperbaiki sebelum mengajukan ulang.</p>
                         <div class="apv-chips" aria-label="Alasan cepat">
                             @foreach ($reasons as $reason)
                                 <button type="button" x-on:click="alasan = @js($reason); $refs.alasan.focus()">{{ $reason }}</button>

@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Pengajuan Magang')
+
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/pages/admin-pengajuan-index.css') }}?v={{ @filemtime(public_path('css/pages/admin-pengajuan-index.css')) }}">
 @endpush
@@ -118,15 +120,15 @@
                     </h2>
                 </div>
                 <div class="panel-content p-6">
-                    <div class="overflow-x-auto overflow-y-auto max-h-[500px]">
+                    <div class="overflow-x-auto">
                         <table class="pengajuan-table min-w-full divide-y divide-gray-200">
                             <thead>
                                 <tr class="bg-blue-50">
                                     <th
-                                        class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tl-lg">
+                                        class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider rounded-tl-lg">
                                         Nomor Surat</th>
                                     <th
-                                        class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
+                                        class="px-6 py-4 text-left text-xs font-bold text-blue-900 uppercase tracking-wider">
                                         Institusi</th>
                                     <th
                                         class="px-6 py-4 text-center text-xs font-bold text-blue-900 uppercase tracking-wider">
@@ -152,11 +154,13 @@
                                                 <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center flex-shrink-0">
                                                     <i class="fas fa-building text-sm"></i>
                                                 </div>
-                                                <p class="text-sm text-gray-700 font-semibold">
-                                                    {{ $pengajuan->institusi->nama_institusi }}
-                                                </p>
+                                                <div class="min-w-0">
+                                                    <p class="text-sm text-gray-700 font-semibold">
+                                                        {{ $pengajuan->institusi->nama_institusi }}
+                                                    </p>
+                                                    <x-nama-kantor :id="$pengajuan->tenant_id" />
+                                                </div>
                                             </div>
-                                            <x-nama-kantor :id="$pengajuan->tenant_id" />
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <div>
@@ -215,12 +219,9 @@
                         </table>
                     </div>
 
-                    {{-- <!-- Pagination -->
-                @if ($logbooks->count() > 0)
-                    <div class="mt-6">
-                        {{ $logbooks->links() }}
-                    </div>
-                @endif --}}
+                    @if ($pengajuanTabel->hasPages())
+                        <div class="mt-6">{{ $pengajuanTabel->links() }}</div>
+                    @endif
                 </div>
             </div>
         </div>

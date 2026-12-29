@@ -25,6 +25,7 @@
 
             <form method="POST" action="{{ route($rute . '.store') }}" class="mt-6 flex flex-wrap items-end gap-4">
                 @csrf
+                <x-kantor-tujuan style="flex: 1 0 100%; margin: 0;" />
                 <div>
                     <label for="tanggal" class="block text-sm font-bold text-slate-700 mb-2">Tanggal</label>
                     <input type="date" id="tanggal" name="tanggal" value="{{ old('tanggal') }}" required
@@ -46,7 +47,7 @@
                 <h2 class="text-xl font-bold text-slate-900">Hari Libur {{ $tahun }}</h2>
                 <nav class="flex gap-2" aria-label="Pilih tahun">
                     @foreach ($pilihanTahun as $t)
-                        <a href="{{ route($rute . '.index', ['tahun' => $t]) }}" @if ($t === $tahun) aria-current="page" @endif
+                        <a href="{{ route($rute . '.index', ['tahun' => $t] + $kantorTujuan) }}" @if ($t === $tahun) aria-current="page" @endif
                            class="{{ $t === $tahun ? 'page-btn' : 'page-back' }}">{{ $t }}</a>
                     @endforeach
                 </nav>
@@ -98,6 +99,7 @@
                                               data-confirm-subject="{{ $label }} · {{ $h['nama'] }}"
                                               data-confirm-ok="Ya, jadikan hari kerja">
                                             @csrf
+                                            @foreach ($kantorTujuan as $nama => $nilai)<input type="hidden" name="{{ $nama }}" value="{{ $nilai }}">@endforeach
                                             @method('PUT')
                                             <button type="submit" class="hl-aksi"><i class="fas fa-briefcase" aria-hidden="true"></i> Jadikan Hari Kerja</button>
                                         </form>
@@ -108,6 +110,7 @@
                                               data-confirm-subject="{{ $label }} · {{ $h['nama'] }}"
                                               data-confirm-ok="{{ $h['masuk'] ? 'Ya, jadikan libur' : 'Ya, hapus' }}">
                                             @csrf
+                                            @foreach ($kantorTujuan as $nama => $nilai)<input type="hidden" name="{{ $nama }}" value="{{ $nilai }}">@endforeach
                                             @method('DELETE')
                                             <button type="submit" class="hl-aksi {{ $h['masuk'] ? '' : 'hl-aksi--hapus' }}">
                                                 <i class="fas {{ $h['masuk'] ? 'fa-calendar-xmark' : 'fa-trash' }}" aria-hidden="true"></i> {{ $h['masuk'] ? 'Jadikan Libur' : 'Hapus Libur' }}

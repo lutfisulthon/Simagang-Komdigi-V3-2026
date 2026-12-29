@@ -38,6 +38,7 @@
               enctype="multipart/form-data"
               class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 space-y-6">
             @csrf
+            <x-kantor-tujuan />
 
             {{-- Tipe Konten --}}
             <div>

@@ -92,7 +92,7 @@ class SuperAdminKantorTest extends TestCase
         $this->pilih(KantorDilihat::SEMUA);
 
         $this->get('/admin/intern')->assertOk()->assertSee('Ahmad Fauzi')->assertSee('Peserta Jakarta')
-            ->assertSee('class="nama-kantor"', false)->assertSee('data-kantor-lain="baris"', false);
+            ->assertSee('class="nama-kantor"', false);
         $this->get('/admin/mentor')->assertOk()->assertSee('Rudy Hermayadi')->assertSee('Mentor Jakarta');
         $this->get('/admin/team')->assertOk()->assertSee('TIM GTA')->assertSee('Tim Aplikasi');
         foreach (['/admin/attendance', '/admin/logbook', '/admin/monitoring', "/admin/intern/{$this->peserta->id}", "/admin/attendance/{$absen->id}"] as $url) {
@@ -112,51 +112,104 @@ class SuperAdminKantorTest extends TestCase
         $this->get('/admin/intern')->assertSee('Ahmad Fauzi')->assertDontSee('Peserta Jakarta');
     }
 
-    public function test_semua_kantor_data_bblsdm_bisa_diubah_data_kantor_lain_tidak(): void
+    public function test_semua_kantor_super_admin_mengubah_data_kantor_mana_pun(): void
     {
         $this->pilih(KantorDilihat::SEMUA);
 
-        $this->get('/admin/team/create')->assertOk();
-        $this->get("/admin/team/{$this->gta->id}/edit")->assertOk();
-        $this->put("/admin/team/{$this->gta->id}", ['name' => 'TIM GTA 2'])->assertSessionHasNoErrors();
-        $this->assertSame('TIM GTA 2', $this->gta->fresh()->name);
-        $this->post('/admin/team', ['name' => 'Tim Baru'])->assertSessionHasNoErrors();
-        $this->assertSame(Tenant::pusat()->id, Team::where('name', 'Tim Baru')->value('tenant_id'));
-
-        $this->get("/admin/intern/{$this->peserta->id}/edit")->assertNotFound();
-        $this->put("/admin/team/{$this->tim->id}", ['name' => 'Diubah'])->assertNotFound();
-        $this->delete("/admin/intern/{$this->peserta->id}")->assertNotFound();
-        $this->delete("/admin/mentor/{$this->mentor->id}")->assertNotFound();
-        $this->pastikanTidakBerubah();
-
-        $this->get("/admin/intern/{$this->peserta->id}")->assertOk()->assertSee('data-kantor-lain="halaman"', false);
-        $this->get("/admin/intern/{$this->ahmad->id}")->assertOk()->assertDontSee('data-kantor-lain', false);
+        foreach ([$this->gta, $this->tim] as $tim) {
+            $this->get("/admin/team/{$tim->id}/edit")->assertOk();
+            $this->put("/admin/team/{$tim->id}", ['name' => "Tim Baru {$tim->id}"])->assertSessionHasNoErrors();
+            $this->assertSame("Tim Baru {$tim->id}", $tim->fresh()->name);
+        }
+        $this->assertSame($this->kantor->id, $this->tim->fresh()->tenant_id);
+        $this->get("/admin/intern/{$this->peserta->id}/edit")->assertOk();
+        $this->delete("/admin/intern/{$this->peserta->id}")->assertSessionMissing('error');
+        $this->assertNull($this->peserta->fresh());
     }
 
-    public function test_satu_kantor_lain_hanya_bisa_dilihat(): void
+    public function test_semua_kantor_data_baru_masuk_ke_kantor_yang_dipilih_di_formulir(): void
+    {
+        $this->pilih(KantorDilihat::SEMUA);
+
+        $this->get('/admin/team/create')->assertOk()->assertSee('name="kantor_tujuan"', false);
+        $this->post('/admin/team', ['name' => 'Tim Pusat'])->assertSessionHasNoErrors();
+        $this->post('/admin/team', ['name' => 'Tim Cabang', 'kantor_tujuan' => $this->kantor->id])->assertSessionHasNoErrors();
+        $this->post('/admin/team', ['name' => 'Tim Asal', 'kantor_tujuan' => 999999])->assertSessionHasNoErrors();
+        $kantor = fn (string $nama) => Team::withoutGlobalScopes()->where('name', $nama)->value('tenant_id');
+        $this->assertSame(Tenant::pusat()->id, $kantor('Tim Pusat'));
+        $this->assertSame($this->kantor->id, $kantor('Tim Cabang'));
+        $this->assertSame(Tenant::pusat()->id, $kantor('Tim Asal'));
+
+        // Pilihan tim di formulir mentor mengikuti kantornya.
+        $this->get("/admin/mentor/create?kantor_tujuan={$this->kantor->id}")->assertOk()->assertSee('Tim Aplikasi')->assertDontSee('TIM GTA');
+
+        $this->post('/admin/aktivitas', ['title' => 'Kabar Jakarta', 'type' => 'artikel', 'author_name' => 'Humas', 'content' => 'Isi', 'kantor_tujuan' => $this->kantor->id])->assertSessionHasNoErrors();
+        $this->assertSame($this->kantor->id, \App\Models\ActivityPost::withoutGlobalScopes()->where('title', 'Kabar Jakarta')->value('tenant_id'));
+
+        // Hari libur: kalender dan data barunya milik kantor yang dipilih.
+        $tanggal = now()->addYear()->startOfYear()->addMonths(6)->next('Wednesday')->toDateString();
+        $this->get("/admin/hari-libur?kantor_tujuan={$this->kantor->id}")->assertOk()->assertSee('Berlaku untuk peserta di ' . $this->kantor->nama_tenant);
+        $this->post('/admin/hari-libur', ['tanggal' => $tanggal, 'keterangan' => 'HUT kantor', 'kantor_tujuan' => $this->kantor->id])
+            ->assertSessionHasNoErrors()->assertRedirectContains('kantor_tujuan=' . $this->kantor->id);
+        $this->assertSame($this->kantor->id, \App\Models\HariLibur::withoutGlobalScopes()->where('keterangan', 'HUT kantor')->value('tenant_id'));
+    }
+
+    public function test_satu_kantor_lain_bisa_dikelola_penuh(): void
     {
         $this->pilih($this->kantor->id);
 
-        $this->get('/admin/team')->assertSee('data-hanya-lihat', false);
-        $this->get("/admin/intern/{$this->peserta->id}/edit")->assertRedirect(route('admin.intern.index'))->assertSessionHas('error');
-        $this->get('/admin/team/create')->assertRedirect(route('admin.team.index'));
-        $this->put("/admin/team/{$this->tim->id}", ['name' => 'Diubah'])->assertRedirect(route('admin.team.index'))->assertSessionHas('error');
-        $this->post('/admin/team', ['name' => 'Tim Baru'])->assertRedirect(route('admin.team.index'));
-        $this->delete("/admin/intern/{$this->peserta->id}")->assertRedirect(route('admin.intern.index'));
-        $this->deleteJson("/admin/mentor/{$this->mentor->id}")->assertForbidden();
-        $this->assertFalse(Team::where('name', 'Tim Baru')->exists());
+        $this->get("/admin/intern/{$this->peserta->id}/edit")->assertOk();
+        $this->get('/admin/team/create')->assertOk()->assertDontSee('name="kantor_tujuan"', false);
+        $this->put("/admin/team/{$this->tim->id}", ['name' => 'Diubah'])->assertSessionHasNoErrors();
+        $this->assertSame('Diubah', $this->tim->fresh()->name);
+        $this->post('/admin/team', ['name' => 'Tim Baru'])->assertSessionHasNoErrors();
+        $this->assertSame($this->kantor->id, Team::withoutGlobalScopes()->where('name', 'Tim Baru')->value('tenant_id'));
 
-        // Formulir lama milik kantor lain yang dikirim setelah kembali ke BBLSDM tetap ditolak.
-        $this->pilih(Tenant::pusat()->id);
-        $this->put("/admin/team/{$this->tim->id}", ['name' => 'Diubah'])->assertNotFound();
-        $this->pastikanTidakBerubah();
+        // Data di luar kantor yang sedang dipilih tetap tidak tersentuh.
+        $this->put("/admin/team/{$this->gta->id}", ['name' => 'Salah kantor'])->assertNotFound();
+        $this->assertSame('TIM GTA', $this->gta->fresh()->name);
     }
 
-    private function pastikanTidakBerubah(): void
+    public function test_admin_biasa_tetap_hanya_mengelola_bblsdm(): void
     {
+        foreach (['manage_teams', 'manage_interns', 'manage_mentors'] as $izin) {
+            $this->admin->givePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate($izin, 'web'));
+        }
+        $this->actingAs($this->admin)->withSession([KantorDilihat::SESI => KantorDilihat::SEMUA]);
+
+        $this->put("/admin/team/{$this->tim->id}", ['name' => 'Diubah', 'kantor_tujuan' => $this->kantor->id])->assertNotFound();
+        $this->delete("/admin/intern/{$this->peserta->id}")->assertNotFound();
+        $this->delete("/admin/mentor/{$this->mentor->id}")->assertNotFound();
         $this->assertSame('Tim Aplikasi', $this->tim->fresh()->name);
         $this->assertNotNull($this->peserta->fresh());
         $this->assertNotNull($this->mentor->fresh());
+
+        $this->get('/admin/team/create')->assertOk()->assertDontSee('name="kantor_tujuan"', false);
+        $this->post('/admin/team', ['name' => 'Tim Titipan', 'kantor_tujuan' => $this->kantor->id])->assertSessionHasNoErrors();
+        $this->assertSame(Tenant::pusat()->id, Team::withoutGlobalScopes()->where('name', 'Tim Titipan')->value('tenant_id'));
+    }
+
+    public function test_daftar_pengajuan_sepuluh_per_halaman(): void
+    {
+        $kampus = $this->makeUser('institusi', 'Kampus Uji');
+        $institusi = \App\Models\Institusi::create(['user_id' => $kampus->id, 'nama_institusi' => 'Kampus Uji', 'jenis_institusi' => 'kampus',
+            'nomor_identitas' => '091001', 'no_hp' => '0812345678', 'is_active' => true]);
+        $institusi->forceFill(['status' => 'disetujui'])->save();
+        $lowongan = \App\Models\Lowongan::create(['industri_id' => $this->kantor->industri_id, 'judul_lowongan' => 'Magang', 'posisi_magang' => 'Web', 'divisi' => 'TI',
+            'deskripsi_pekerjaan' => 'x', 'requirements' => 'x', 'fasilitas' => 'x', 'kuota_peserta' => 2, 'status' => 'dibuka', 'status_verifikasi' => 'disetujui']);
+        foreach (range(1, 12) as $i) {
+            \App\Models\Pengajuan::create(['institusi_id' => $institusi->id, 'lowongan_id' => $lowongan->id, 'surat_path' => 'x.pdf', 'status' => 'pending', 'no_surat' => "{$i}/UJI/2026"]);
+        }
+        $this->pilih(KantorDilihat::SEMUA);
+
+        foreach ([$this->super->id => '/admin/pengajuan', $this->kantor->industri->user_id => '/industri/pengajuan', $kampus->id => '/institusi/pengajuan'] as $akun => $url) {
+            $this->actingAs(User::findOrFail($akun));
+            $tabel = $url === '/institusi/pengajuan' ? 'pengajuans' : 'pengajuanTabel';
+            $r = $this->get($url)->assertOk()->assertSee('page=2', false);
+            $this->assertCount(10, $r->viewData($tabel), $url);
+            $this->assertSame(12, $r->viewData('totalPengajuan'), $url);
+            $this->assertCount(2, $this->get($url . '?page=2')->assertOk()->viewData($tabel), $url);
+        }
     }
 
     public function test_verifikasi_tetap_berfungsi_saat_melihat_kantor_lain(): void
@@ -188,17 +241,25 @@ class SuperAdminKantorTest extends TestCase
         $semua = $teks('?kantor=semua');
         $this->assertSame(['Halo Makassar', 'Halo Jakarta'], $semua->pluck('text')->all());
         $this->assertSame('Kantor Jakarta', $semua[1]['kantor']);
-        $this->postJson('/public-chat/messages?kantor=' . $this->kantor->id, ['text' => 'Dari super admin'])->assertCreated();
+        $this->postJson('/public-chat/messages', ['text' => 'Dari super admin'])->assertCreated();
         $this->assertSame($pusat, (int) \App\Models\PublicChatMessage::where('text', 'Dari super admin')->value('tenant_id'));
 
-        // Satu kantor lain: hanya ruang itu, tanpa kotak tulis, dan tidak menandai ruang sendiri sudah dibaca.
+        // Satu kantor lain: hanya ruang itu, dan tidak menandai ruang sendiri sudah dibaca.
         $this->from('/chat-publik')->post('/admin/kantor-dilihat', ['kantor' => $this->kantor->id])->assertRedirect(route('public-chat.index'));
         $pesan($this->ahmad->user, $pusat, 'Belum dibaca');
-        $this->get('/chat-publik')->assertOk()->assertSee('Kantor Jakarta')->assertSee('<footer class="pc-foot" style="display: none"', false);
+        $this->get('/chat-publik')->assertOk()->assertSee('Kantor Jakarta')->assertSee("kirimKe: {$this->kantor->id}", false);
         $r = $this->getJson("/public-chat/messages?viewing=1&kantor={$this->kantor->id}")->assertOk();
         $this->assertSame(['Halo Jakarta'], array_column($r->json('messages'), 'text'));
         $this->assertSame(1, $r->json('unread'));
         $this->assertNotContains('Halo Jakarta', $teks('')->pluck('text')->all());
+
+        // Pesan super admin masuk ke ruang kantor yang dibuka; peran lain tidak bisa memilih ruang.
+        $this->travel(1)->minutes();
+        $this->postJson('/public-chat/messages?kantor=' . $this->kantor->id, ['text' => 'Untuk Jakarta'])->assertCreated();
+        $this->assertSame($this->kantor->id, (int) \App\Models\PublicChatMessage::where('text', 'Untuk Jakarta')->value('tenant_id'));
+        $this->actingAs($this->admin)->postJson('/public-chat/messages?kantor=' . $this->kantor->id, ['text' => 'Dari admin'])->assertCreated();
+        $this->assertSame($pusat, (int) \App\Models\PublicChatMessage::where('text', 'Dari admin')->value('tenant_id'));
+        $this->actingAs($this->super);
 
         // Moderasi mengikuti pilihan yang sama.
         $this->get('/admin/chat-publik')->assertOk()->assertSee('Tampilkan data kantor')->assertSee('Halo Jakarta')->assertDontSee('Halo Makassar');
@@ -207,10 +268,10 @@ class SuperAdminKantorTest extends TestCase
         $this->actingAs($this->admin);
         $this->assertNotContains('Halo Jakarta', $teks('?kantor=semua')->pluck('text')->all());
         $this->actingAs($this->peserta->user);
-        $this->assertSame(['Halo Jakarta'], $teks('?kantor=' . $pusat)->pluck('text')->all());
+        $this->assertSame(['Halo Jakarta', 'Untuk Jakarta'], $teks('?kantor=' . $pusat)->pluck('text')->all());
     }
 
-    public function test_workspace_kantor_lain_bisa_dilihat_tetapi_tidak_diubah(): void
+    public function test_workspace_kantor_lain_dikelola_super_admin_kecuali_percakapan_privat(): void
     {
         $buat = fn (int $kantor, string $nama) => tap(new \App\Models\Workspace)->forceFill([
             'tenant_id' => $kantor, 'type' => 'group', 'name' => $nama, 'slug' => \Illuminate\Support\Str::slug($nama),
@@ -234,10 +295,12 @@ class SuperAdminKantorTest extends TestCase
         $this->assertFalse($boleh('view', $privat));
         $this->assertFalse($boleh('view', $dm));
         foreach (['post', 'react', 'moderate', 'archive'] as $izin) {
-            $this->assertFalse($boleh($izin, $umum), $izin);
+            $this->assertTrue($boleh($izin, $umum), $izin);
+            $this->assertFalse($boleh($izin, $privat), $izin);
+            $this->assertFalse($boleh($izin, $dm), $izin);
         }
-        foreach (['upload', 'manageGroup', 'archive', 'manageSprints'] as $izin) {
-            $this->assertFalse($boleh($izin, $ws), $izin);
+        foreach (['upload', 'manageGroup', 'archive'] as $izin) {
+            $this->assertTrue($boleh($izin, $ws), $izin);
         }
         $this->assertFalse($this->admin->can('view', $ws));
         $this->actingAs($this->admin)->get('/workspace')->assertOk()->assertDontSee('Kelompok Jakarta')->assertDontSee('Tampilkan data kantor');
@@ -272,6 +335,38 @@ class SuperAdminKantorTest extends TestCase
         $this->withSession([KantorDilihat::SESI => KantorDilihat::SEMUA])->get('/admin/intern')->assertOk()
             ->assertDontSee('Peserta Jakarta')->assertDontSee('Tampilkan data kantor');
         $this->actingAs($this->super)->post('/admin/kantor-dilihat', ['kantor' => 999999])->assertSessionHasErrors('kantor');
+    }
+
+    /** Akun super admin yang tertaut ke data industri BBLSDM dulu selalu hanya melihat pengajuan BBLSDM. */
+    public function test_pengajuan_mengikuti_pilihan_kantor(): void
+    {
+        $pusat = Tenant::pusat();
+        [, $industriPusat] = $this->makeKantor('Penyelenggara Pusat');
+        Tenant::where('industri_id', $industriPusat->id)->update(['industri_id' => null]);
+        $pusat->forceFill(['industri_id' => $industriPusat->id])->save();
+        $industriPusat->forceFill(['user_id' => $this->super->id, 'tenant_id' => $pusat->id])->save();
+        $kampus = $this->makeUser('institusi', 'Kampus Uji');
+        $institusi = \App\Models\Institusi::create(['user_id' => $kampus->id, 'nama_institusi' => 'Kampus Uji', 'jenis_institusi' => 'kampus',
+            'nomor_identitas' => '091001', 'no_hp' => '0812345678', 'is_active' => true]);
+        foreach (['1/PUSAT/2026' => $industriPusat->id, '2/JAKARTA/2026' => $this->kantor->industri_id] as $surat => $industriId) {
+            $lowongan = \App\Models\Lowongan::create(['industri_id' => $industriId, 'judul_lowongan' => 'Magang', 'posisi_magang' => 'Web', 'divisi' => 'TI',
+                'deskripsi_pekerjaan' => 'x', 'requirements' => 'x', 'fasilitas' => 'x', 'kuota_peserta' => 2, 'status' => 'dibuka', 'status_verifikasi' => 'disetujui']);
+            \App\Models\Pengajuan::create(['institusi_id' => $institusi->id, 'lowongan_id' => $lowongan->id, 'surat_path' => 'x.pdf', 'status' => 'pending', 'no_surat' => $surat]);
+        }
+        $surat = fn () => $this->get('/admin/pengajuan')->assertOk()->viewData('pengajuanTabel')->pluck('no_surat')->sort()->values()->all();
+
+        $this->pilih(KantorDilihat::SEMUA);
+        $this->assertSame(['1/PUSAT/2026', '2/JAKARTA/2026'], $surat());
+        $this->pilih($this->kantor->id);
+        $this->assertSame(['2/JAKARTA/2026'], $surat());
+        $this->pilih($pusat->id);
+        $this->assertSame(['1/PUSAT/2026'], $surat());
+
+        // Admin biasa tetap hanya melihat BBLSDM.
+        \Spatie\Permission\Models\Permission::findOrCreate('manage_pengajuan', 'web');
+        $this->admin->givePermissionTo('manage_pengajuan');
+        $this->actingAs($this->admin);
+        $this->assertSame(['1/PUSAT/2026'], $surat());
     }
 
     public function test_semua_halaman_admin_terbuka_untuk_setiap_pilihan(): void

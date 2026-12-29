@@ -25,6 +25,39 @@ class Attendance extends Model
         return $jam < $mulai ? 'belum' : ($jam > $selesai ? 'tutup' : 'buka');
     }
 
+    /**
+     * Kantor yang jam absensi masuknya sudah tutup hari ini, menurut zona masing-masing.
+     * Peserta yang belum absen baru disebut "Tidak Hadir" bila kantornya ada di daftar ini.
+     *
+     * @param  iterable<Intern>  $peserta
+     * @return array<int, bool>  tenant_id => sudah tutup
+     */
+    public static function kantorSudahTutup(iterable $peserta): array
+    {
+        $kantor = collect($peserta)->pluck('tenant_id')->map(fn ($id) => (int) $id)->unique();
+        $zona = Tenant::whereIn('id', $kantor)->pluck('zona_waktu', 'id');
+        $selesai = self::jamCheckIn()[1];
+
+        return $kantor->mapWithKeys(fn ($id) => [
+            $id => \App\Services\TimeService::nowIn(($zona[$id] ?? null) ?: \App\Services\TimeService::ZONA_BAWAAN)->format('H:i') > $selesai,
+        ])->all();
+    }
+
+    /**
+     * Terapkan filter status ke daftar peserta yang belum absen hari ini. Mereka hanya cocok dengan
+     * "Tidak Hadir" (alfa), itu pun setelah jam absensi kantornya tutup.
+     */
+    public static function saringBelumAbsen(\Illuminate\Support\Collection $peserta, ?string $status): \Illuminate\Support\Collection
+    {
+        if (blank($status)) {
+            return $peserta;
+        }
+
+        $tutup = $status === 'alfa' ? self::kantorSudahTutup($peserta) : [];
+
+        return $peserta->filter(fn ($intern) => $tutup[(int) $intern->tenant_id] ?? false)->values();
+    }
+
     /** Mis. "08:00 - 12:00 WITA". */
     public static function labelJamCheckIn(): string
     {

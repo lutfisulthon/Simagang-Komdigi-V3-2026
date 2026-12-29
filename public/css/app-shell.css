@@ -183,13 +183,19 @@ a.sb-user:hover { background: #eff6ff; }
     backdrop-filter: blur(10px);
     border-bottom: 1px solid #eef2f7;
 }
-.tb__title { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 800; color: #0f172a; letter-spacing: -.01em; }
-.tb__date { margin: 2px 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; }
+.tb > .min-w-0 { flex: 1 1 0; padding-right: 16px; }
+.tb__title { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; line-height: 1.2; font-weight: 800; color: #0f172a; letter-spacing: -.01em; }
+.tb__date { margin: 2px 0 0; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; font-size: 12px; color: #64748b; }
 .tb__date i { color: #94a3b8; font-size: 11px; }
 .tb__group { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--tx, #475569); }
 .tb__group::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--t, #94a3b8); }
 .tb__date > span[aria-hidden] { color: #cbd5e1; }
-.tb__right { display: flex; align-items: center; gap: 6px; }
+.tb__right { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
+/* Ada pilihan kantor: di layar sedang, tanggal disembunyikan supaya judul halaman tidak terpotong. */
+@media (max-width: 1439px) {
+    .tb:has(.kantor-pil) .tb__tgl, .tb:has(.kantor-pil) .tb__date > span[aria-hidden] { display: none; }
+    .tb .kantor-pil select { width: 210px; }
+}
 
 .tb .ws-icon-btn,
 .tb .sm-theme__btn {
@@ -325,6 +331,20 @@ a.sb-user:hover { background: #eff6ff; }
 .nama-kantor { margin-top: 2px; font-size: 12px; font-weight: 500; color: #2563eb; white-space: normal; }
 .nama-kantor i { margin-right: 4px; }
 
-/* Data kantor lain hanya bisa dilihat: tombol tambah/ubah/hapus disembunyikan, server tetap menolaknya (KunciTenantPusat). */
-:is(main[data-hanya-lihat], main:has([data-kantor-lain="halaman"]), tr:has([data-kantor-lain]))
-:is(form[method="POST" i], a[href$="/create"], a[href*="/create?"], a[href$="/edit"], a[href*="/surat-balasan/"], button[onclick*="open-"][onclick*="-modal"]) { display: none !important; }
+/* Pilihan kantor di formulir tambah data (components/kantor-tujuan) */
+.kantor-tujuan { margin: 0 0 20px; padding: 14px 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; }
+.kantor-tujuan label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #1e3a8a; }
+.kantor-tujuan label i { margin-right: 4px; color: #2563eb; }
+.kantor-tujuan select { width: 100%; height: 44px; padding: 0 14px; font-size: 14px; color: #1e293b; background-color: #fff; border: 1px solid #cbd5e1; border-radius: 12px; }
+.kantor-tujuan select:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+.kantor-tujuan p { margin: 6px 0 0; font-size: 12px; color: #475569; }
+/* Panel tanpa jarak dalam: beri jarak dari tepi panel */
+.panel > form > .kantor-tujuan { margin: 24px 24px 0; }
+
+/* Tombol lihat/sembunyikan password (js/password-eye.js) */
+.pw-eye { position: relative; display: block; }
+.pw-eye > input { padding-right: 46px !important; }
+.pw-eye > button { position: absolute; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; width: 44px; padding: 0; font-size: 15px; color: #64748b; background: none; border: 0; cursor: pointer; }
+.pw-eye > button:hover { color: #2563eb; }
+.pw-eye > button:focus-visible { outline: 2px solid #2563eb; outline-offset: -4px; border-radius: 10px; }
+.pw-eye > input::-ms-reveal { display: none; }
