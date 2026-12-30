@@ -50,6 +50,13 @@ class AuthController extends Controller
             ], 403);
         }
 
+        if (\App\Models\Persetujuan::kurang($user)) {
+            return response()->json([
+                'success' => false,
+                'message' => \App\Http\Middleware\Authenticate::PESAN_PERSETUJUAN_MOBILE,
+            ], 403);
+        }
+
         $token = $user->createToken('mobile-app')->plainTextToken;
 
         return response()->json([

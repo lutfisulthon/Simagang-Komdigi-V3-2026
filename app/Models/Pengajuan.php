@@ -31,6 +31,8 @@ class Pengajuan extends Model
         'soft_skill',
         'hard_skill',
         'lowongan_id',
+        'izin_data_at',
+        'izin_data_versi',
     ];
 
     /** Surat balasan bisa dibuka: sudah disetujui, dan untuk kantor selain BBLSDM suratnya sudah diatur dan bernomor. */

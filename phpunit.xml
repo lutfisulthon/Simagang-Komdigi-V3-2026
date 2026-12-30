@@ -21,6 +21,8 @@
         <env name="APP_ENV" value="testing"/>
         <!-- Dimatikan agar hasil test tidak bergantung pada jam; diuji khusus di AlfaOtomatisTest. -->
         <env name="ATTENDANCE_ALFA_SAAT_DIBUKA" value="false" force="true"/>
+        <!-- Dimatikan agar akun uji tidak perlu menyetujui dulu; diuji khusus di PersetujuanTest. -->
+        <env name="PERSETUJUAN_WAJIB" value="false" force="true"/>
         <env name="BROADCAST_DRIVER" value="log" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_DRIVER" value="array"/>

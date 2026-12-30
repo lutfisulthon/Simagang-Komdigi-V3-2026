@@ -108,7 +108,7 @@ class KantorMandiriTest extends TestCase
         $isi = fn () => [
             'surat_magang' => UploadedFile::fake()->create('surat.pdf', 5, 'application/pdf'), 'lowongan_id' => $lowongan->id,
             'start_date' => '2026-12-21', 'end_date' => '2027-03-21', 'keperluan' => 'Magang', 'no_surat' => '1/UJI/2026', 'tujuan_surat' => 'Pimpinan',
-            'name' => ['Calon'], 'email' => ['calon@test.local'], 'jurusan' => ['Informatika'], 'jenis_kelamin' => ['L'], 'no_telp' => ['0812'],
+            'name' => ['Calon'], 'email' => ['calon@test.local'], 'jurusan' => ['Informatika'], 'jenis_kelamin' => ['L'], 'no_telp' => ['0812'], 'izin_data' => '1',
         ];
 
         $this->actingAs($kampus)->get("/institusi/pengajuan/create/{$lowongan->id}")->assertNotFound();

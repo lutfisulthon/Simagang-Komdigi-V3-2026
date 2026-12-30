@@ -283,6 +283,8 @@
                             </button>
                         </div>
 
+                        @include('institusi.pengajuan._izin-data')
+
                         <div
                             class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100 pt-6">
                             <a href="{{ route('institusi.pengajuan.index') }}" class="action-link">

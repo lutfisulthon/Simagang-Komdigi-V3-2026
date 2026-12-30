@@ -121,7 +121,10 @@ class PengajuanController extends Controller
 
             'soft_skill.*' => 'nullable|string',
             'hard_skill.*' => 'nullable|string',
+
+            'izin_data' => 'accepted',
         ], [
+            'izin_data.accepted' => 'Centang pernyataan izin data peserta terlebih dahulu.',
             'no_surat.unique' =>
                 'Nomor surat ini sudah pernah digunakan oleh institusi Anda. Silakan gunakan nomor surat yang berbeda.',
         ]);
@@ -193,6 +196,8 @@ class PengajuanController extends Controller
                 'no_surat' => $request->no_surat,
                 'tujuan_surat' => $request->tujuan_surat,
                 'lowongan_id' => $request->lowongan_id,
+                'izin_data_at' => now(),
+                'izin_data_versi' => config('persetujuan.versi'),
             ]);
 
             // ==================================================
@@ -271,7 +276,10 @@ class PengajuanController extends Controller
             'no_telp.*' => 'required|string',
             'soft_skill.*' => 'nullable|string',
             'hard_skill.*' => 'nullable|string',
+
+            'izin_data' => 'accepted',
         ], [
+            'izin_data.accepted' => 'Centang pernyataan izin data peserta terlebih dahulu.',
             'no_surat.unique' => 'Nomor surat ini sudah pernah digunakan oleh institusi Anda. Silakan gunakan nomor surat yang berbeda.',
         ]);
 
@@ -303,6 +311,8 @@ class PengajuanController extends Controller
             'no_surat' => $request->no_surat,
             'tujuan_surat' => $request->tujuan_surat,
             'surat_path' => $pengajuan->surat_path,
+            'izin_data_at' => now(),
+            'izin_data_versi' => config('persetujuan.versi'),
         ]);
 
         // Hapus detail lama

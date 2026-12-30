@@ -340,6 +340,12 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Persetujuan penggunaan data dan NDA (peserta, kampus/sekolah, industri); menu lain dikunci di middleware Authenticate.
+Route::middleware('auth')->controller(\App\Http\Controllers\PersetujuanController::class)->prefix('persetujuan')->name('persetujuan.')->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::post('/', 'store')->name('store');
+});
+
 // Daftar Institusi
 // Route::get('/institusi/dashboard', [InstitusiDashboardController::class, 'index'])->name('institusi.dashboard');
 // Menu mitra terkunci (mitra.approved) sampai akun disetujui admin, kecuali dashboard dan profil.

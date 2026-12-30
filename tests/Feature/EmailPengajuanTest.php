@@ -74,7 +74,7 @@ class EmailPengajuanTest extends TestCase
             'surat_magang' => UploadedFile::fake()->create('surat.pdf', 5, 'application/pdf'), 'lowongan_id' => $this->lowongan()->id,
             'start_date' => '2027-01-04', 'end_date' => '2027-03-21', 'keperluan' => 'Magang', 'no_surat' => '1/UJI/2026', 'tujuan_surat' => 'Pimpinan',
             'name' => ['Ani', 'Badu'], 'email' => ['ani@test.local', 'badu@test.local'], 'jurusan' => ['TI', 'TI'],
-            'jenis_kelamin' => ['P', 'L'], 'no_telp' => ['0812', '0813'],
+            'jenis_kelamin' => ['P', 'L'], 'no_telp' => ['0812', '0813'], 'izin_data' => '1',
         ])->assertRedirect(route('institusi.pengajuan.index'));
 
         $pengajuan = Pengajuan::latest('id')->firstOrFail();

@@ -19,7 +19,6 @@ class Intern extends Model
 
     protected $fillable = [
         'user_id',
-        'has_agreed_data_consent',
         'gender',
         'education_level',
         'major',
@@ -42,7 +41,6 @@ class Intern extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'is_active' => 'boolean',
-        'has_agreed_data_consent' => 'boolean',
     ];
 
     /**
