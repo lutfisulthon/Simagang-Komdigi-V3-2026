@@ -593,7 +593,7 @@
                             style="padding-right:44px;">
                         <button type="button" id="togglePwd"
                                 style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;font-size:15px;padding:0;">
-                            <i class="fas fa-eye" id="eyeIcon"></i>
+                            <i class="fas fa-eye-slash" id="eyeIcon"></i>
                         </button>
                     </div>
                     @error('password')<p class="form-error"><i class="fas fa-exclamation-circle text-xs"></i>{{ $message }}</p>@enderror
@@ -737,7 +737,7 @@ document.addEventListener('DOMContentLoaded', () => {
     togglePwd.addEventListener('click', () => {
         const isText = pwdInput.type === 'text';
         pwdInput.type = isText ? 'password' : 'text';
-        eyeIcon.className = isText ? 'fas fa-eye' : 'fas fa-eye-slash';
+        eyeIcon.className = isText ? 'fas fa-eye-slash' : 'fas fa-eye';
     });
 
 });

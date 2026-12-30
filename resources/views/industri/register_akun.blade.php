@@ -223,7 +223,7 @@
                             <i class="fas fa-lock rg-ico"></i>
                             <input type="password" name="password" id="f_password" placeholder="Minimal 8 karakter"
                                    class="rg-input has-eye @error('password') is-invalid @enderror" autocomplete="new-password" data-req>
-                            <button type="button" class="rg-eye" data-eye="f_password" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="rg-eye" data-eye="f_password" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye-slash"></i></button>
                         </div>
                         <div class="rg-meterrow">
                             <div class="rg-meter" aria-hidden="true"><i id="strengthFill"></i></div>
@@ -247,7 +247,7 @@
                             <i class="fas fa-lock rg-ico"></i>
                             <input type="password" id="f_password2" name="password_confirmation" placeholder="Ketik ulang password" class="rg-input has-eye"
                                    autocomplete="new-password" data-req>
-                            <button type="button" class="rg-eye" data-eye="f_password2" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="rg-eye" data-eye="f_password2" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye-slash"></i></button>
                         </div>
                         <div class="rg-help" id="matchHint" aria-live="polite"></div>
                     </div>

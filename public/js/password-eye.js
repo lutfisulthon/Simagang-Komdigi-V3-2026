@@ -1,4 +1,5 @@
-/* Tombol mata di setiap isian password. Isian yang sudah punya tombol sendiri dilewati. */
+/* Tombol mata di setiap isian password. Isian yang sudah punya tombol sendiri dilewati.
+   Ikon menunjukkan keadaan sekarang: mata terbuka berarti password terlihat. */
 (function () {
     function pasang(input) {
         const induk = input.parentElement;
@@ -18,7 +19,7 @@
         function perbarui() {
             const terlihat = input.type === 'text';
             const label = terlihat ? 'Sembunyikan password' : 'Lihat password';
-            ikon.className = 'fas ' + (terlihat ? 'fa-eye-slash' : 'fa-eye');
+            ikon.className = 'fas ' + (terlihat ? 'fa-eye' : 'fa-eye-slash');
             tombol.title = label;
             tombol.setAttribute('aria-label', label);
         }

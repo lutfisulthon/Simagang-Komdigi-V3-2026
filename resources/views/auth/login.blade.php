@@ -66,7 +66,7 @@
                             <i class="fas fa-lock rg-ico"></i>
                             <input type="password" name="password" id="login_password" placeholder="Masukkan password"
                                    class="rg-input has-eye @error('email') is-invalid @enderror" autocomplete="current-password" data-req>
-                            <button type="button" class="rg-eye" data-eye="login_password" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="rg-eye" data-eye="login_password" aria-label="Tampilkan atau sembunyikan password"><i class="fas fa-eye-slash"></i></button>
                         </div>
                     </div>
 

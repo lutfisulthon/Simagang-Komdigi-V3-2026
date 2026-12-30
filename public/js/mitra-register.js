@@ -29,13 +29,13 @@
         brand.addEventListener('pointerleave', () => { art.style.setProperty('--px', '0px'); art.style.setProperty('--py', '0px'); });
     }
 
-    // ── Tampilkan / sembunyikan password ──
+    // ── Tampilkan / sembunyikan password (ikon = keadaan sekarang: mata terbuka berarti password terlihat) ──
     document.querySelectorAll('[data-eye]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const input = $(btn.dataset.eye);
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            btn.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            btn.querySelector('i').className = show ? 'fas fa-eye' : 'fas fa-eye-slash';
         });
     });
 
