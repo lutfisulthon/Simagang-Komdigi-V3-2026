@@ -1536,15 +1536,15 @@
         <div class="section-header reveal">
             <span class="section-eyebrow">Alur Magang</span>
             <h2 class="section-title">Langkah Sederhana untuk Setiap Pengguna</h2>
-            <p class="section-desc">Mulai dari pendaftaran hingga sertifikat, semua proses dipandu dengan tampilan yang mudah dipahami.</p>
+            <p class="section-desc">Mulai dari pengajuan hingga sertifikat, semua proses dipandu dengan tampilan yang mudah dipahami.</p>
         </div>
 
         <div class="process-grid">
             <div class="process-card reveal">
                 <div class="process-num">01</div>
                 <div class="process-icon"><i class="fas fa-user-plus"></i></div>
-                <h3 class="process-title">Pendaftaran & Profil Peserta</h3>
-                <p class="process-desc">Daftarkan diri Anda, lengkapi profil. Selanjutnya, biarkan sistem yang mengurus onboarding Anda secara cepat dan praktis.</p>
+                <h3 class="process-title">Pengajuan oleh Kampus/Sekolah</h3>
+                <p class="process-desc">Kampus atau sekolah memilih lowongan, mengunggah surat pengajuan, dan mengisi data peserta. Setelah disetujui, akun peserta dibuatkan.</p>
             </div>
             <div class="process-card reveal">
                 <div class="process-num">02</div>
@@ -1566,8 +1566,8 @@
                     <div class="process-card">
                         <div class="process-num">01</div>
                         <div class="process-icon"><i class="fas fa-user-plus"></i></div>
-                        <h3 class="process-title">Daftar & Profil</h3>
-                        <p class="process-desc">Isi data peserta and pilih institusi asal dengan cepat.</p>
+                        <h3 class="process-title">Pengajuan Magang</h3>
+                        <p class="process-desc">Kampus atau sekolah mengajukan peserta. Akun dibuatkan setelah disetujui.</p>
                     </div>
                 </div>
                 <div class="carousel-item">
