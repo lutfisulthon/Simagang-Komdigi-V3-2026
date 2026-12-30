@@ -115,6 +115,25 @@ class AlfaOtomatisTest extends TestCase
         $this->assertSame(['2026-12-22'], $this->alfa($internMati));
     }
 
+    public function test_jam_check_in_mengikuti_config_di_web_api_dan_alfa(): void
+    {
+        config(['attendance.checkin_mulai' => '07:30', 'attendance.checkin_selesai' => '09:00']);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-21 07:45:00', 'Asia/Makassar'));
+        $this->assertSame('buka', Attendance::statusCheckIn());
+
+        // 09:03 masih di dalam jam bawaan (08:00 - 12:00), tetapi sudah lewat menurut config.
+        Carbon::setTestNow(Carbon::parse('2026-12-21 09:03:00', 'Asia/Makassar'));
+        $this->assertSame('tutup', Attendance::statusCheckIn());
+        $this->actingAs($this->ahmad->user, 'sanctum')
+            ->postJson('/api/attendance/check-in', ['status' => 'hadir', 'photo_data' => 'x'])
+            ->assertStatus(400)
+            ->assertJsonPath('message', 'Absensi hanya antara 07:30 - 09:00');
+
+        $this->buka('2026-12-21 09:30:00');
+        $this->assertSame(['2026-12-21'], $this->alfa($this->ahmad));
+    }
+
     public function test_kegagalan_tidak_mengganggu_halaman(): void
     {
         $this->mock(AlfaService::class)->shouldReceive('catatBilaPerlu')->once()->andThrow(new \RuntimeException('gagal'));

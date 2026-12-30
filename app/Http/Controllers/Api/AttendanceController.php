@@ -125,8 +125,7 @@ class AttendanceController extends Controller
         ];
 
         if ($validated['status'] === 'hadir') {
-            $checkInStart = env('ATTENDANCE_CHECKIN_START', '08:00');
-            $checkInEnd = env('ATTENDANCE_CHECKIN_END', '12:00');
+            [$checkInStart, $checkInEnd] = Attendance::jamCheckIn();
             $currentTime = $nowWita->format('H:i');
 
             if ($currentTime < $checkInStart || $currentTime > $checkInEnd) {

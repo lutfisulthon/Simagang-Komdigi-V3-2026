@@ -13,7 +13,7 @@ class Attendance extends Model
     /** Jam buka dan tutup absensi masuk, menurut zona waktu kantor: ['08:00', '12:00']. */
     public static function jamCheckIn(): array
     {
-        return [env('ATTENDANCE_CHECKIN_START', '08:00'), env('ATTENDANCE_CHECKIN_END', '12:00')];
+        return [config('attendance.checkin_mulai'), config('attendance.checkin_selesai')];
     }
 
     /** Posisi jam sekarang terhadap jam absensi masuk: 'belum', 'buka', atau 'tutup'. */
