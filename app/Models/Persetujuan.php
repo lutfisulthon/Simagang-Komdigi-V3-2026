@@ -43,7 +43,7 @@ class Persetujuan extends Model
         foreach ($dokumen as $jenis => $isi) {
             self::firstOrCreate(
                 ['user_id' => $user->id, 'jenis' => $jenis, 'versi' => config('persetujuan.versi')],
-                ['teks' => implode("\n", [$isi['judul'], ...$isi['poin'], $isi['pernyataan']]), 'disetujui_at' => now()],
+                ['teks' => $isi['judul'] . "\n" . $isi['isi'], 'disetujui_at' => now()],
             );
         }
     }

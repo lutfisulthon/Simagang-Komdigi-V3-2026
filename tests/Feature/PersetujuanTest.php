@@ -57,7 +57,7 @@ class PersetujuanTest extends TestCase
         $this->assertEqualsCanonicalizing(['data', 'nda'], $bukti->keys()->all());
         $this->assertSame(config('persetujuan.versi'), $bukti['nda']->versi);
         $this->assertNotNull($bukti['nda']->disetujui_at);
-        $this->assertStringContainsString(config('persetujuan.dokumen.intern.nda.poin.0'), $bukti['nda']->teks);
+        $this->assertStringContainsString(config('persetujuan.dokumen.intern.nda.isi'), $bukti['nda']->teks);
     }
 
     public function test_versi_baru_diminta_ulang_dan_bukti_lama_tetap_ada(): void
@@ -84,7 +84,7 @@ class PersetujuanTest extends TestCase
             $this->actingAs($user);
             $this->get("/{$role}/dashboard")->assertRedirect(route('persetujuan.show'));
             $this->get("/{$role}/lowongan")->assertRedirect(route('persetujuan.show'));
-            $this->get('/persetujuan')->assertOk()->assertSee(config("persetujuan.dokumen.{$role}.nda.pernyataan"));
+            $this->get('/persetujuan')->assertOk()->assertSee(config("persetujuan.dokumen.{$role}.nda.isi"));
             $this->post('/persetujuan', ['data' => '1', 'nda' => '1'])->assertRedirect(route("{$role}.dashboard"));
             $this->get("/{$role}/lowongan")->assertOk();
         }
