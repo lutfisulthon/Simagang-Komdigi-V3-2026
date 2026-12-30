@@ -67,7 +67,7 @@ class SuratBalasanPdfService
         $tanggal = fn ($t) => \Illuminate\Support\Carbon::parse($t)->timezone($kantor->zona_waktu)->locale('id')->translatedFormat('d F Y');
         // Tanggal magang tidak punya jam, jadi tidak digeser zona waktu.
         $hari = fn ($t) => \Illuminate\Support\Carbon::parse($t)->locale('id')->translatedFormat('d F Y');
-        $kota = trim(preg_replace('/^(kota|kabupaten|kab\.?)\s+/i', '', (string) $kantor->kota_kabupaten));
+        $kota = \App\Support\Wilayah::namaKota($kantor->kota_kabupaten);
 
         $pdf->SetFont('helvetica', '', 11);
         $pdf->setCellHeightRatio(1.4);

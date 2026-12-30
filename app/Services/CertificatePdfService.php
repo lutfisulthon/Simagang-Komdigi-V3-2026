@@ -173,7 +173,7 @@ class CertificatePdfService
             . "dengan baik, serta menjalankan tugas dan tanggung jawab sesuai arahan pembimbing lapangan dan ketentuan yang berlaku di lingkungan {$nama}",
             0, 1, false, true, 'C');
 
-        $kota = trim(preg_replace('/^(kota|kabupaten|kab\.?)\s+/i', '', (string) $kantor->kota_kabupaten));
+        $kota = \App\Support\Wilayah::namaKota($kantor->kota_kabupaten);
         $tengah = function (float $y, string $teks, string $font, float $ukuran, string $gaya = '') use ($pdf) {
             $pdf->SetFont($font, $gaya, $ukuran);
             $pdf->SetXY(48, $y);

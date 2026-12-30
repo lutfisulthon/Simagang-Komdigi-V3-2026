@@ -27,6 +27,12 @@ class Wilayah
         return static::provinsi()->firstWhere('nama', $provinsi)['kota'] ?? [];
     }
 
+    /** Nama kota untuk surat dan sertifikat: "Kota Administrasi Jakarta Selatan" menjadi "Jakarta Selatan". */
+    public static function namaKota(?string $kota): string
+    {
+        return trim(preg_replace('/^(kota|kabupaten|kab\.?)\s+(administrasi\s+)?/i', '', trim((string) $kota)));
+    }
+
     /** Aturan validasi: provinsi harus ada di daftar. */
     public static function aturanProvinsi(): array
     {
