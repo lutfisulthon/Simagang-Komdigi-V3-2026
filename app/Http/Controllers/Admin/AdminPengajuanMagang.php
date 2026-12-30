@@ -138,7 +138,7 @@ class AdminPengajuanMagang extends Controller
 
         $validated = $request->validate([
             'status' => ['required', 'in:approved,rejected,pending,revised'],
-            'admin_note' => ['nullable', 'string', 'max:2000'],
+            'admin_note' => ['nullable', 'required_if:status,rejected', 'string', 'max:2000'],
             'nomor_surat_balasan' => [
                 // Kantor yang surat balasannya belum diatur boleh menyetujui tanpa nomor, sama seperti di akun industri.
                 $statusFromRequest === 'approved' && ($pengajuan->tenant?->suratBalasanSiap() ?? true) ? 'required' : 'nullable',
@@ -146,6 +146,8 @@ class AdminPengajuanMagang extends Controller
                 'max:100',
             ],
             'notify_whatsapp' => ['nullable', 'boolean'],
+        ], [
+            'admin_note.required_if' => 'Isi alasan penolakan.',
         ]);
 
         try {
@@ -193,7 +195,7 @@ class AdminPengajuanMagang extends Controller
 
                 $pengajuan->update([
                     'status' => $validated['status'],
-                    'admin_note' => $validated['status'] === 'revised'
+                    'admin_note' => in_array($validated['status'], ['revised', 'rejected'], true)
                         ? ($validated['admin_note'] ?? null)
                         : null,
                     'nomor_surat_balasan' => $validated['nomor_surat_balasan'] ?? null,

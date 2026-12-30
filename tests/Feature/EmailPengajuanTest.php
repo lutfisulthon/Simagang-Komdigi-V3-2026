@@ -122,7 +122,8 @@ class EmailPengajuanTest extends TestCase
             $this->assertStringStartsWith($judul, $email);
             $this->assertStringContainsString('Kantor Jakarta', $email);
             $this->assertStringContainsString("/institusi/pengajuan/{$pengajuan->id}", $email);
-            $this->assertSame($status === 'revised', str_contains($email, 'Surat belum ditandatangani'));
+            $this->assertSame($status !== 'approved', str_contains($email, 'Surat belum ditandatangani'));
+            $this->assertSame($status === 'rejected', str_contains($email, 'Alasan: Surat belum ditandatangani'));
         }
 
         $this->assertCount(3, $this->email($this->kampus));
@@ -135,6 +136,31 @@ class EmailPengajuanTest extends TestCase
         $final = Pengajuan::where('status', 'approved')->firstOrFail();
         $this->actingAs($this->pengelola)->putJson("/industri/pengajuan/{$final->id}/update-status", ['status' => 'rejected'])->assertUnprocessable();
         $this->assertCount(3, $this->email($this->kampus));
+    }
+
+    public function test_menolak_wajib_menyertakan_alasan_yang_dilihat_kampus(): void
+    {
+        \Spatie\Permission\Models\Permission::findOrCreate('manage_pengajuan', 'web');
+        $this->admin->givePermissionTo('manage_pengajuan');
+        $pusat = $this->pengajuan(null);
+        $pusat->forceFill(['tenant_id' => Tenant::pusat()->id])->save();
+        $industri = $this->pengajuan($this->lowongan());
+
+        foreach ([[$this->admin, 'admin', $pusat], [$this->pengelola, 'industri', $industri]] as [$akun, $menu, $pengajuan]) {
+            $url = "/{$menu}/pengajuan/{$pengajuan->id}";
+            $this->actingAs($akun)->putJson("{$url}/update-status", ['status' => 'rejected', 'admin_note' => '  '])
+                ->assertUnprocessable()->assertJsonPath('errors.admin_note.0', 'Isi alasan penolakan.');
+            $this->assertSame('pending', $pengajuan->fresh()->status);
+
+            $this->putJson("{$url}/update-status", ['status' => 'rejected', 'admin_note' => 'Periode <b>bentrok</b>'])->assertOk();
+            $this->get($url)->assertOk()->assertSee('Alasan Penolakan')->assertSee('Periode <b>bentrok</b>');
+            $this->actingAs($this->kampus)->get("/institusi/pengajuan/{$pengajuan->id}")
+                ->assertOk()->assertSee('Alasan Penolakan')->assertSee('Periode <b>bentrok</b>');
+
+            $pesan = app(\App\Services\PengajuanWhatsappService::class)->buildMessage($pengajuan->fresh());
+            $this->assertStringContainsString("dengan alasan:\nPeriode <b>bentrok</b>", $pesan);
+            $this->assertStringNotContainsString('sudah terpenuhi', $pesan);
+        }
     }
 
     public function test_keputusan_admin_bblsdm_dikabarkan_dan_mengikuti_pengaturan_email(): void

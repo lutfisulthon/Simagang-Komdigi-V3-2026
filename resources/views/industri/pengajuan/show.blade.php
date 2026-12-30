@@ -162,12 +162,7 @@
                                         @endif
                                     @endif
 
-                                    @if ($pengajuan->status == 'revised' && $pengajuan->admin_note)
-                                        <div class="mt-4 rounded-xl border border-orange-200 bg-orange-50 p-4">
-                                            <h4 class="text-sm font-semibold text-orange-800 mb-2">📝 Catatan Revisi</h4>
-                                            <p class="text-sm text-orange-700 whitespace-pre-wrap">{{ $pengajuan->admin_note }}</p>
-                                        </div>
-                                    @endif
+                                    <x-catatan-pengajuan :pengajuan="$pengajuan" />
                                 </div>
                             </div>
                         </div>
@@ -345,33 +340,17 @@
 
                             <p id="status-error" role="alert" class="hidden mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"></p>
 
-                            <div class="mb-6" id="admin-note-block"
-                                style="display: {{ $pengajuan->status == 'revised' ? 'block' : 'none' }};">
-                                <label for="admin_note" class="block text-sm font-semibold text-gray-700 mb-2">
-                                    Catatan Revisi
-                                </label>
-                                <textarea name="admin_note" id="admin_note" rows="4"
-                                    class="w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">{{ old('admin_note', $pengajuan->admin_note) }}</textarea>
-                                <p class="mt-2 text-xs text-gray-500">Tuliskan apa saja yang perlu direvisi oleh institusi/peserta magang.</p>
-                            </div>
+                            <x-isian-catatan-pengajuan :pengajuan="$pengajuan" />
 
                             <script>
                                 (function() {
                                     const statusEl = document.getElementById('status');
                                     const noSuratBlock = document.getElementById('no_surat_block');
-                                    const noteBlock = document.getElementById('admin-note-block');
 
                                     function updateUI(value) {
                                         // Nomor surat hanya untuk pengajuan yang disetujui
                                         if (noSuratBlock) {
                                             noSuratBlock.style.display = (value === 'rejected' || value === 'revised') ? 'none' : 'block';
-                                        }
-
-                                        if (!noteBlock) return;
-                                        if (value === 'revised') {
-                                            noteBlock.style.display = 'block';
-                                        } else {
-                                            noteBlock.style.display = 'none';
                                         }
                                     }
 

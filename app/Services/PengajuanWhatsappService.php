@@ -66,7 +66,13 @@ class PengajuanWhatsappService
             $lines[] = $detailUrl;
         } elseif ($pengajuan->status === 'rejected') {
             $lines[] = '';
-            $lines[] = 'Kami telah menerima dan membaca surat pengajuan yang Anda kirimkan, namun tidak bisa melanjutkan proses ini karena kebutuhan penerimaan program Magang saat ini sudah terpenuhi sesuai dengan periode yang dipilih.';
+            if ($pengajuan->admin_note) {
+                $lines[] = 'Kami telah menerima dan membaca surat pengajuan yang Anda kirimkan, namun mohon maaf, pengajuan ini belum dapat kami terima dengan alasan:';
+                $lines[] = $pengajuan->admin_note;
+            } else {
+                // Pengajuan yang ditolak sebelum alasan wajib diisi.
+                $lines[] = 'Kami telah menerima dan membaca surat pengajuan yang Anda kirimkan, namun tidak bisa melanjutkan proses ini karena kebutuhan penerimaan program Magang saat ini sudah terpenuhi sesuai dengan periode yang dipilih.';
+            }
         } elseif ($pengajuan->status === 'revised') {
             $lines[] = '';
             $lines[] = 'Pengajuan Anda memerlukan revisi.';

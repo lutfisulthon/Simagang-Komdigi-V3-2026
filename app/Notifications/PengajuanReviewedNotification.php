@@ -37,7 +37,7 @@ class PengajuanReviewedNotification extends Notification implements ShouldQueue
             'lowongan' => $pengajuan->lowongan?->judul_lowongan,
             'no_surat' => $pengajuan->no_surat,
             'surat_tersedia' => $pengajuan->suratBalasanTersedia(),
-            'catatan' => $pengajuan->status === 'revised' ? $pengajuan->admin_note : null,
+            'catatan' => in_array($pengajuan->status, ['revised', 'rejected'], true) ? $pengajuan->admin_note : null,
         ];
     }
 
@@ -62,7 +62,8 @@ class PengajuanReviewedNotification extends Notification implements ShouldQueue
             ->greeting('Halo, ' . $notifiable->name)
             ->line("{$pembuka} {$this->isi['kantor']}.");
 
-        foreach (['Lowongan' => 'lowongan', 'Nomor surat' => 'no_surat', 'Catatan' => 'catatan'] as $label => $kunci) {
+        $labelCatatan = $this->isi['status'] === 'rejected' ? 'Alasan' : 'Catatan';
+        foreach (['Lowongan' => 'lowongan', 'Nomor surat' => 'no_surat', $labelCatatan => 'catatan'] as $label => $kunci) {
             if ($this->isi[$kunci]) {
                 $mail->line("{$label}: {$this->isi[$kunci]}");
             }

@@ -195,7 +195,7 @@ class IndustriPengajuanController extends Controller
 
         $validated = $request->validate([
             'status' => ['required', 'in:approved,rejected,pending,revised'],
-            'admin_note' => ['nullable', 'string', 'max:2000'],
+            'admin_note' => ['nullable', 'required_if:status,rejected', 'string', 'max:2000'],
             'nomor_surat_balasan' => [
                 $statusFromRequest === 'approved' && $pengajuan->tenant?->suratBalasanSiap() ? 'required' : 'nullable',
                 'string',
@@ -203,6 +203,7 @@ class IndustriPengajuanController extends Controller
             ],
             // 'notify_whatsapp' => ['nullable', 'boolean'],
         ], [
+            'admin_note.required_if' => 'Isi alasan penolakan.',
             'nomor_surat_balasan.required' => 'Isi nomor surat balasan.',
         ]);
 
@@ -251,7 +252,7 @@ class IndustriPengajuanController extends Controller
 
                 $pengajuan->update([
                     'status' => $validated['status'],
-                    'admin_note' => $validated['status'] === 'revised'
+                    'admin_note' => in_array($validated['status'], ['revised', 'rejected'], true)
                         ? ($validated['admin_note'] ?? null)
                         : null,
                     'nomor_surat_balasan' => $validated['nomor_surat_balasan'] ?? null,
