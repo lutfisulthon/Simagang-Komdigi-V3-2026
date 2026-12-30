@@ -22,10 +22,11 @@ class ResetPasswordNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $url = route('password.reset', [
+        // Domain selalu dari APP_URL, bukan dari request: header Host bisa dipalsukan untuk mencuri token.
+        $url = rtrim(url()->formatRoot(url()->formatScheme(), config('app.url')), '/') . route('password.reset', [
             'token' => $this->token,
             'email' => $notifiable->getEmailForPasswordReset(),
-        ]);
+        ], false);
 
         return (new MailMessage)
             ->subject('Reset Password Akun SIMAGANG')

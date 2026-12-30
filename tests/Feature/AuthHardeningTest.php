@@ -123,6 +123,39 @@ class AuthHardeningTest extends TestCase
         $this->post('/forgot-password', ['email' => 'u6@test.local'])->assertStatus(429);
     }
 
+    #[\PHPUnit\Framework\Attributes\DataProvider('hostPalsu')]
+    public function test_tautan_reset_password_tidak_bisa_dibelokkan_lewat_header(string $url, array $header): void
+    {
+        Notification::fake();
+        config(['app.url' => 'https://simagang.test']);
+        $user = $this->makeUser('intern', 'Peserta Host');
+
+        $this->post($url, ['email' => $user->email], $header);
+
+        Notification::assertSentTo($user, ResetPasswordNotification::class, function ($n) use ($user) {
+            $tautan = $n->toMail($user)->actionUrl;
+            $this->assertSame('simagang.test', parse_url($tautan, PHP_URL_HOST));
+            $this->get(parse_url($tautan, PHP_URL_PATH) . '?' . parse_url($tautan, PHP_URL_QUERY))
+                ->assertOk()->assertSee($user->email);
+
+            return true;
+        });
+    }
+
+    public static function hostPalsu(): array
+    {
+        return [
+            'X-Forwarded-Host' => ['/forgot-password', ['X-Forwarded-Host' => 'penyerang.test']],
+            'Host' => ['http://penyerang.test/forgot-password', []],
+        ];
+    }
+
+    public function test_x_forwarded_host_tidak_mengubah_tautan_aplikasi(): void
+    {
+        $this->get('/login', ['X-Forwarded-Host' => 'penyerang.test'])
+            ->assertOk()->assertDontSee('penyerang.test');
+    }
+
     public function test_reset_password_dengan_email_tidak_dikenal_memberi_pesan_umum(): void
     {
         $this->post('/reset-password', [
