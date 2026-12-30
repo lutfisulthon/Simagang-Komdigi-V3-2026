@@ -105,6 +105,21 @@ class MitraApprovalTest extends TestCase
         $this->actingAs($user)->get('/industri/lowongan')->assertOk();
     }
 
+    public function test_migrasi_memberi_role_ke_kampus_lama_yang_mendaftar_sendiri(): void
+    {
+        [$lama] = $this->kampus('disetujui');
+        $lama->syncRoles([]);
+        $lama->forceFill(['tenant_id' => $this->kantorUji()->id])->save();
+        [$admin] = $this->kampus('disetujui');
+        $admin->syncRoles(['admin_full']);
+
+        (require database_path('migrations/2026_12_30_000002_assign_role_to_old_institusi_accounts.php'))->up();
+
+        $this->assertSame(['institusi'], User::withoutGlobalScopes()->find($lama->id)->getRoleNames()->all());
+        $this->assertNull(User::withoutGlobalScopes()->find($lama->id)->tenant_id);
+        $this->assertSame(['admin_full'], User::withoutGlobalScopes()->find($admin->id)->getRoleNames()->all());
+    }
+
     public function test_profil_belum_lengkap_tidak_bisa_diajukan(): void
     {
         [$user, $kampus] = $this->kampus(isi: ['nomor_identitas' => null]);
